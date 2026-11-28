@@ -1,7 +1,7 @@
 # Renders the motion-graphics overlay (RGBA 1080x1920 @30fps) to stdout.
 # Fonts: Kufam Black (modern Kufic titles) + IBM Plex Sans Arabic Bold (explanatory text).
 import sys, math, os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FD = os.path.join(ROOT, "fonts")
@@ -80,73 +80,58 @@ def fit(fontfn, text, maxw, start):
         s -= 4
     return fontfn(40)
 
+TITLE_DELAY, TITLE_HOLD = 2.0, 2.0   # titles appear at +2s and stay 2s
+
+def stroked(text, font, fill, stroke, sw, maxw):
+    pad = sw + 30
+    w = int(font.getlength(text, direction="rtl")) + 2 * pad
+    hgt = int(font.size * 1.9) + 2 * pad
+    im = Image.new("RGBA", (w, hgt), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (w, hgt), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((w / 2 + 8, hgt / 2 + 10), text, font=font, fill=(0, 0, 0, 150),
+                            anchor="mm", direction="rtl", stroke_width=sw, stroke_fill=(0, 0, 0, 150))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    ImageDraw.Draw(im).text((w / 2, hgt / 2), text, font=font, fill=fill, anchor="mm",
+                            direction="rtl", stroke_width=sw, stroke_fill=stroke)
+    return im
+
 def make_card(i):
+    # No box: Kufic title + Bold-display subtitle, outlined for legibility on any footage.
     title, sub, num = CARDS[i]
-    dark = i % 2 == 1
-    bg, fg = (BLK, WHT) if dark else (ORA, BLK)
-    if i == 8: bg, fg = YEL, BLK
-    h = BODY + STRIP
-    base = Image.new("RGBA", (CWD, h), bg + (255,))
-    d = ImageDraw.Draw(base)
-    lw = 4
-    d.line([(0, 26), (CWD, 26)], fill=fg, width=lw)              # top rule
-    d.line([(26, 0), (26, h)], fill=fg, width=lw)                # side rules (cross frame)
-    d.line([(CWD - 26, 0), (CWD - 26, h)], fill=fg, width=lw)
-    d.line([(0, BODY), (CWD, BODY)], fill=fg, width=lw)          # strip separator
-    d.line([(170, BODY), (170, h)], fill=fg, width=lw)           # number box divider
-    ttl = Image.new("RGBA", (CWD, BODY), (0, 0, 0, 0))
-    td = ImageDraw.Draw(ttl)
-    f = fit(kufam, title, CWD - 120, 150)
-    td.text((CWD / 2, 26 + (BODY - 26) / 2), title, font=f, fill=fg, anchor="mm", direction="rtl")
-    strip = Image.new("RGBA", (CWD, STRIP), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(strip)
-    fs = fit(plex, sub, CWD - 260, 54)
-    sd.text((CWD - 60, STRIP / 2), sub, font=fs, fill=fg, anchor="rm", direction="rtl")
-    if num != "★":
-        sd.text((98, STRIP / 2 + 2), num + ".", font=kufam(56), fill=fg, anchor="mm")
-    else:
-        cx, cy, R1, R2 = 98, STRIP / 2, 34, 14
-        pts = [(cx + (R1 if k % 2 == 0 else R2) * math.sin(math.pi * k / 5),
-                cy - (R1 if k % 2 == 0 else R2) * math.cos(math.pi * k / 5)) for k in range(10)]
-        sd.polygon(pts, fill=fg)
-    return base, ttl, strip
+    ft = fit(kufam, title, CWD - 60, 150)
+    fs = fit(plex, sub, CWD - 60, 62)
+    ttl = stroked(title, ft, WHT, BLK, 12, CWD)
+    st = stroked(sub, fs, YEL, BLK, 8, CWD)
+    return ttl, st
 
 CARD_IMGS = [make_card(i) for i in range(9)]
 CARD_X, CARD_Y = (W - CWD) // 2, 175
 
 def card_frame(i, t):
-    s, e = B[i], B[i + 1]
-    lt = t - s
-    base, ttl, strip = CARD_IMGS[i]
-    h = BODY + STRIP
-    c = base.copy()
-    # stagger: body -> title (+0.10s) -> strip (+0.20s)
-    pt = out_back((lt - 0.10) / 0.40, 1.4)
-    if pt > 0:
-        layer = Image.new("RGBA", c.size, (0, 0, 0, 0))
-        layer.paste(ttl, (0, int(40 * (1 - pt))))
-        a = layer.getchannel("A").point(lambda v: int(v * clamp((lt - 0.10) / 0.15)))
-        layer.putalpha(a); c.alpha_composite(layer)
-    ps = out_cubic((lt - 0.20) / 0.30)
+    s0 = B[i] + TITLE_DELAY
+    lt = t - s0
+    if lt < 0 or lt > TITLE_HOLD: return None
+    ttl, st = CARD_IMGS[i]
+    pe = out_back(lt / 0.45)
+    px = in_cubic((lt - (TITLE_HOLD - 0.28)) / 0.28)       # exit (accelerate)
+    ps = out_back((lt - 0.12) / 0.40, 1.4)                  # subtitle staggered +120ms
+    h = ttl.height + st.height - 40
+    c = Image.new("RGBA", (max(ttl.width, st.width), h), (0, 0, 0, 0))
+    c.alpha_composite(ttl, ((c.width - ttl.width) // 2, 0))
     if ps > 0:
         layer = Image.new("RGBA", c.size, (0, 0, 0, 0))
-        layer.paste(strip, (int(-60 * (1 - ps)), BODY))
-        a = layer.getchannel("A").point(lambda v: int(v * ps))
-        layer.putalpha(a); c.alpha_composite(layer)
-    pe = out_back(lt / 0.45)
-    scale = 0.86 + 0.14 * pe
-    alpha = clamp(lt / 0.18)
-    dy = -90 * (1 - pe)
-    if i < 8:  # exit (accelerate), shorter than entrance
-        px = in_cubic((t - (e - 0.28)) / 0.28)
-        dy -= 70 * px; alpha *= 1 - px
-    dy += 5 * math.sin(2 * math.pi * t / 3.2)  # ambient float
+        layer.alpha_composite(st, ((c.width - st.width) // 2, max(0, min(h - st.height, ttl.height - 40 + int(40 * (1 - ps))))))
+        layer.putalpha(layer.getchannel("A").point(lambda v: int(v * clamp((lt - 0.12) / 0.15))))
+        c.alpha_composite(layer)
+    scale = (0.82 + 0.18 * pe) * (1 - 0.08 * px)
+    alpha = clamp(lt / 0.15) * (1 - px)
+    dy = -70 * (1 - pe) - 60 * px + 5 * math.sin(2 * math.pi * t / 3.2)
     if alpha <= 0.01: return None
     if abs(scale - 1) > 0.002:
-        c = c.resize((max(1, int(CWD * scale)), max(1, int(h * scale))), Image.BILINEAR)
+        c = c.resize((max(1, int(c.width * scale)), max(1, int(c.height * scale))), Image.BILINEAR)
     if alpha < 1:
         c.putalpha(c.getchannel("A").point(lambda v: int(v * alpha)))
-    x = int(W / 2 - c.width / 2); y = int(CARD_Y + h / 2 - c.height / 2 + dy)
+    x = int(W / 2 - c.width / 2); y = int(CARD_Y + 210 - c.height / 2 + dy)
     return c, x, y
 
 # ---------- captions (IBM Plex Sans Arabic Bold, big, 2 lines max)
@@ -234,7 +219,7 @@ def draw_chips(fr, t):
         im2 = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.BILINEAR)
         cx = CARD_X + CHIP / 2 + k * (CHIP + gap)
         bob = 6 * math.sin(2 * math.pi * (t * 0.9 + k * 0.14))
-        fr.alpha_composite(im2, (int(cx - im2.width / 2), int(720 - im2.height / 2 + bob)))
+        fr.alpha_composite(im2, (int(cx - im2.width / 2), int(830 - im2.height / 2 + bob)))
 
 # ---------- progress bar (7 ideas)
 def draw_progress(d, t):
