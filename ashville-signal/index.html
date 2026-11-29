@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إشارة أشفيل 1998</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  :root{ --lime:#d7ff1f; --ink:#0a0a0a; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; background:#000; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; color:#fff; }
+  body{ display:flex; align-items:center; justify-content:center; }
+  body.playing{ cursor:none; }
+
+  /* ===== الإطار 9:16 ===== */
+  #stage{ position:relative; overflow:hidden; background:#000;
+    width:min(100vw, calc(100dvh * 9 / 16)); height:min(100dvh, calc(100vw * 16 / 9)); }
+  #tv,#shakeA,#shakeB,.scene,.cam,.pulse,.layer{ position:absolute; inset:0; }
+  #tv{ transform-origin:50% 50%; }
+  .scene{ visibility:hidden; opacity:0; will-change:transform,opacity,filter; }
+  .cam,.pulse{ transform-origin:50% 50%; will-change:transform; }
+  .scene img{ width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none; }
+
+  /* شرائح الجليتش */
+  #glitch .strip{ position:absolute; left:0; right:0; visibility:hidden; opacity:0;
+    background-size:cover; background-position:center; background-repeat:no-repeat; }
+  /* تشويش التلفزيون */
+  #static{ width:100%; height:100%; image-rendering:pixelated; opacity:0; }
+  #grain{ width:100%; height:100%; opacity:.07; mix-blend-mode:screen; image-rendering:pixelated; pointer-events:none; }
+  #vignette{ background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); pointer-events:none; }
+  /* خطوط CRT */
+  #scan{ pointer-events:none; opacity:0; transition:opacity .3s; }
+  #stage.crt #scan{ opacity:1; }
+  #scan::before{ content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, rgba(0,0,0,0) 1px 3px);
+    animation:flick .12s steps(2) infinite; }
+  #scan::after{ content:""; position:absolute; left:0; right:0; height:22%; top:-25%;
+    background:linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.045), rgba(255,255,255,0));
+    animation:roll 6s linear infinite; }
+  @keyframes flick{ 0%{opacity:.8} 50%{opacity:1} }
+  @keyframes roll{ to{ top:110%; } }
+  #flash{ background:#fff; opacity:0; pointer-events:none; }
+  #black{ background:#000; opacity:1; pointer-events:none; }
+
+  /* ===== الواجهة ===== */
+  .ui{ position:absolute; z-index:50; transition:opacity .35s, transform .35s; }
+  body.playing .ui{ opacity:0 !important; pointer-events:none !important; }
+  body.playing .ui.hide-now{ display:none; }
+
+  #loader{ top:0; left:0; right:0; padding:12px; background:linear-gradient(#000e,#0000); }
+  #loader .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .btn{ appearance:none; border:0; border-radius:999px; padding:10px 16px; font:inherit; font-weight:800;
+    background:var(--lime); color:#000; cursor:pointer; font-size:14px; }
+  .btn.ghost{ background:#ffffff1f; color:#fff; font-weight:600; }
+  .chips{ display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
+  .chip{ width:34px; height:60px; border-radius:6px; background:#222 center/cover; border:1px solid #fff3;
+    font-size:11px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:2px; text-shadow:0 0 3px #000; }
+  .chip.miss{ border-color:#ff4d4d; color:#ff8080; }
+  .aud{ font-size:12px; opacity:.85; margin-top:6px; line-height:1.6; }
+  .aud b{ color:var(--lime); font-weight:700; }
+
+  #bigplay{ inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  #bigplay button{ pointer-events:auto; width:92px; height:92px; border-radius:50%; border:0; background:var(--lime);
+    color:#000; font-size:38px; cursor:pointer; box-shadow:0 0 0 10px #d7ff1f33; padding-inline-start:8px; }
+
+  #bar{ bottom:0; left:0; right:0; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); background:linear-gradient(#0000,#000e); direction:ltr; }
+  #bar .row{ display:flex; align-items:center; gap:8px; }
+  #bar .icon{ width:40px; height:40px; padding:0; border-radius:50%; font-size:16px; flex:none; }
+  #prog{ flex:1; height:6px; background:#ffffff33; border-radius:3px; position:relative; cursor:pointer; touch-action:none; }
+  #prog i{ position:absolute; left:0; top:0; bottom:0; width:0; background:var(--lime); border-radius:3px; }
+  #time{ font-variant-numeric:tabular-nums; font-size:13px; min-width:92px; text-align:center; }
+  #bar .opts{ margin-top:8px; font-size:12px; gap:12px; flex-wrap:wrap; }
+  #bar label{ display:flex; align-items:center; gap:5px; cursor:pointer; }
+  #bar input[type=range]{ width:110px; accent-color:var(--lime); }
+  #hint{ font-size:11px; opacity:.6; margin-top:6px; direction:rtl; text-align:center; }
+</style>
+</head>
+<body>
+<div id="stage" class="crt">
+  <div id="tv">
+    <div id="shakeA"><div id="shakeB">
+      <!-- المشاهد الستة: لا نصوص فوقها، الصور كما هي -->
+      <div class="scene" id="s1"><div class="cam"><div class="pulse"><img alt="" src="1.jpg"></div></div></div>
+      <div class="scene" id="s2"><div class="cam"><div class="pulse"><img alt="" src="2.jpg"></div></div></div>
+      <div class="scene" id="s3"><div class="cam"><div class="pulse"><img alt="" src="3.jpg"></div></div></div>
+      <div class="scene" id="s4"><div class="cam"><div class="pulse"><img alt="" src="4.jpg"></div></div></div>
+      <div class="scene" id="s5"><div class="cam"><div class="pulse"><img alt="" src="5.jpg"></div></div></div>
+      <div class="scene" id="s6"><div class="cam"><div class="pulse"><img alt="" src="6.jpg"></div></div></div>
+      <div class="layer" id="glitch"></div>
+      <div class="layer"><canvas id="static" width="108" height="192"></canvas></div>
+    </div></div>
+    <div class="layer" id="vignette"></div>
+    <div class="layer" id="scan"></div>
+    <div class="layer"><canvas id="grain" width="108" height="192"></canvas></div>
+    <div class="layer" id="flash"></div>
+  </div>
+  <div class="layer" id="black"></div>
+
+  <!-- رفع الملفات -->
+  <div class="ui hide-now" id="loader">
+    <div class="row">
+      <button class="btn" id="pick">📁 رفع الصور والصوت</button>
+      <button class="btn ghost" id="swap" title="تبديل التعليق والموسيقى">⇄ تبديل الصوتين</button>
+      <input type="file" id="files" multiple accept="image/*,audio/*,.mp3,.wav,.m4a,.aac,.ogg" hidden>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="aud" id="aud"></div>
+  </div>
+
+  <div class="ui hide-now" id="bigplay"><button id="bigbtn" aria-label="تشغيل">▶</button></div>
+
+  <!-- شريط التحكم -->
+  <div class="ui hide-now" id="bar">
+    <div class="row">
+      <button class="btn icon" id="playbtn" aria-label="تشغيل/إيقاف">▶</button>
+      <button class="btn icon ghost" id="restart" aria-label="إعادة">↺</button>
+      <div id="prog"><i></i></div>
+      <span id="time">00:00 / 00:00</span>
+    </div>
+    <div class="row opts">
+      <label><input type="checkbox" id="optScan" checked> خطوط CRT</label>
+      <label><input type="checkbox" id="optSfx" checked> مؤثرات</label>
+      <label>🎵 الموسيقى <input type="range" id="musicVol" min="0" max="100" value="60"></label>
+    </div>
+    <div id="hint">اضغط على الشاشة أثناء التشغيل للإيقاف · مسافة = تشغيل/إيقاف</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   التوقيتات (بالثواني) مأخوذة من تحليل ملف التعليق الصوتي (49.0s)
+   VO = توقيت داخل ملف الصوت · O = مهلة قبل بدء الصوت (وميض البداية)
+   ===================================================================== */
+const O = 0.4;
+const VO = {
+  cut2: 11.30,   // "صوت تنفس بشري ثقيل..."
+  breath: 11.55,
+  warn: 14.46,   // "تلاه تحذير واحد فقط"
+  cut3: 17.00,   // "أغلقوا النوافذ..."
+  fawran: 18.05, // "فوراً" ← ضربة Bass
+  cut4: 22.35,   // "الحكومة حذفت التسجيلات"
+  stamp: 28.10,  // "...مجرد عطل فني" ← ختم
+  cut5: 29.45,   // "سُجلت الواقعة باسم إشارة أشفيل"
+  scarier: 34.90,// "لكن الحقيقة أرعب"
+  cut6: 36.95,   // "أربعمائة شخص اختفوا"
+  musicCut: 44.80, // "...مفصولة عن الكهرباء تماماً" ← انقطاع الموسيقى
+  follow: 48.20, // "تابعني"
+  voEnd: 49.03
+};
+const T = v => O + v;
+const CRT_OFF = T(VO.voEnd) + 0.5;
+const END = CRT_OFF + 0.75;
+
+/* ---------- عناصر ---------- */
+const $ = s => document.querySelector(s);
+const scenes = [...document.querySelectorAll('.scene')];
+const cams = scenes.map(s => s.querySelector('.cam'));
+const pulses = scenes.map(s => s.querySelector('.pulse'));
+const imgs = scenes.map(s => s.querySelector('img'));
+const stage = $('#stage'), tv = $('#tv'), shakeA = $('#shakeA'), shakeB = $('#shakeB');
+const flash = $('#flash'), black = $('#black'), staticCv = $('#static'), grainCv = $('#grain'), vignette = $('#vignette');
+const glitchBox = $('#glitch');
+const STRIPS = 12;
+for (let i = 0; i < STRIPS; i++) {
+  const d = document.createElement('div'); d.className = 'strip';
+  d.style.top = (i * 100 / STRIPS) + '%'; d.style.height = (100 / STRIPS + 0.3) + '%';
+  glitchBox.appendChild(d);
+}
+const strips = [...glitchBox.children];
+
+/* ---------- الملفات (افتراضي: نفس المجلد) ---------- */
+const media = {
+  images: ['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg','6.jpg'],
+  voice: 'voice.mp3', voiceAlt: 'voice.wav', music: 'music.mp3',
+  voiceName: 'voice.mp3', musicName: 'music.mp3', blobs: []
+};
+const voiceEl = new Audio(); voiceEl.preload = 'auto';
+const musicEl = new Audio(); musicEl.preload = 'auto';
+voiceEl.addEventListener('error', () => { if (media.voiceAlt && voiceEl.src.endsWith('voice.mp3')) { voiceEl.src = media.voiceAlt; media.voiceName = 'voice.wav'; media.voiceAlt = null; } renderStatus(); });
+musicEl.addEventListener('error', renderStatus);
+[voiceEl, musicEl].forEach(a => a.addEventListener('loadedmetadata', renderStatus));
+voiceEl.src = media.voice; musicEl.src = media.music;
+
+/* ---------- Web Audio: مؤثرات برمجية + مكساج ---------- */
+const AC = window.AudioContext || window.webkitAudioContext;
+let ctx, master, sfxBus, musicGain, voiceGain, noiseBuf, routed = false;
+const live = new Set();
+function initAudio() {
+  if (ctx) return;
+  ctx = new AC();
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+  master = ctx.createGain(); master.gain.value = 1;
+  master.connect(comp).connect(ctx.destination);
+  sfxBus = ctx.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(master);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // توجيه الصوتين عبر Web Audio (غير ممكن مع ملفات file:// المحلية بسبب قيود المتصفح)
+  const isBlob = s => s.startsWith('blob:');
+  if (location.protocol !== 'file:' || (isBlob(voiceEl.src) && isBlob(musicEl.src))) {
+    try {
+      voiceGain = ctx.createGain(); voiceGain.gain.value = 1.15;
+      musicGain = ctx.createGain(); musicGain.gain.value = 0;
+      ctx.createMediaElementSource(voiceEl).connect(voiceGain).connect(master);
+      ctx.createMediaElementSource(musicEl).connect(musicGain).connect(master);
+      routed = true;
+    } catch (e) { routed = false; }
+  }
+}
+const sfxOn = () => $('#optSfx').checked && ctx && ctx.state === 'running';
+function track(src, stopAt) { live.add(src); src.onended = () => live.delete(src); src.start(ctx.currentTime); src.stop(stopAt); return src; }
+function stopAllSfx() { live.forEach(s => { try { s.stop(); } catch (e) {} }); live.clear(); }
+function gainEnv(t, a, peak, d) { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); g.connect(sfxBus); return g; }
+function noise() { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s; }
+function filt(type, f, q = 0.7) { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; }
+
+const SFX = {
+  // تشويش تلفزيون/راديو متقطع
+  static(dur = 0.5, vol = 0.45) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const g = ctx.createGain(); g.connect(sfxBus); g.gain.setValueAtTime(0, t);
+    for (let x = 0; x < dur; x += 0.03) g.gain.setValueAtTime(vol * (0.35 + Math.random() * 0.65), t + x);
+    g.gain.setValueAtTime(0.0001, t + dur);
+    const n = noise(), bp = filt('bandpass', 2600, 0.6), hp = filt('highpass', 400);
+    n.connect(hp).connect(bp).connect(g); track(n, t + dur + 0.05); },
+  // ضربة Bass عميقة
+  bass(vol = 0.9) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.1);
+    o.connect(gainEnv(t, 0.006, vol, 1.6)); track(o, t + 1.8);
+    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(60, t); o2.frequency.exponentialRampToValueAtTime(26, t + 0.9);
+    const ws = ctx.createWaveShaper(); const c = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 128 - 1; c[i] = Math.tanh(3 * x); } ws.curve = c;
+    o2.connect(ws).connect(gainEnv(t, 0.005, vol * 0.35, 1.0)); track(o2, t + 1.2);
+    const n = noise(); n.connect(filt('lowpass', 1400)).connect(gainEnv(t, 0.002, vol * 0.5, 0.06)); track(n, t + 0.12); },
+  // صوت سحب سريع (Whip)
+  whoosh(dur = 0.38, vol = 0.5) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(), bp = filt('bandpass', 400, 1.3);
+    bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(4200, t + dur * 0.7); bp.frequency.exponentialRampToValueAtTime(900, t + dur);
+    n.connect(bp).connect(gainEnv(t, dur * 0.65, vol, dur * 0.4)); track(n, t + dur + 0.1); },
+  // ارتطام (ملف يسقط على الطاولة)
+  impact(vol = 0.8) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
+    o.connect(gainEnv(t, 0.003, vol, 0.45)); track(o, t + 0.55);
+    const n = noise(); n.connect(filt('lowpass', 900)).connect(gainEnv(t, 0.002, vol * 0.7, 0.18)); track(n, t + 0.25); },
+  // ختم حبر
+  stamp(vol = 0.8) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(); n.connect(filt('highpass', 1800)).connect(gainEnv(t, 0.001, vol * 0.6, 0.05)); track(n, t + 0.08);
+    const o = ctx.createOscillator(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+    o.connect(gainEnv(t, 0.002, vol, 0.18)); track(o, t + 0.25);
+    const n2 = noise(); n2.connect(filt('bandpass', 700, 2)).connect(gainEnv(t + 0.01, 0.002, vol * 0.5, 0.1)); track(n2, t + 0.2); },
+  // تقليب أوراق
+  paper(count = 4, vol = 0.35) { if (!sfxOn()) return; const t0 = ctx.currentTime;
+    for (let i = 0; i < count; i++) { const t = t0 + i * 0.075 + Math.random() * 0.03, d = 0.05 + Math.random() * 0.07;
+      const n = noise(); n.connect(filt('bandpass', 2200 + Math.random() * 2500, 0.9)).connect(gainEnv(t, 0.01, vol, d)); live.add(n); n.onended = () => live.delete(n); n.start(t); n.stop(t + d + 0.05); } },
+  // رياح ليلية باردة
+  wind(dur = 5, vol = 0.3) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(), lp = filt('lowpass', 520, 3);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.23; lg.gain.value = 260; lfo.connect(lg).connect(lp.frequency);
+    const g = ctx.createGain(); g.connect(sfxBus); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 1.2);
+    g.gain.setValueAtTime(vol, t + dur - 1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(lp).connect(g); track(n, t + dur + 0.05); track(lfo, t + dur + 0.05); },
+  // تنفس ثقيل ومكتوم
+  breath(dur = 1.3, vol = 0.22, f = 850) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(), bp = filt('bandpass', f, 1.4), lp = filt('lowpass', 1800);
+    const g = ctx.createGain(); g.connect(sfxBus); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.45); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    bp.frequency.setValueAtTime(f * 0.8, t); bp.frequency.linearRampToValueAtTime(f * 1.15, t + dur);
+    n.connect(bp).connect(lp).connect(g); track(n, t + dur + 0.05); },
+  // نبضة قلب (لب-دب)
+  heart(vol = 0.75) { if (!sfxOn()) return; const t = ctx.currentTime;
+    [[0, 62, vol], [0.2, 50, vol * 0.7]].forEach(([dt, f, v]) => { const o = ctx.createOscillator(); o.frequency.setValueAtTime(f, t + dt); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + dt + 0.15);
+      const g = ctx.createGain(); g.connect(sfxBus); g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(v, t + dt + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.2);
+      o.connect(g); live.add(o); o.onended = () => live.delete(o); o.start(t + dt); o.stop(t + dt + 0.25); }); },
+  // تصاعد قبل الصدمة
+  riser(dur = 1.5, vol = 0.35) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(), bp = filt('bandpass', 200, 2); bp.frequency.setValueAtTime(200, t); bp.frequency.exponentialRampToValueAtTime(6000, t + dur);
+    const g = ctx.createGain(); g.connect(sfxBus); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.97); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    n.connect(bp).connect(g); track(n, t + dur + 0.02); },
+  // انقطاع الكهرباء
+  powerCut(vol = 0.6) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.4);
+    o.connect(filt('lowpass', 500)).connect(gainEnv(t, 0.003, vol, 0.45)); track(o, t + 0.5); },
+  // إطفاء تلفزيون قديم CRT
+  crtOff(vol = 0.6) { if (!sfxOn()) return; const t = ctx.currentTime;
+    const n = noise(); n.connect(filt('highpass', 1200)).connect(gainEnv(t, 0.001, vol * 0.7, 0.07)); track(n, t + 0.1);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.45);
+    o.connect(filt('lowpass', 2500)).connect(gainEnv(t, 0.004, vol * 0.45, 0.5)); track(o, t + 0.6);
+    const w = ctx.createOscillator(); w.frequency.value = 7800; w.connect(gainEnv(t, 0.005, vol * 0.08, 0.9)); track(w, t + 1); }
+};
+
+/* ---------- أدوات بناء التايملاين ---------- */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let R = rng(1998);
+const rr = (a, b) => a + R() * (b - a);
+const TINTS = ['none', 'none', 'sepia(1) saturate(6) hue-rotate(-50deg)', 'sepia(1) saturate(6) hue-rotate(140deg)', 'invert(1)', 'contrast(2) brightness(1.4)'];
+
+function glitch(tl, at, dur, srcIdx, staticAmt = 0.35) {
+  const step = 0.045, urls = srcIdx.map(i => `url("${media.images[i]}")`);
+  for (let t = 0; t < dur; t += step) strips.forEach(s => {
+    const vis = R() < 0.5;
+    tl.set(s, vis ? { autoAlpha: 1, xPercent: rr(-14, 14), backgroundImage: urls[(R() * urls.length) | 0], filter: TINTS[(R() * TINTS.length) | 0] } : { autoAlpha: 0 }, at + t);
+  });
+  tl.set(strips, { autoAlpha: 0, xPercent: 0 }, at + dur);
+  if (staticAmt) { tl.set(staticCv, { opacity: staticAmt }, at); tl.set(staticCv, { opacity: staticAmt * 0.4 }, at + dur * 0.5); tl.set(staticCv, { opacity: 0 }, at + dur); }
+}
+function shake(tl, el, at, dur, amp, step = 0.04, rot = 0.6) {
+  for (let t = 0; t < dur; t += step) { const k = 1 - t / dur;
+    tl.to(el, { x: rr(-amp, amp) * k, y: rr(-amp, amp) * k, rotation: rr(-rot, rot) * k, duration: step, ease: 'none' }, at + t); }
+  tl.to(el, { x: 0, y: 0, rotation: 0, duration: step, ease: 'none' }, at + dur);
+}
+function handheld(tl, el, at, dur, amp = 1.6, step = 0.14) {
+  for (let t = 0; t < dur; t += step) tl.to(el, { x: rr(-amp, amp), y: rr(-amp, amp), rotation: rr(-0.18, 0.18), duration: step, ease: 'sine.inOut' }, at + t);
+  tl.to(el, { x: 0, y: 0, rotation: 0, duration: 0.1 }, at + dur);
+}
+function flashAt(tl, at, peak = 0.85, dur = 0.35, el = flash) { tl.set(el, { opacity: peak }, at); tl.to(el, { opacity: 0, duration: dur, ease: 'power2.out' }, at + 0.02); }
+function show(tl, i, at) { tl.set(scenes[i], { autoAlpha: 1 }, at); }
+function hide(tl, i, at) { tl.set(scenes[i], { autoAlpha: 0 }, at); }
+
+/* ---------- المزج (يتحكم فيه التايملاين) ---------- */
+const mix = { music: 0 };
+
+/* ---------- بناء التايملاين ---------- */
+let tl, dirty = true;
+function build() {
+  if (tl) tl.kill();
+  R = rng(1998);
+  gsap.set([...scenes, ...cams, ...pulses, shakeA, shakeB, tv, ...strips], { clearProps: 'all' });
+  gsap.set(scenes, { autoAlpha: 0 }); gsap.set(strips, { autoAlpha: 0 });
+  gsap.set(black, { opacity: 1 }); gsap.set(flash, { opacity: 0 }); gsap.set(vignette, { opacity: 1 }); gsap.set(staticCv, { opacity: 0 });
+  mix.music = 0;
+  tl = gsap.timeline({ paused: true });
+  const S = ['s1','s2','s3','s4','s5','s6'];
+  tl.addLabel('start', 0);
+
+  // الموسيقى: دخول سريع ثم انقطاع مفاجئ عند "تماماً"
+  tl.fromTo(mix, { music: 0 }, { music: 1, duration: 0.8, ease: 'none' }, 0);
+  tl.to(mix, { music: 0, duration: 0.05, ease: 'none' }, T(VO.musicCut));
+
+  /* ===== المشهد 1: Glitch Flash + Slow Zoom 1→1.08 + اهتزاز خفيف ===== */
+  const c2 = T(VO.cut2);
+  tl.set(staticCv, { opacity: 1 }, 0);
+  tl.call(() => SFX.static(0.55, 0.5), null, 0.01);
+  tl.set(black, { opacity: 0 }, 0.02);
+  glitch(tl, 0.18, 0.3, [0], 0);
+  tl.to(staticCv, { opacity: 0, duration: 0.18 }, 0.42);
+  show(tl, 0, 0.42);
+  flashAt(tl, 0.42, 0.7, 0.4);
+  tl.call(() => SFX.bass(0.75), null, 0.42);
+  tl.fromTo(cams[0], { scale: 1 }, { scale: 1.08, duration: c2 - 0.42, ease: 'none' }, 0.42);
+  handheld(tl, shakeA, 0.42, c2 - 0.42);
+  // ومضات تشويش داخلية مع "لإحدى عشرة ثانية" و"ظهرت هذه الإشارة"
+  glitch(tl, T(3.70), 0.22, [0], 0.4); tl.call(() => SFX.static(0.25, 0.3), null, T(3.70));
+  glitch(tl, T(8.50), 0.3, [0], 0.5); tl.call(() => SFX.static(0.32, 0.35), null, T(8.50));
+
+  /* ===== المشهد 2: Whip Cut + Slow Pan + نبض ===== */
+  tl.call(() => SFX.whoosh(0.32, 0.55), null, c2 - 0.2);
+  tl.to(scenes[0], { xPercent: -38, filter: 'blur(14px)', duration: 0.12, ease: 'power2.in' }, c2 - 0.12);
+  show(tl, 1, c2);
+  tl.fromTo(scenes[1], { xPercent: 38, filter: 'blur(14px)' }, { xPercent: 0, filter: 'blur(0px)', duration: 0.24, ease: 'power3.out', immediateRender: false }, c2);
+  hide(tl, 0, c2 + 0.02);
+  tl.call(() => SFX.bass(0.6), null, c2);
+  const c3 = T(VO.cut3);
+  tl.fromTo(cams[1], { scale: 1.1, xPercent: -3.5 }, { scale: 1.1, xPercent: 3.5, duration: c3 - c2, ease: 'none', immediateRender: false }, c2);
+  const beat = 0.75, reps = Math.max(1, Math.floor((c3 - c2 - 0.3) / beat)); // نبض متزامن مع التنفس
+  tl.fromTo(pulses[1], { scale: 1 }, { scale: 1.028, duration: beat, ease: 'sine.inOut', yoyo: true, repeat: reps % 2 ? reps : reps - 1, immediateRender: false }, c2 + 0.25);
+  tl.call(() => SFX.breath(1.2, 0.25, 900), null, T(VO.breath));
+  tl.call(() => SFX.breath(1.4, 0.2, 650), null, T(VO.breath + 1.3));
+  glitch(tl, T(VO.warn), 0.15, [1], 0.25); tl.call(() => SFX.static(0.18, 0.25), null, T(VO.warn));
+
+  /* ===== المشهد 3: Dark Flash + Dolly Zoom 1→1.1 ===== */
+  tl.to(black, { opacity: 1, duration: 0.1, ease: 'none' }, c3 - 0.12);
+  show(tl, 2, c3); hide(tl, 1, c3);
+  tl.to(black, { opacity: 0, duration: 0.5, ease: 'power2.out' }, c3 + 0.06);
+  tl.call(() => { SFX.impact(0.5); SFX.wind(T(VO.cut4) - c3 + 0.4, 0.32); }, null, c3);
+  const c4 = T(VO.cut4);
+  tl.fromTo(cams[2], { scale: 1 }, { scale: 1.1, duration: c4 - c3, ease: 'power1.in', immediateRender: false }, c3);
+  const fw = T(VO.fawran); // "فوراً"
+  tl.call(() => SFX.bass(1), null, fw);
+  flashAt(tl, fw, 0.35, 0.3);
+  shake(tl, shakeB, fw, 0.45, 11);
+  tl.fromTo(pulses[2], { scale: 1.05 }, { scale: 1, duration: 0.5, ease: 'power3.out', immediateRender: false }, fw);
+  tl.to(vignette, { opacity: 1.6, duration: 1.5 }, T(19.2)); tl.to(vignette, { opacity: 1, duration: 0.3 }, c4);
+
+  /* ===== المشهد 4: Slide Slam + Impact Shake + Zoom Out 1.1→1 ===== */
+  tl.call(() => SFX.paper(4, 0.38), null, c4 - 0.4);
+  show(tl, 3, c4 - 0.3);
+  tl.fromTo(scenes[3], { yPercent: -112, rotation: -5 }, { yPercent: 0, rotation: 0, duration: 0.3, ease: 'power4.in', immediateRender: false }, c4 - 0.3);
+  hide(tl, 2, c4);
+  tl.call(() => SFX.impact(0.95), null, c4);
+  shake(tl, shakeB, c4, 0.5, 15, 0.035, 1);
+  tl.fromTo(pulses[3], { scale: 1.04 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', immediateRender: false }, c4);
+  const c5 = T(VO.cut5);
+  tl.fromTo(cams[3], { scale: 1.1 }, { scale: 1, duration: c5 - c4, ease: 'sine.out', immediateRender: false }, c4);
+  tl.call(() => SFX.stamp(0.9), null, T(VO.stamp));
+  shake(tl, shakeB, T(VO.stamp), 0.25, 6);
+  flashAt(tl, T(VO.stamp), 0.15, 0.2);
+
+  /* ===== المشهد 5: Cross-Glitch + Drift & Zoom + نبضات قلب ===== */
+  glitch(tl, c5 - 0.22, 0.45, [3, 4], 0.55);
+  tl.call(() => SFX.static(0.45, 0.45), null, c5 - 0.22);
+  show(tl, 4, c5); hide(tl, 3, c5 + 0.02);
+  const c6 = T(VO.cut6);
+  tl.fromTo(cams[4], { scale: 1 }, { scale: 1.09, duration: 0.6, ease: 'power3.out', immediateRender: false }, c5);
+  tl.to(cams[4], { scale: 1.15, duration: c6 - c5 - 0.6, ease: 'none' }, c5 + 0.6);
+  tl.fromTo(scenes[4], { xPercent: 1.8, yPercent: -0.8, rotation: -1.2 }, { xPercent: -1.8, yPercent: 0.8, rotation: 0.8, duration: c6 - c5, ease: 'none', immediateRender: false }, c5);
+  // نبضات قلب متسارعة + نبض بصري متزامن
+  for (let t = c5 + 0.2, gap = 0.95; t < c6 - 1.6; t += gap, gap = Math.max(0.48, gap * 0.93)) {
+    tl.call(() => SFX.heart(0.8), null, t);
+    tl.fromTo(pulses[4], { scale: 1.022 }, { scale: 1, duration: 0.28, ease: 'power2.out', immediateRender: false }, t);
+  }
+  tl.call(() => SFX.bass(0.8), null, T(VO.scarier));
+  shake(tl, shakeB, T(VO.scarier), 0.3, 7);
+  tl.call(() => SFX.riser(1.5, 0.4), null, c6 - 1.5);
+
+  /* ===== المشهد 6: Flash + Shake + Zoom نحو المنتصف + إطفاء CRT ===== */
+  flashAt(tl, c6, 1, 0.55);
+  show(tl, 5, c6); hide(tl, 4, c6);
+  glitch(tl, c6, 0.16, [5], 0.3);
+  tl.call(() => { SFX.bass(1); SFX.impact(0.8); SFX.static(0.2, 0.35); }, null, c6);
+  shake(tl, shakeB, c6, 0.65, 20, 0.035, 1.2);
+  tl.fromTo(cams[5], { scale: 1 }, { scale: 1.14, duration: CRT_OFF - c6, ease: 'none', immediateRender: false }, c6);
+  glitch(tl, T(40.6), 0.14, [5], 0.25); tl.call(() => SFX.static(0.15, 0.2), null, T(40.6));
+  // انقطاع الكهرباء: رعشة في الصورة
+  const mc = T(VO.musicCut);
+  tl.call(() => SFX.powerCut(0.65), null, mc);
+  tl.set(scenes[5], { opacity: 0.25 }, mc); tl.set(scenes[5], { opacity: 1 }, mc + 0.06);
+  tl.set(scenes[5], { opacity: 0.5 }, mc + 0.12); tl.set(scenes[5], { opacity: 1 }, mc + 0.16);
+  tl.to(vignette, { opacity: 1.8, duration: 0.2 }, mc);
+  // "تابعني"
+  glitch(tl, T(VO.follow), 0.2, [5], 0.3); tl.call(() => SFX.static(0.2, 0.25), null, T(VO.follow));
+  tl.fromTo(pulses[5], { scale: 1.035 }, { scale: 1, duration: 0.4, ease: 'power2.out', immediateRender: false }, T(VO.follow));
+  // إطفاء التلفزيون القديم = تلاشي إلى الأسود
+  tl.call(() => SFX.crtOff(0.65), null, CRT_OFF);
+  tl.to(tv, { scaleY: 0.006, filter: 'brightness(3)', duration: 0.17, ease: 'power3.in' }, CRT_OFF);
+  tl.to(tv, { scaleX: 0, duration: 0.16, ease: 'power3.in' }, CRT_OFF + 0.17);
+  tl.to(black, { opacity: 1, duration: 0.2 }, CRT_OFF + 0.3);
+  tl.set({}, {}, END);
+
+  tl.totalTime(0, true);
+  dirty = false;
+  updateTime(0);
+}
+
+/* ---------- التشويش البصري (canvas) ---------- */
+const sctx = staticCv.getContext('2d'), gctx = grainCv.getContext('2d');
+const nImg = sctx.createImageData(staticCv.width, staticCv.height);
+function drawNoise(target) {
+  const d = nImg.data;
+  for (let i = 0; i < d.length; i += 4) { const v = (Math.random() * 255) | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  target.putImageData(nImg, 0, 0);
+}
+
+/* ---------- الساعة والمزامنة ---------- */
+let playing = false, started = false, t0 = 0, cur = 0;
+const clock = () => playing ? (performance.now() - t0) / 1000 : cur;
+const userMusic = () => $('#musicVol').value / 100;
+
+function applyMix() {
+  const m = Math.min(1, mix.music * userMusic());
+  if (routed) { musicGain.gain.value = m; voiceGain.gain.value = 1.15; musicEl.volume = 1; voiceEl.volume = 1; }
+  else { musicEl.volume = m; voiceEl.volume = 1; }
+}
+function syncMedia(t, force) {
+  const vd = isFinite(voiceEl.duration) ? voiceEl.duration : Infinity;
+  const vt = t - O;
+  if (playing && vt >= 0 && vt < vd && voiceEl.src) {
+    if (force || voiceEl.paused) { try { voiceEl.currentTime = vt; } catch (e) {} }
+    if (voiceEl.paused) voiceEl.play().catch(() => {});
+  } else if (!voiceEl.paused) voiceEl.pause();
+  else if (force && vt < 0) { try { voiceEl.currentTime = 0; } catch (e) {} }
+
+  const md = isFinite(musicEl.duration) ? musicEl.duration : Infinity;
+  if (playing && t < md && musicEl.src && t < T(VO.musicCut) + 0.3) {
+    if (force || musicEl.paused) { try { musicEl.currentTime = t; } catch (e) {} }
+    if (musicEl.paused) musicEl.play().catch(() => {});
+  } else if (!musicEl.paused) musicEl.pause();
+}
+
+function tick() {
+  let t = clock();
+  if (playing) {
+    // التعليق الصوتي هو الساعة الرئيسية لضمان التطابق
+    const vt = voiceEl.currentTime + O;
+    if (!voiceEl.paused && !voiceEl.ended && voiceEl.readyState >= 3 && Math.abs(vt - t) > 0.08) { t0 = performance.now() - vt * 1000; t = vt; }
+    if (t >= END) { t = END; finish(); }
+    tl.totalTime(t, false);
+    syncMedia(t, false);
+    applyMix();
+    updateTime(t);
+  }
+  if (gsap.getProperty(staticCv, 'opacity') > 0.01) drawNoise(sctx);
+  drawNoise(gctx);
+}
+gsap.ticker.add(tick);
+
+function play() {
+  initAudio(); if (ctx.state !== 'running') ctx.resume();
+  if (dirty) build();
+  if (cur >= END - 0.01) seek(0);
+  // فتح الصوت على iOS
+  if (cur < O && voiceEl.src && voiceEl.paused) { voiceEl.muted = true; voiceEl.play().then(() => { if (clock() < O || !playing) voiceEl.pause(); voiceEl.muted = false; }).catch(() => { voiceEl.muted = false; }); }
+  playing = true; started = true; t0 = performance.now() - cur * 1000;
+  syncMedia(cur, true); applyMix();
+  document.body.classList.add('playing'); $('#playbtn').textContent = '❚❚';
+}
+function pause() {
+  if (!playing) return;
+  cur = clock(); playing = false;
+  voiceEl.pause(); musicEl.pause(); stopAllSfx();
+  if (ctx) ctx.suspend();
+  document.body.classList.remove('playing'); $('#playbtn').textContent = '▶';
+  $('#bigplay').style.display = 'none';
+}
+function finish() { cur = END; playing = false; voiceEl.pause(); musicEl.pause(); document.body.classList.remove('playing'); $('#playbtn').textContent = '↺'; }
+function seek(t) {
+  if (dirty) build();
+  cur = Math.max(0, Math.min(END, t)); t0 = performance.now() - cur * 1000;
+  stopAllSfx(); tl.totalTime(cur, true); syncMedia(cur, true); updateTime(cur);
+}
+function restart() { if (playing) pause(); seek(0); play(); }
+
+const fmt = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function updateTime(t) { $('#time').textContent = fmt(t) + ' / ' + fmt(END); $('#prog i').style.width = (t / END * 100) + '%'; }
+
+/* ---------- أحداث الواجهة ---------- */
+$('#bigbtn').onclick = e => { e.stopPropagation(); $('#bigplay').style.display = 'none'; play(); };
+$('#playbtn').onclick = e => { e.stopPropagation(); playing ? pause() : play(); };
+$('#restart').onclick = e => { e.stopPropagation(); restart(); };
+stage.addEventListener('click', e => { if (playing) pause(); });
+document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); } });
+$('#optScan').onchange = e => stage.classList.toggle('crt', e.target.checked);
+$('#musicVol').oninput = applyMix;
+const prog = $('#prog');
+function progSeek(e) { const r = prog.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * END); }
+prog.addEventListener('pointerdown', e => { e.stopPropagation(); prog.setPointerCapture(e.pointerId); progSeek(e); prog.onpointermove = progSeek; });
+prog.addEventListener('pointerup', () => prog.onpointermove = null);
+[$('#loader'), $('#bar')].forEach(el => el.addEventListener('click', e => e.stopPropagation()));
+
+/* ---------- رفع الملفات دفعة واحدة ---------- */
+$('#pick').onclick = () => $('#files').click();
+const isImg = f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif)$/i.test(f.name);
+const isAud = f => f.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|ogg|oga|flac)$/i.test(f.name);
+const dur = url => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(a.duration || 0); a.onerror = () => res(0); a.src = url; });
+
+$('#files').onchange = async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  if (playing) pause();
+  let ims = files.filter(isImg);
+  const auds = files.filter(isAud);
+  if (ims.length && ims.every(f => /\d/.test(f.name))) ims.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const url = f => { const u = URL.createObjectURL(f); media.blobs.push(u); return u; };
+  ims.slice(0, 6).forEach((f, i) => { media.images[i] = url(f); imgs[i].src = media.images[i]; });
+
+  if (auds.length) {
+    const items = await Promise.all(auds.map(async f => { const u = url(f); return { f, u, d: await dur(u) }; }));
+    const kw = (f, re) => re.test(f.name);
+    const VRE = /voice|vo|narr|speech|generated|تعليق|صوت|راوي/i, MRE = /music|trailer|bgm|song|track|موسيقى|ميوزك/i;
+    let v = items.find(x => kw(x.f, VRE) && !kw(x.f, MRE)), m = items.find(x => kw(x.f, MRE));
+    if (items.length === 1) { if (m) v = null; else { v = items[0]; m = null; } }
+    else {
+      const byD = [...items].sort((a, b) => a.d - b.d);
+      if (!v) v = byD.find(x => x !== m) || byD[0];
+      if (!m) m = byD.reverse().find(x => x !== v);
+    }
+    if (v) { voiceEl.src = v.u; media.voiceName = v.f.name; media.voiceAlt = null; }
+    if (m) { musicEl.src = m.u; media.musicName = m.f.name; }
+  }
+  dirty = true; e.target.value = '';
+  seek(0); renderStatus();
+};
+$('#swap').onclick = () => {
+  const vs = voiceEl.src, ms = musicEl.src, vn = media.voiceName; if (!vs || !ms) return;
+  voiceEl.src = ms; musicEl.src = vs; media.voiceName = media.musicName; media.musicName = vn; dirty = true; seek(0); renderStatus();
+};
+
+function renderStatus() {
+  $('#chips').innerHTML = '';
+  imgs.forEach((im, i) => {
+    const c = document.createElement('div'); c.className = 'chip'; c.textContent = i + 1;
+    if (im.complete && im.naturalWidth) c.style.backgroundImage = `url("${im.src}")`; else c.classList.add('miss');
+    $('#chips').appendChild(c);
+  });
+  const d = a => isFinite(a.duration) ? ` (${a.duration.toFixed(1)}s)` : ' — غير موجود';
+  $('#aud').innerHTML = `🎙️ التعليق: <b>${media.voiceName}</b>${d(voiceEl)}<br>🎵 الموسيقى: <b>${media.musicName}</b>${d(musicEl)}`;
+}
+imgs.forEach(im => { im.addEventListener('load', renderStatus); im.addEventListener('error', renderStatus); });
+
+/* ---------- تشغيل أولي ---------- */
+build(); renderStatus(); updateTime(0);
+</script>
+</body>
+</html>
