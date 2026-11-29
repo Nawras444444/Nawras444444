@@ -14,7 +14,8 @@
 
   /* ===== الإطار 9:16 ===== */
   #stage{ position:relative; overflow:hidden; background:#000;
-    width:min(100vw, calc(100dvh * 9 / 16)); height:min(100dvh, calc(100vw * 16 / 9)); }
+    --vh:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    width:min(100vw, calc(var(--vh) * 9 / 16)); height:min(var(--vh), calc(100vw * 16 / 9)); }
   #tv,#shakeA,#shakeB,.scene,.cam,.pulse,.layer{ position:absolute; inset:0; }
   #tv{ transform-origin:50% 50%; }
   .scene{ visibility:hidden; opacity:0; will-change:transform,opacity,filter; }
