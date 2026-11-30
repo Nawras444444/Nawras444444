@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 10 Yachts</title>
+<style>
+  @font-face { font-family: Cairo; font-weight: 200 1000; src: url(fonts/cairo-arabic.woff2) format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+  @font-face { font-family: Cairo; font-weight: 200 1000; src: url(fonts/cairo-latin.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+2000-206F; }
+  :root {
+    --paper: #EFD09E;
+    --ink: #10151D;
+    --cream: #F6E7C8;
+  }
+  html, body { margin: 0; height: 100%; background: #111; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    transform-origin: 0 0;
+    background: radial-gradient(120% 80% at 50% 45%, #F4DAAD 0%, var(--paper) 55%, #DDB57C 100%);
+    font-family: Cairo, sans-serif;
+  }
+  .scene { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform, opacity, filter; }
+  .bgblur { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(40px) saturate(.8); opacity: .55; }
+  .layer { position: absolute; overflow: hidden; }
+  .inner { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; will-change: transform; }
+  .inner img { position: absolute; display: block; max-width: none; }
+  .cap {
+    position: absolute; left: 50%; direction: rtl; text-align: center;
+    background: rgba(16, 21, 29, .92); color: var(--cream);
+    border-radius: 10px; padding: 10px 40px 18px; white-space: nowrap;
+    box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    will-change: transform, clip-path;
+  }
+  .cap .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-radius: 0 0 10px 10px; transform-origin: 50% 50%; }
+  .row { overflow: hidden; line-height: 1.25; }
+  .row > span { display: inline-block; will-change: transform, opacity; }
+  .r1 { font-size: 60px; font-weight: 900; letter-spacing: 0; }
+  .r2 { font-size: 34px; font-weight: 700; }
+  .r2 b { font-weight: 900; }
+  .intro .r1 { font-size: 36px; font-weight: 700; }
+  .intro .r2 { font-size: 58px; font-weight: 900; }
+  .badge {
+    position: absolute; top: -30px; right: -36px; width: 86px; height: 86px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+    font: 900 46px/1 Cairo, sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.35); border: 5px solid var(--cream);
+    will-change: transform;
+  }
+  .badge small { font-size: 24px; margin-left: 2px; margin-top: 8px; }
+  #leak { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen; opacity: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,190,110,.0) 38%, rgba(255,214,150,.85) 50%, rgba(255,160,80,.0) 62%, transparent 70%); }
+  #flash { position: absolute; inset: 0; background: #FFF3DC; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><div id="leak"></div><div id="flash"></div></div></div>
+<script>
+/* ---------- scene data (times in seconds, from the voiceover) ----------
+   Poster regions are fractions of the poster: xs = split between the big name and the
+   side text, top/bot = photo panel edges, bl/br = splits of the bottom strip.            */
+const SCENES = [
+  { img: '00', xs: .72, top: .275, bot: .885, bl: .33, br: .68, accent: '#B3121B', t: 0,
+    intro: true, l1: 'قصور عائمة بمئات الملايين', l2: 'أغلى 10 يخوت في العالم', l1T: 0.9, l2T: 5.55 },
+  { img: '01', xs: .71, top: .345, bot: .735, bl: .345, br: .655, accent: '#E25A1C', t: 9.95,
+    rank: 1, name: 'ديلبار', price: '800', flag: 'روسيا', nameT: 10.78, priceT: 13.42, rankT: 17.76 },
+  { img: '02', xs: .80, top: .295, bot: .76, bl: .30, br: .73, accent: '#C8901E', t: 22.45, contain: true, capDy: 120,
+    rank: 2, name: 'شهرزاد', price: '700', flag: 'روسيا', nameT: 23.10, priceT: 25.52, rankT: 29.92 },
+  { img: '03', xs: .75, top: .305, bot: .77, bl: .345, br: .655, accent: '#C8201E', t: 32.45,
+    rank: 3, name: 'عزام', price: '600', flag: 'الإمارات', nameT: 33.16, priceT: 35.60, rankT: 39.82 },
+  { img: '04', xs: .72, top: .293, bot: .77, bl: .345, br: .655, accent: '#C08A1E', t: 41.95,
+    rank: 4, name: 'إكليبس', price: '590', flag: 'روسيا', nameT: 42.64, priceT: 44.70, rankT: 49.44 },
+  { img: '05', xs: .77, top: .272, bot: .75, bl: .345, br: .655, accent: '#C8201E', t: 52.95,
+    rank: 5, name: 'رايزينغ صن', price: '590', flag: 'أمريكا', nameT: 53.24, priceT: 56.10, rankT: 61.26 },
+  { img: '06', xs: .76, top: .263, bot: .75, bl: .345, br: .655, accent: '#C8201E', t: 63.60,
+    rank: 6, name: 'سيلينغ يخت A', price: '578', flag: 'روسيا', nameT: 64.32, priceT: 66.88, rankT: 72.70 },
+  { img: '08', xs: .71, top: .272, bot: .75, bl: .345, br: .655, accent: '#2E6B5E', t: 75.00,
+    rank: 7, name: 'كورو', price: '500', flag: 'أمريكا', nameT: 75.28, priceT: 77.82, rankT: 82.08 },
+  { img: '07', xs: .75, top: .281, bot: .77, bl: .345, br: .655, accent: '#1E5A6E', t: 84.85,
+    rank: 8, name: 'سيرين', price: '500', flag: 'السعودية', nameT: 85.48, priceT: 87.50, rankT: 92.02 },
+  { img: '09', xs: .69, top: .27, bot: .78, bl: .345, br: .655, accent: '#C8201E', t: 94.25,
+    rank: 9, name: 'إيه بلس A+', price: '450', flag: 'الإمارات', nameT: 94.94, priceT: 97.50, rankT: 102.62 },
+  { img: '10', xs: .72, top: .27, bot: .765, bl: .345, br: .655, accent: '#C8201E', t: 105.25,
+    rank: 10, name: 'فلاينغ فوكس', price: '400', flag: 'روسيا', nameT: 106.24, priceT: 109.44, rankT: 114.56 },
+];
+const DURATION = 121.0;
+const TR = 0.35;                       // half-length of each transition
+
+/* ---------- easing: cubic-bezier(0.16, 1, 0.3, 1) (same as the skill) ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    for (let i = 0; Math.abs(sx(t) - x) > 1e-6 && i < 30; i++) { sx(t) < x ? lo = t : hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const ease = bezier(0.16, 1, 0.3, 1);
+const inOut = bezier(0.65, 0, 0.35, 1);
+const p = (t, s, d) => ease((t - s) / d);
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+/* ---------- build ---------- */
+const W = 1080, H = 1920;
+const stage = document.getElementById('stage');
+const leak = document.getElementById('leak'), flash = document.getElementById('flash');
+const mk = (tag, cls, css, html) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  Object.assign(e.style, css || {}); if (html != null) e.innerHTML = html; return e; };
+const imgs = [];
+
+SCENES.forEach((S, i) => {
+  S.end = i + 1 < SCENES.length ? SCENES[i + 1].t : DURATION;
+  const el = mk('div', 'scene'); stage.insertBefore(el, leak); S.el = el;
+  const src = `assets/${S.img}.png`;
+  const im0 = new Image(); im0.src = src; imgs.push(im0);
+  im0.decode().catch(() => {}).then(() => {});
+  S.ready = new Promise(res => { const go = () => build(S, im0.naturalWidth, im0.naturalHeight, src);
+    if (im0.complete && im0.naturalWidth) { go(); res(); } else im0.onload = () => { go(); res(); }; });
+});
+
+function build(S, iw, ih, src) {
+  // poster box on stage: cover for 9:16 posters, contain (full width) for others
+  const s = S.contain ? W / iw : Math.max(W / iw, H / ih);
+  const bw = iw * s, bh = ih * s, bx = (W - bw) / 2, by = (H - bh) / 2;
+  S.box = { bx, by, bw, bh };
+  if (S.contain) S.el.appendChild(mk('div', 'bgblur', { backgroundImage: `url(${src})` }));
+  const R = { // [x0, y0, x1, y1] in poster fractions
+    name:  [0, 0, S.xs, S.top],      side: [S.xs, 0, 1, S.top],
+    photo: [0, S.top, 1, S.bot],
+    bl:    [0, S.bot, S.bl, 1],      bc:   [S.bl, S.bot, S.br, 1],   br: [S.br, S.bot, 1, 1],
+  };
+  S.L = {};
+  for (const [k, [x0, y0, x1, y1]] of Object.entries(R)) {
+    const L = Math.round(bx + x0 * bw), T = Math.round(by + y0 * bh);
+    const Rr = Math.round(bx + x1 * bw), B = Math.round(by + y1 * bh);
+    const lay = mk('div', 'layer', { left: L + 'px', top: T + 'px', width: (Rr - L) + 'px', height: (B - T) + 'px' });
+    const inner = mk('div', 'inner');
+    const im = mk('img', '', { left: (bx - L) + 'px', top: (by - T) + 'px', width: bw + 'px', height: bh + 'px' });
+    im.src = src; inner.appendChild(im); lay.appendChild(inner); S.el.appendChild(lay);
+    S.L[k] = { lay, inner, w: Rr - L, h: B - T };
+  }
+  // caption card, centred on the photo/bottom seam
+  const cy = by + S.bot * bh - 26 + (S.capDy || 0);   // card hangs just below the photo, over the centre stripes
+  const cap = mk('div', 'cap' + (S.intro ? ' intro' : ''), { top: cy + 'px' });
+  if (S.intro) {
+    cap.innerHTML = `<div class="row r1"><span>${S.l1}</span></div><div class="row r2"><span>${S.l2}</span></div>`;
+  } else {
+    cap.innerHTML = `<div class="row r1"><span>يخت ${S.name}</span></div>
+      <div class="row r2"><span><b style="color:${S.accent === '#10151D' ? '#fff' : lighten(S.accent)}">${S.price}</b> مليون دولار · ${S.flag}</span></div>
+      <div class="badge" style="background:${S.accent}"><small>#</small>${S.rank}</div>`;
+  }
+  cap.appendChild(mk('div', 'bar', { background: S.accent }));
+  S.el.appendChild(cap);
+  S.cap = cap;
+  S.r1 = cap.querySelector('.r1 > span'); S.r2 = cap.querySelector('.r2 > span'); S.badge = cap.querySelector('.badge');
+}
+function lighten(hex) { // brighter accent so the price reads on the dark card
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const k = .45; r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k);
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ---------- choreography ---------- */
+function renderScene(S, t) {
+  const u = t - S.t;                       // local time
+  const L = S.L;
+  // photo panel: mask reveal from the bottom + scale settle
+  const ph = p(u, 0.00, 1.00);
+  L.photo.lay.style.clipPath = `inset(${lerp(100, 0, ph)}% 0 0 0)`;
+  L.photo.inner.style.transform = `scale(${lerp(1.10, 1, p(u, 0, 1.4))})`;
+  // big name slides out of its mask from the left
+  L.name.inner.style.transform = `translateX(${lerp(-104, 0, p(u, 0.15, 0.95))}%)`;
+  // side text drops in from above
+  L.side.inner.style.transform = `translateY(${lerp(-104, 0, p(u, 0.40, 0.85))}%)`;
+  // bottom: stripes grow down, blocks rise + fade (10px travel x3 for 9:16 scale)
+  L.bc.lay.style.clipPath = `inset(0 0 ${lerp(100, 0, p(u, 0.55, 0.8))}% 0)`;
+  [['bl', 0.75], ['br', 0.92]].forEach(([k, s]) => {
+    const kk = p(u, s, 0.75);
+    L[k].inner.style.opacity = kk;
+    L[k].inner.style.transform = `translateY(${lerp(30, 0, kk)}px)`;
+  });
+  // slow push on the whole poster (no seams, keeps the image intact)
+  const dur = S.end - S.t;
+  let sc = 1 + 0.03 * clamp01(u / dur);
+  // outgoing transition: zoom + fade + slight blur into the cut
+  let op = 1, blur = 0;
+  const out = clamp01((t - (S.end - TR)) / (2 * TR));
+  if (S !== SCENES[SCENES.length - 1] && out > 0) {
+    const k = inOut(out);
+    op = 1 - k; sc *= 1 + 0.06 * k; blur = 8 * k;
+  }
+  S.el.style.opacity = op;
+  S.el.style.transform = `scale(${sc})`;
+  S.el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none';
+
+  // caption card
+  const cap = S.cap;
+  const cIn = S.intro ? S.l1T - 0.2 : S.nameT - 0.2;
+  const ck = p(t, cIn, 0.7);
+  cap.style.transform = `translateX(-50%) translateY(${lerp(40, 0, ck)}px)`;
+  cap.style.clipPath = `inset(0 ${lerp(50, 0, ck)}% 0 ${lerp(50, 0, ck)}% round 10px)`;
+  cap.style.opacity = ck > 0 ? 1 : 0;
+  cap.querySelector('.bar').style.transform = `scaleX(${p(t, cIn + 0.25, 0.7)})`;
+  const t1 = S.intro ? S.l1T : S.nameT, t2 = S.intro ? S.l2T : S.priceT;
+  [[S.r1, t1], [S.r2, t2]].forEach(([e, s]) => {
+    const k = p(t, s, 0.6);
+    e.style.transform = `translateY(${lerp(110, 0, k)}%)`; e.style.opacity = k;
+  });
+  if (S.badge) {
+    const k = p(t, S.rankT, 0.55);
+    const pop = k < 1 ? lerp(0, 1, k) * (1 + 0.18 * Math.sin(Math.PI * k)) : 1;
+    S.badge.style.transform = `scale(${pop}) rotate(${lerp(-90, 0, k)}deg)`;
+  }
+}
+
+function render(t) {
+  SCENES.forEach((S, i) => {
+    if (!S.L) return;
+    const visible = t >= S.t - TR - 0.01 && (t < S.end + TR || i === SCENES.length - 1);
+    S.el.style.display = visible ? '' : 'none';
+    if (visible) renderScene(S, t);
+  });
+  // light effects at each cut: warm light-leak sweep + a soft flash
+  let lk = 0, fl = 0, pos = 0;
+  SCENES.slice(1).forEach(S => {
+    const d = t - S.t;
+    if (Math.abs(d) < 0.6) {
+      const k = (d + 0.6) / 1.2;          // 0..1 across the cut
+      lk = Math.max(lk, Math.sin(Math.PI * k) * 0.55); pos = lerp(-60, 60, inOut(k));
+      fl = Math.max(fl, Math.max(0, 1 - Math.abs(d) / 0.18) * 0.22);
+    }
+  });
+  leak.style.opacity = lk; leak.style.transform = `translateX(${pos}%)`;
+  flash.style.opacity = fl;
+  // fade out at the very end
+  stage.style.filter = t > DURATION - 0.6 ? `brightness(${lerp(1, 0, clamp01((t - DURATION + 0.6) / 0.6))})` : '';
+}
+
+/* sound cues for the mixer: whoosh at every cut, soft tick on every text appearance */
+window.sfxEvents = () => {
+  const ev = [];
+  SCENES.forEach((S, i) => {
+    if (i > 0) ev.push({ t: S.t - 0.25, type: 'whoosh' });
+    if (S.intro) { ev.push({ t: S.l1T, type: 'tick' }, { t: S.l2T, type: 'tick' }); }
+    else { ev.push({ t: S.nameT, type: 'tick' }, { t: S.priceT, type: 'tick' }, { t: S.rankT, type: 'pop' }); }
+  });
+  return ev;
+};
+
+/* ---------- playback (same controls as the skill) ---------- */
+const params = new URLSearchParams(location.search);
+let t0 = performance.now(), paused = false, pauseAt = 0;
+window.ready = Promise.all(SCENES.map(S => S.ready)).then(() => document.fonts.ready)
+  .then(() => Promise.all([...document.images].map(im => im.decode().catch(() => {}))));
+window.seek = s => { paused = true; render(s); };
+function frame(now) {
+  if (!paused) { let t = (now - t0) / 1000; if (t >= DURATION) { t0 = now; t = 0; } render(t); }
+  requestAnimationFrame(frame);
+}
+stage.addEventListener('click', () => { t0 = performance.now(); paused = false; });
+addEventListener('keydown', e => {
+  if (e.code !== 'Space') return; e.preventDefault();
+  if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; }
+  else { pauseAt = (performance.now() - t0) / 1000; paused = true; }
+});
+function fit() {
+  if (params.has('render')) { const w = document.getElementById('wrap'); w.style.width = W + 'px'; w.style.height = H + 'px'; return; }
+  const s = Math.min((innerWidth - 16) / W, (innerHeight - 16) / H);
+  stage.style.transform = `scale(${s})`;
+  const w = document.getElementById('wrap'); w.style.width = W * s + 'px'; w.style.height = H * s + 'px';
+}
+addEventListener('resize', fit); fit();
+window.ready.then(() => {
+  if (params.has('t')) window.seek(parseFloat(params.get('t')));
+  else if (!params.has('render')) { t0 = performance.now(); requestAnimationFrame(frame); }
+});
+</script>
+</body>
+</html>
