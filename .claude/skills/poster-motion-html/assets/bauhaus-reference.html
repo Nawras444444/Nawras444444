@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bauhaus Poster Motion</title>
+<style>
+  :root {
+    --bg: #EAE6DF;
+    --ink: #141414;
+    --red: #E02E24;
+  }
+  html, body { margin: 0; height: 100%; background: #1b1b1b; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage {
+    position: absolute; left: 0; top: 0;
+    width: 750px; height: 1000px;           /* 3:4 design space */
+    background: var(--bg);
+    overflow: hidden;
+    transform-origin: 0 0;
+    font-family: "Helvetica Neue", Helvetica, "Neue Haas Grotesk", Arial, "Liberation Sans", sans-serif;
+    color: var(--ink);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    cursor: pointer;
+  }
+  .abs { position: absolute; will-change: transform, opacity; }
+  .line { background: var(--ink); }
+  .t { line-height: 1; white-space: nowrap; }
+  .red { color: var(--red); }
+  .mask { position: absolute; overflow: hidden; }
+  #hint {
+    position: fixed; bottom: 10px; left: 0; right: 0; text-align: center;
+    font: 12px/1 Helvetica, Arial, sans-serif; color: #a8a8a8; letter-spacing: .04em;
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<div id="hint">click = replay · space = pause</div>
+
+<script>
+/* ---------- design space: reference poster measured in px (736 x 1042) ---------- */
+const RW = 736, RH = 1042, SW = 750, SH = 1000;
+const X = v => v / RW * SW;               // map reference x -> stage px
+const Y = v => v / RH * SH;               // map reference y -> stage px
+const BASE = 0.85;                        // baseline offset (line-height:1) as em fraction
+
+const stage = document.getElementById('stage');
+const el = (tag, cls, css, html) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  Object.assign(e.style, css || {});
+  if (html != null) e.innerHTML = html;
+  return e;
+};
+const add = (e, parent = stage) => (parent.appendChild(e), e);
+// text placed by reference left x & baseline y
+const text = (str, x, base, size, extra = {}, cls = '') =>
+  add(el('div', 'abs t ' + cls, Object.assign({
+    left: X(x) + 'px', top: (Y(base) - size * BASE) + 'px', fontSize: size + 'px'
+  }, extra), str));
+
+const CX = X(387);                        // vertical centre line (poster axis)
+
+/* ---------- layers (bottom -> top) ---------- */
+// Hero: red semicircle, clipped to the left of the centre line
+const R = 200;
+const circClip = add(el('div', 'mask', { left: 0, top: 0, width: CX + 'px', height: SH + 'px' }));
+const circle = add(el('div', 'abs', {
+  left: (CX - R) + 'px', top: (Y(549) - R) + 'px', width: 2 * R + 'px', height: 2 * R + 'px',
+  borderRadius: '50%', background: 'var(--red)'
+}), circClip);
+
+// Building photo
+const photo = add(el('img', 'abs', {
+  left: CX + 'px', top: Y(328) + 'px', width: (X(689) - CX) + 'px', height: (Y(753) - Y(328)) + 'px',
+  objectFit: 'cover', display: 'block'
+}));
+photo.src = '__IMG__';
+
+// Black block
+const block = add(el('div', 'abs', {
+  left: CX + 'px', top: Y(752) + 'px', width: (X(689) - CX) + 'px', height: (SH - Y(752)) + 'px',
+  background: 'var(--ink)'
+}));
+
+// Grid lines
+const vline = add(el('div', 'abs line', { left: (CX - .5) + 'px', top: 0, width: '1px', height: SH + 'px', transformOrigin: '50% 0' }));
+const hline = add(el('div', 'abs line', { left: X(42) + 'px', top: Y(837) + 'px', width: (CX - X(42)) + 'px', height: '1px', transformOrigin: '0 50%' }));
+const headLine = add(el('div', 'abs line', { left: X(412) + 'px', top: Y(61) + 'px', width: (X(567) - X(412)) + 'px', height: '1px', transformOrigin: '0 50%', opacity: .7 }));
+const tagLine = add(el('div', 'abs line', { left: X(42) + 'px', top: Y(497) + 'px', width: (X(74) - X(42)) + 'px', height: '1px', transformOrigin: '0 50%', opacity: .7 }));
+
+// Title (masked)
+const titleSize = 164;
+const mkTitle = (str, base) => {
+  const top = Y(base) - titleSize * BASE;
+  const m = add(el('div', 'mask', { left: X(30) + 'px', top: (top - 10) + 'px', width: (CX - X(30) - 2) + 'px', height: (titleSize + 30) + 'px' }));
+  const t = add(el('div', 'abs t', {
+    left: (X(42) - X(30) - 6) + 'px', top: '10px', fontSize: titleSize + 'px', fontWeight: 700,
+    letterSpacing: '-0.06em'
+  }, str), m);
+  return t;
+};
+const bau  = mkTitle('bau', 180);
+const haus = mkTitle('haus', 325);
+
+// Secondary typography — grouped into blocks for staggering
+const group = () => add(el('div', 'abs', { left: 0, top: 0, width: SW + 'px', height: SH + 'px' }));
+const gTag = group();
+[['form', 415], ['follows', 444], ['human<span class="red">.</span>', 472]].forEach(([s, b]) => add(text(s, 42, b, 23), gTag));
+
+const gSamm = group();  add(text('die sammlung', 412, 46, 13.5), gSamm);
+const gMus = group();
+[['museum', 116], ['für gestaltung', 136], ['zürich', 156]].forEach(([s, b]) => add(text(s, 412, b, 16.5), gMus));
+const gAus = group();   add(text('ausstellung', 412, 196, 16.5, {}, 'red'), gAus);
+const gHours = group();
+[['di–so', 260], ['10–18 uhr', 276], ['mi', 296], ['10–20 uhr', 313]].forEach(([s, b]) => add(text(s, 412, b, 13), gHours));
+
+const gArt = group();
+['johannes itten', 'marcel breuer', 'lászló moholy-nagy', 'wassily kandinsky', 'herbert bayer']
+  .forEach((s, i) => add(text(s, 42, 721 + i * 21.5, 15), gArt));
+
+const gTix = group();
+add(text('tickets &amp; info', 42, 876, 14.5), gTix);
+add(text('mgz.ch/bauhaus', 42, 896, 14.5, {}, 'red'), gTix);
+
+const gCredit = group();
+add(el('div', 'abs t', {
+  left: X(707) + 'px', top: Y(1028) + 'px', fontSize: '7.5px', letterSpacing: '.02em',
+  transform: 'rotate(-90deg)', transformOrigin: '0 0'
+}, 'bauhaus-archiv / berlin'), gCredit);
+
+// Date (centred on x≈666)
+const dateCol = (str, base, size) => add(el('div', 'abs t', {
+  left: (X(666) - 60) + 'px', width: '120px', textAlign: 'center',
+  top: (Y(base) - size * BASE) + 'px', fontSize: size + 'px'
+}, str));
+const d30 = dateCol('30', 103, 32);
+const dl1 = add(el('div', 'abs line', { left: X(650) + 'px', top: Y(124) + 'px', width: (X(683) - X(650)) + 'px', height: '1px', transformOrigin: '50% 50%' }));
+const d06 = dateCol('06', 169, 32);
+const dl2 = add(el('div', 'abs line', { left: X(650) + 'px', top: Y(188) + 'px', width: (X(683) - X(650)) + 'px', height: '1px', transformOrigin: '50% 50%' }));
+const d26 = dateCol('2026', 226, 23);
+
+// Accents
+const square = add(el('div', 'abs', {
+  left: X(42) + 'px', top: Y(992) + 'px', width: (X(70) - X(42)) + 'px', height: (X(70) - X(42)) + 'px',
+  background: 'var(--red)'
+}));
+const dots = [];
+const DC = [572, 599, 626, 653], DR = [926, 953, 980, 1006];
+DR.forEach((y, r) => DC.forEach((x, c) => {
+  dots.push({ r, c, e: add(el('div', 'abs', {
+    left: (X(x) - 4) + 'px', top: (Y(y) - 4) + 'px', width: '8px', height: '8px',
+    borderRadius: '50%', background: 'var(--bg)'
+  })) });
+}));
+
+/* ---------- easing: cubic-bezier(0.16, 1, 0.3, 1) ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t;
+  const sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    for (let i = 0; Math.abs(sx(t) - x) > 1e-6 && i < 30; i++) { sx(t) < x ? lo = t : hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const ease = bezier(0.16, 1, 0.3, 1);
+const p = (t, start, dur) => ease((t - start) / dur);   // eased progress 0..1
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* ---------- choreography (seconds) ---------- */
+const DURATION = 6.0;
+const fadeUp = [  // [element, start]  — 10px travel, 0.08s stagger
+  [gTag, 2.40], [gSamm, 2.48], [gMus, 2.56], [gAus, 2.64], [gHours, 2.72],
+  [gArt, 2.80], [gTix, 2.88], [gCredit, 2.96]
+];
+
+function render(t) {
+  // 0.0 – 0.8  Grid
+  vline.style.transform    = `scaleY(${p(t, 0.00, 0.65)})`;
+  hline.style.transform    = `scaleX(${p(t, 0.15, 0.65)})`;
+  headLine.style.transform = `scaleX(${p(t, 0.30, 0.50)})`;
+  tagLine.style.transform  = `scaleX(${p(t, 0.38, 0.42)})`;
+
+  // 0.6 – 1.8  Blocks
+  block.style.transform  = `translateY(${lerp(SH - Y(752), 0, p(t, 0.60, 0.85))}px)`;
+  const ph = p(t, 0.80, 0.85);
+  photo.style.clipPath   = `inset(${lerp(100, 0, ph)}% 0 0 0)`;
+  photo.style.transform  = `scale(${lerp(1.06, 1, ph)})`;
+  photo.style.transformOrigin = '50% 100%';
+  circle.style.transform = `translateX(${lerp(2 * R, 0, p(t, 1.00, 0.80))}px)`;
+
+  // 1.5 – 2.6  Title
+  bau.style.transform  = `translateX(${lerp(-105, 0, p(t, 1.50, 0.90))}%)`;
+  haus.style.transform = `translateX(${lerp(-105, 0, p(t, 1.65, 0.90))}%)`;
+
+  // 2.4 – 4.2  Typography
+  fadeUp.forEach(([e, s]) => {
+    const k = p(t, s, 0.70);
+    e.style.opacity = k;
+    e.style.transform = `translateY(${lerp(10, 0, k)}px)`;
+  });
+  [[d30, 2.60], [d06, 2.95], [d26, 3.30]].forEach(([e, s]) => {
+    const k = p(t, s, 0.65);
+    e.style.opacity = Math.min(1, k * 1.6);
+    e.style.transform = `translateY(${lerp(-28, 0, k)}px)`;
+  });
+  dl1.style.transform = `scaleX(${p(t, 2.80, 0.50)})`;
+  dl2.style.transform = `scaleX(${p(t, 3.15, 0.50)})`;
+
+  // 4.2 – 5.0  Accents
+  square.style.transform = `scale(${p(t, 4.20, 0.50)})`;
+  dots.forEach(({ r, c, e }) => {
+    e.style.transform = `scale(${p(t, 4.30 + (r + c) * 0.06, 0.35)})`;
+  });
+  // 5.0 – 6.0  Hold
+}
+
+/* ---------- playback ---------- */
+let t0 = performance.now(), paused = false, pauseAt = 0;
+const params = new URLSearchParams(location.search);
+const LOOP = params.get('loop') !== '0';
+function frame(now) {
+  if (!paused) {
+    let t = (now - t0) / 1000;
+    if (t >= DURATION) { if (LOOP) { t0 = now; t = 0; } else t = DURATION; }
+    render(t);
+  }
+  requestAnimationFrame(frame);
+}
+function restart() { t0 = performance.now(); paused = false; }
+stage.addEventListener('click', restart);
+addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  e.preventDefault();
+  if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; }
+  else { pauseAt = (performance.now() - t0) / 1000; paused = true; }
+});
+// deterministic seek hook for frame-by-frame export: window.seek(seconds)
+window.seek = s => { paused = true; render(s); };
+
+function fit() {
+  const s = Math.min((innerWidth - 32) / SW, (innerHeight - 48) / SH);
+  stage.style.transform = `scale(${s})`;
+  const w = document.getElementById('wrap');
+  w.style.width = SW * s + 'px'; w.style.height = SH * s + 'px';
+}
+addEventListener('resize', fit); fit();
+if (params.has('t')) window.seek(parseFloat(params.get('t')));
+else { render(0); requestAnimationFrame(frame); }
+</script>
+</body>
+</html>
