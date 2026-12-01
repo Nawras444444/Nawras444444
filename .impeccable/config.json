@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "design-poster-video/template.html"
+        ],
+        "createdAt": "2026-12-01T01:07:21.996Z",
+        "reason": "Claude: #final starts at opacity 0 and render() fades it to 1 at 7.5-7.8s for the pixel-exact end frame; verified in rendered video"
+      }
+    ]
+  }
+}
