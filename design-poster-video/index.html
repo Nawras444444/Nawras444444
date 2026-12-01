@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Poster Motion</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #161616; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage { position: absolute; left: 0; top: 0; width: 1104px; height: 1656px; overflow: hidden;
+    background: #F2EBE3; transform-origin: 0 0; }
+  #scene { position: absolute; left: 0; top: 0; width: 736px; height: 1104px; transform-origin: 0 0; transform: scale(1.5); overflow: hidden; }
+  #cam { position: absolute; left: 0; top: 0; width: 736px; height: 1104px; transform-origin: 0 0; will-change: transform; }
+  #cam > * { position: absolute; display: block; will-change: transform, opacity, clip-path; }
+  #glow { width: 220px; height: 220px; left: 257px; top: 104px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,196,40,.55) 0%, rgba(255,196,40,.22) 35%, rgba(255,196,40,0) 70%); opacity: 0; }
+  #final { position: absolute; left: 0; top: 0; width: 736px; height: 1104px; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><div id="scene">
+  <div id="cam"></div>
+  <img id="final" src="poster.jpg" alt="">
+</div></div></div>
+<script>
+/* layer boxes in poster px (from extract.py) */
+const META = {"stylus": {"x": 28, "y": 333, "w": 122, "h": 451}, "line1": {"x": 171, "y": 394, "w": 394, "h": 43}, "looks": {"x": 171, "y": 441, "w": 372, "h": 100}, "like": {"x": 171, "y": 545, "w": 225, "h": 96}, "dotY": {"x": 396, "y": 608, "w": 30, "h": 32}, "divider": {"x": 173, "y": 652, "w": 273, "h": 22}, "line2": {"x": 178, "y": 682, "w": 309, "h": 40}, "works": {"x": 176, "y": 725, "w": 339, "h": 83}, "dotK": {"x": 515, "y": 777, "w": 26, "h": 32}, "pen": {"x": 322, "y": 870, "w": 86, "h": 74}, "tagline": {"x": 277, "y": 947, "w": 182, "h": 25, "stops": [47, 122, 178]}, "brush": {"x": 122, "y": 262, "w": 474, "h": 136}, "design": {"x": 170, "y": 282, "w": 422, "h": 102}, "bulb": {"x": 322, "y": 162, "w": 90, "h": 100}, "rays": {"x": 322, "y": 162, "w": 90, "h": 100}, "triangle": {"x": 0, "y": 680, "w": 330, "h": 424}, "anchor1": {"x": 14, "y": 840, "w": 20, "h": 22}, "anchor2": {"x": 138, "y": 840, "w": 20, "h": 22}, "endDot": {"x": 222, "y": 936, "w": 20, "h": 24}, "cursor": {"x": 174, "y": 892, "w": 48, "h": 69}, "vline": {"x": 10, "y": 836, "w": 234, "h": 127}};
+const DURATION = 8.0;
+const W = 1104, H = 1656, PW = 736, PH = 1104;
+
+/* ---------- easing (skill curve + helpers) ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    for (let i = 0; Math.abs(sx(t) - x) > 1e-6 && i < 30; i++) { sx(t) < x ? lo = t : hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const snap = bezier(0.16, 1, 0.3, 1);          // skill default: fast entry, magnetic snap
+const inOut = bezier(0.65, 0, 0.35, 1);
+const smooth = bezier(0.45, 0, 0.2, 1);
+const lerp = (a, b, k) => a + (b - a) * k;
+const c01 = v => Math.max(0, Math.min(1, v));
+const P = (t, s, d, e = snap) => e((t - s) / d);
+const popK = k => k <= 0 ? 0 : k >= 1 ? 1 : k * (1 + 0.25 * Math.sin(Math.PI * k));   // scale with a soft overshoot
+
+/* ---------- build ---------- */
+const cam = document.getElementById('cam'), finalImg = document.getElementById('final');
+const plate = Object.assign(document.createElement('img'), { src: 'layers/plate.jpg' });
+Object.assign(plate.style, { left: 0, top: 0, width: PW + 'px', height: PH + 'px' });
+cam.appendChild(plate);
+const glow = Object.assign(document.createElement('div'), { id: 'glow' });
+const ORDER = ['triangle', 'vline', 'anchor1', 'anchor2', 'endDot', 'cursor', 'brush', 'design', 'GLOW', 'rays', 'bulb',
+               'line1', 'looks', 'like', 'dotY', 'divider', 'line2', 'works', 'dotK', 'pen', 'tagline', 'stylus'];
+const E = {};
+ORDER.forEach(k => {
+  if (k === 'GLOW') { cam.appendChild(glow); return; }
+  const m = META[k], im = document.createElement('img');
+  im.src = `layers/${k}.png`;
+  Object.assign(im.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px' });
+  cam.appendChild(im); E[k] = im;
+});
+const set = (k, css) => Object.assign(E[k].style, css);
+// bulb centre in poster px, used as the origin for the icon pops
+const BULB = { x: 367, y: 214 };
+const originIn = (k, x, y) => `${x - META[k].x}px ${y - META[k].y}px`;
+set('bulb', { transformOrigin: originIn('bulb', BULB.x, BULB.y + 10) });
+set('rays', { transformOrigin: originIn('rays', BULB.x, BULB.y) });
+set('dotY', { transformOrigin: '50% 50%' }); set('dotK', { transformOrigin: '50% 50%' });
+['anchor1', 'anchor2', 'endDot', 'pen'].forEach(k => set(k, { transformOrigin: '50% 50%' }));
+set('cursor', { transformOrigin: '15% 10%' });
+set('triangle', { transformOrigin: '0% 100%' });
+
+/* ---------- camera: focus point (poster px at screen centre), scale, roll ---------- */
+function camera(t) {
+  let fx, fy, s, r = 0;
+  if (t < 2.0) {                                   // macro on the tablet surface -> dolly out
+    const k = P(t, 0, 2.0, inOut);
+    fx = lerp(600, 368, k); fy = lerp(600, 520, k); s = lerp(3.0, 1.08, k);
+  } else if (t < 3.5) {                            // slight vertical tilt down
+    const k = P(t, 2.0, 1.5, smooth);
+    fx = 368; fy = lerp(520, 565, k); s = lerp(1.08, 1.10, k);
+  } else if (t < 5.0) {                            // snappy tilt down to WORKS, then drift left
+    const k = P(t, 3.5, 0.6, snap), d = P(t, 4.3, 0.7, smooth);
+    fx = lerp(368, 330, d); fy = lerp(565, 630, k); s = lerp(1.10, 1.22, k);
+  } else if (t < 6.5) {                            // slow parallax pan left -> right, Dutch angle builds
+    const k = P(t, 5.0, 1.5, inOut);
+    fx = lerp(330, 406, k); fy = lerp(630, 600, k); s = 1.22; r = lerp(0, 2.4, P(t, 5.0, 1.2, smooth));
+  } else {                                         // final lock: level out, ease into the exact framing
+    const k = P(t, 6.5, 1.0, smooth), kr = P(t, 6.5, 0.8, smooth);
+    fx = lerp(406, 368, k); fy = lerp(600, 552, k); s = lerp(1.22, 1, k); r = lerp(2.4, 0, kr);
+  }
+  return { fx, fy, s, r };
+}
+
+/* ---------- choreography ---------- */
+const TIP_REST = { x: 122, y: 768 };     // stylus tip in the poster
+const STROKE_Y = 332, STROKE_X0 = 132, STROKE_X1 = 594;
+function render(t) {
+  const C = camera(t);
+  cam.style.transform = `translate(${PW / 2}px, ${PH / 2}px) scale(${C.s}) rotate(${C.r}deg) translate(${-C.fx}px, ${-C.fy}px)`;
+
+  // 0.0 – 2.0  stylus draws the brush stroke; DESIGN is unmasked just behind the tip
+  const draw = P(t, 0.15, 1.6, inOut);
+  const tipX = lerp(STROKE_X0, STROKE_X1, draw);
+  const brushW = META.brush.w, designW = META.design.w;
+  set('brush', { clipPath: `inset(0 ${c01(1 - (tipX - META.brush.x) / brushW) * 100}% 0 0)` });
+  const tipX2 = lerp(STROKE_X0 - 30, META.design.x + designW, P(t, 0.3, 1.6, inOut));   // trails the tip
+  set('design', { clipPath: `inset(0 ${c01(1 - (tipX2 - META.design.x) / designW) * 100}% 0 0)` });
+  let sx = tipX - TIP_REST.x, sy = STROKE_Y + 6 * Math.sin(draw * Math.PI * 3) - TIP_REST.y, srot = lerp(-6, 4, draw);
+  const back = P(t, 1.8, 0.9, snap);              // glide back to the left edge
+  sx = lerp(sx, 0, back); sy = lerp(sy, 0, back); srot = lerp(srot, 0, back);
+  sx += -(C.fx - 368) * 0.55;                      // foreground parallax (zero once the camera is centred)
+  set('stylus', { transform: `translate(${sx}px, ${sy}px) rotate(${srot}deg)`, transformOrigin: '85% 99%' });
+
+  // 2.0 – 3.5  the aesthetics
+  [['line1', 2.0], ['looks', 2.3], ['like', 2.55]].forEach(([k, s]) => {
+    const kk = P(t, s, 0.9, smooth);
+    set(k, { opacity: kk, transform: `translateY(${lerp(14, 0, kk)}px)` });
+  });
+  set('dotY', { transform: `scale(${popK(P(t, 3.15, 0.4, smooth))})` });
+  set('divider', { clipPath: `inset(0 ${lerp(100, 0, P(t, 3.2, 0.7, snap))}% 0 0)` });
+
+  // 3.5 – 5.0  the functionality
+  const l2 = P(t, 3.5, 0.55, snap);
+  set('line2', { opacity: c01(l2 * 3), transform: `translateX(${lerp(240, 0, l2)}px)` });
+  const wu = c01((t - 3.95) / 0.34), wk = Math.pow(wu, 2.3);          // accelerates into a rigid stop
+  const jolt = t > 4.29 ? -3 * Math.exp(-(t - 4.29) / 0.03) * Math.cos((t - 4.29) * 90) : 0;
+  set('works', { opacity: wu > 0 ? 1 : 0, transform: `translateX(${lerp(470, 0, wk) + jolt}px)` });
+  set('dotK', { transform: `scale(${popK(P(t, 4.4, 0.35, smooth))})` });
+
+  // 5.0 – 6.5  icons
+  const bk = P(t, 5.0, 0.45, smooth);
+  set('bulb', { transform: `scale(${popK(bk)})` });
+  glow.style.opacity = Math.max(0, Math.sin(Math.PI * c01((t - 5.05) / 1.9))) * 0.9;
+  const rk = P(t, 5.2, 0.6, snap);
+  set('rays', { opacity: rk, transform: `scale(${lerp(0.45, 1, rk)})` });
+  set('vline', { clipPath: `inset(0 ${lerp(100, 0, P(t, 5.1, 1.0, inOut))}% 0 0)` });
+  [['anchor1', 5.1], ['anchor2', 5.45], ['endDot', 6.0]].forEach(([k, s]) => set(k, { transform: `scale(${popK(P(t, s, 0.3, smooth))})` }));
+  const ck = P(t, 6.1, 0.4, snap);
+  set('cursor', { opacity: ck, transform: `translate(${lerp(30, 0, ck)}px, ${lerp(24, 0, ck)}px)` });
+
+  // 6.5 – 7.5  final lock
+  const tk = P(t, 6.55, 0.75, snap);
+  set('triangle', { transform: `translate(${lerp(-260, 0, tk)}px, ${lerp(330, 0, tk)}px)` });
+  set('pen', { transform: `scale(${popK(P(t, 6.75, 0.4, smooth))})` });
+  const text = 'THINK • CREATE • INSPIRE', n = text.length;
+  const shown = Math.floor(c01((t - 6.85) / 0.6) * n + 1e-6);              // letter by letter
+  set('tagline', { clipPath: `inset(0 ${(1 - shown / n) * 100}% 0 0)` });
+
+  // 7.5 – 7.8 swap to the untouched original for a pixel-exact final hold
+  finalImg.style.opacity = c01((t - 7.5) / 0.3);
+}
+
+/* ---------- playback (same controls as the skill) ---------- */
+const params = new URLSearchParams(location.search);
+let t0 = performance.now(), paused = false, pauseAt = 0;
+window.ready = Promise.all([...document.images].map(im => im.decode().catch(() => {})));
+window.seek = s => { paused = true; render(s); };
+function frame(now) {
+  if (!paused) { let t = (now - t0) / 1000; if (t >= DURATION + 1) { t0 = now; t = 0; } render(Math.min(t, DURATION)); }
+  requestAnimationFrame(frame);
+}
+document.getElementById('stage').addEventListener('click', () => { t0 = performance.now(); paused = false; });
+addEventListener('keydown', e => {
+  if (e.code !== 'Space') return; e.preventDefault();
+  if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; }
+  else { pauseAt = (performance.now() - t0) / 1000; paused = true; }
+});
+function fit() {
+  const wrap = document.getElementById('wrap'), stage = document.getElementById('stage');
+  if (params.has('render')) { wrap.style.width = W + 'px'; wrap.style.height = H + 'px'; return; }
+  const s = Math.min((innerWidth - 16) / W, (innerHeight - 16) / H);
+  stage.style.transform = `scale(${s})`; wrap.style.width = W * s + 'px'; wrap.style.height = H * s + 'px';
+}
+addEventListener('resize', fit); fit();
+render(0);
+window.ready.then(() => {
+  if (params.has('t')) window.seek(parseFloat(params.get('t')));
+  else if (!params.has('render')) { t0 = performance.now(); requestAnimationFrame(frame); }
+});
+</script>
+</body>
+</html>
