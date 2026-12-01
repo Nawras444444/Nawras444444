@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Essentials</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #141414; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F3EEE6; transform-origin: 0 0; }
+  #pulse { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+  .scene { position: absolute; inset: 0; overflow: hidden; display: none; transform-origin: 50% 50%; will-change: transform, opacity, clip-path, filter; }
+  .fit { position: absolute; left: 0; top: -7.5px; width: 768px; height: 1376px; transform-origin: 0 0; transform: scale(1.40625); }
+  .cam { position: absolute; left: 0; top: 0; width: 768px; height: 1376px; transform-origin: 0 0; will-change: transform; }
+  .lay { position: absolute; will-change: transform, opacity, clip-path; }
+  .lay > img, .cam > img { position: absolute; left: 0; top: 0; display: block; }
+  .lay > img { width: 100%; height: 100%; will-change: transform, opacity; }
+  .glow { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, rgba(255,200,60,.6) 0%, rgba(255,200,60,.22) 38%, rgba(255,200,60,0) 70%); }
+  #flash { position: absolute; inset: 0; background: #FFFDF8; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"><div id="pulse"></div><div id="flash"></div></div></div>
+<script>
+const META = __META__;
+const KICKS = __KICKS__;
+const W = 1080, H = 1920, IW = 768, IH = 1376, K = 1.40625, OY = -7.5;
+const DURATION = 46.6;
+// scene windows (cuts snapped to the music's half-beats, next to each spoken keyword)
+const CUTS = [3.0, 7.8, 12.6, 16.6, 21.4, 26.2, 30.6, 35.0, 39.4];
+const NAMES = ['intro', 'form', 'grid', 'contrast', 'colour', 'type', 'balance', 'white', 'function', 'closing'];
+const TRANS = ['zoomin', 'whipup', 'split', 'iris', 'roll', 'whipleft', 'soft', 'dotzoom', 'slideup'];
+const HALF = { soft: 0.45 };                      // half-length of each transition (default 0.3 s)
+
+/* ---------- easing (skill curve + helpers) ---------- */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    for (let i = 0; Math.abs(sx(t) - x) > 1e-6 && i < 30; i++) { sx(t) < x ? lo = t : hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const snap = bezier(0.16, 1, 0.3, 1), inOut = bezier(0.65, 0, 0.35, 1), smooth = bezier(0.45, 0, 0.2, 1);
+const lerp = (a, b, k) => a + (b - a) * k, c01 = v => Math.max(0, Math.min(1, v));
+const P = (u, s, d, e = snap) => e((u - s) / d);
+const pop = k => k <= 0 ? 0 : k >= 1 ? 1 : k * (1 + 0.28 * Math.sin(Math.PI * k));
+const slam = (u, s, d) => Math.pow(c01((u - s) / d), 2.3);             // accelerate into a hard stop
+
+/* ---------- build ---------- */
+const pulse = document.getElementById('pulse'), flash = document.getElementById('flash');
+const SC = NAMES.map((name, i) => {
+  const S = { name, i, t0: i ? CUTS[i - 1] : 0, t1: i < CUTS.length ? CUTS[i] : DURATION, E: {}, extra: {} };
+  S.el = document.createElement('div'); S.el.className = 'scene';
+  const fit = document.createElement('div'); fit.className = 'fit';
+  S.cam = document.createElement('div'); S.cam.className = 'cam';
+  fit.appendChild(S.cam); S.el.appendChild(fit); pulse.appendChild(S.el);
+  const add = (src, css) => { const im = new Image(); im.src = src; Object.assign(im.style, css || {}); S.cam.appendChild(im); return im; };
+  add(`layers/${name}/plate.jpg`, { width: IW + 'px', height: IH + 'px' });
+  for (const [k, m] of Object.entries(META[name])) S.E[k] = layer(S, k, m);
+  S.final = add(`layers/${name}/final.jpg`, { width: IW + 'px', height: IH + 'px', opacity: 0 });
+  return S;
+});
+function layer(S, k, m, mask = false) {
+  const d = document.createElement('div'); d.className = 'lay';
+  Object.assign(d.style, { left: m.x + 'px', top: m.y + 'px', width: m.w + 'px', height: m.h + 'px', overflow: mask ? 'hidden' : 'visible' });
+  const im = new Image(); im.src = `layers/${S.name}/${k}.png`; d.appendChild(im);
+  S.cam.insertBefore(d, S.final || null);
+  d.inner = im; d.m = m; return d;
+}
+const S_ = n => SC[NAMES.indexOf(n)];
+const masked = (S, k) => { S.E[k].style.overflow = 'hidden'; };
+const glowAt = (S, x, y, r) => { const g = document.createElement('div'); g.className = 'glow';
+  Object.assign(g.style, { left: x - r + 'px', top: y - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px' });
+  S.cam.insertBefore(g, S.cam.children[1]); return g; };
+const origin = (L, x, y) => { L.style.transformOrigin = `${x - L.m.x}px ${y - L.m.y}px`; };
+
+/* scene-specific extra elements */
+(() => {
+  // contrast: the A and the word come in as two halves (split on the black/cream line)
+  const C = S_('contrast'); const split = 384;
+  for (const k of ['A', 'word']) {
+    const m = META.contrast[k], cut = ((split - m.x) / m.w) * 100;
+    C.E[k].style.clipPath = `inset(0 ${100 - cut}% 0 0)`;
+    const R = layer(C, k, m); R.style.clipPath = `inset(0 0 0 ${cut}%)`; C.extra[k + 'R'] = R;
+  }
+  // colour: three copies of the shape group, each clipped to its own shape
+  const Co = S_('colour'), m = META.colour.shapes;
+  Co.E.shapes.style.clipPath = 'circle(141px at 144px 172px)';
+  const tri = layer(Co, 'shapes', m); tri.style.clipPath = 'polygon(287px 4px, 470px 330px, 104px 330px)';
+  const sq = layer(Co, 'shapes', m); sq.style.clipPath = 'inset(175px 118px 4px 59px)';
+  Co.extra.tri = tri; Co.extra.sq = sq;
+  ['word'].forEach(k => masked(S_('grid'), k));
+  ['word'].forEach(k => masked(S_('balance'), k));
+  ['word'].forEach(k => masked(S_('function'), k));
+  S_('function').extra.glow = glowAt(S_('function'), 385, 285, 190);
+  S_('intro').extra.glow = null;
+})();
+
+/* ---------- camera: focus point (image px at screen centre), scale, roll — never shows past the edges ---------- */
+function coverScale(r) {
+  const a = Math.abs(r * Math.PI / 180), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  return Math.max((IW * c + IH * s) / IW, (IW * s + IH * c) / IH);
+}
+function camTransform(S, cam) {
+  let { fx, fy, s, r = 0 } = cam;
+  s = Math.max(s, coverScale(r));
+  const a = Math.abs(r * Math.PI / 180), hw = (IW / 2) / s, hh = (IH / 2) / s;
+  const ex = hw * Math.cos(a) + hh * Math.sin(a), ey = hw * Math.sin(a) + hh * Math.cos(a);
+  fx = Math.min(Math.max(fx, ex), IW - ex); fy = Math.min(Math.max(fy, ey), IH - ey);
+  S.camNow = { fx, fy, s, r };
+  return `translate(${IW / 2}px, ${IH / 2}px) scale(${s}) rotate(${r}deg) translate(${-fx}px, ${-fy}px)`;
+}
+function toScreen(S, x, y) {                     // image px -> stage px under the current camera
+  const { fx, fy, s, r } = S.camNow, a = r * Math.PI / 180;
+  const dx = (x - fx) * s, dy = (y - fy) * s;
+  const X = IW / 2 + dx * Math.cos(a) - dy * Math.sin(a), Y = IH / 2 + dx * Math.sin(a) + dy * Math.cos(a);
+  return [X * K, Y * K + OY];
+}
+
+/* ---------- choreography per scene (u = seconds since the scene's cut) ---------- */
+const st = (L, css) => Object.assign(L.style, css);
+const sti = (L, css) => Object.assign(L.inner.style, css);
+const wipe = k => `inset(0 ${(1 - c01(k)) * 100}% 0 0)`;
+const FIN = {};                                   // when each scene has settled -> swap to the exact image
+const CHOREO = {
+  intro(S, u, E) {
+    const tk = P(u, 0, 0.7);
+    st(E.tablet, { transform: `translate(${lerp(260, 0, tk)}px, ${lerp(260, 0, tk)}px)` });
+    st(E.brush, { clipPath: wipe(P(u, 0.1, 0.65, inOut)) });
+    st(E.title, { clipPath: wipe(P(u, 0.2, 0.7, inOut)) });
+    const sk = P(u, 0.7, 0.6, smooth); st(E.sub, { opacity: sk, transform: `translateY(${lerp(16, 0, sk)}px)` });
+    origin(E.disc, 402, 839); st(E.disc, { transform: `scale(${pop(P(u, 0.85, 0.45, smooth))})` });
+    const rk = P(u, 1.05, 0.6, inOut) * 360;
+    st(E.ring, { webkitMaskImage: `conic-gradient(from 200deg at ${402 - E.ring.m.x}px ${839 - E.ring.m.y}px, #000 ${rk}deg, transparent ${rk}deg)` });
+    const yk = P(u, 1.3, 0.55); st(E.stylus, { opacity: c01(yk * 3), transform: `translate(${lerp(90, 0, yk)}px, ${lerp(-120, 0, yk)}px) rotate(${lerp(14, 0, yk)}deg)` });
+    return { fx: 384, fy: lerp(560, 688, P(u, 0, 2.6, smooth)), s: lerp(1.12, 1.0, P(u, 0, 2.6, smooth)) };
+  },
+  form(S, u, E) {
+    origin(E.disc, 384, 685); st(E.disc, { transform: `scale(${lerp(0.94, 1, P(u, 0, 0.4))})` });
+    st(E.brush, { clipPath: wipe(P(u, 0.3, 0.6, inOut)) });
+    st(E.word, { clipPath: wipe(P(u, 0.42, 0.62, inOut)) });
+    // the pencil traces the ring; the ring is unmasked right behind its tip
+    const a0 = 233, dr = P(u, 1.0, 1.25, inOut), ang = a0 + 360 * dr, R = 258, cx = 384, cy = 685;
+    const tipX = cx + R * Math.sin(ang * Math.PI / 180), tipY = cy - R * Math.cos(ang * Math.PI / 180);
+    const rest = [80, 915], back = P(u, 2.3, 0.6);
+    const drawing = u >= 0.7 ? 1 : 0, inK = P(u, 0.6, 0.45);
+    let px = lerp(rest[0] + 200, tipX, inK) - rest[0], py = lerp(rest[1] + 300, tipY, inK) - rest[1];
+    px = lerp(px, 0, back); py = lerp(py, 0, back);
+    st(E.pencil, { opacity: c01(inK * 3), transform: `translate(${px}px, ${py}px) rotate(${lerp(-8 * Math.sin(ang * Math.PI / 180), 0, back)}deg)`, transformOrigin: '18% 3%' });
+    const rdeg = 360 * dr * drawing;
+    st(E.ring, { webkitMaskImage: `conic-gradient(from ${a0}deg at ${cx - E.ring.m.x}px ${cy - E.ring.m.y}px, #000 ${rdeg}deg, transparent ${rdeg}deg)` });
+    const k = P(u, 0, 1.7, inOut);
+    return { fx: 384, fy: lerp(685, 688, k), s: lerp(2.6, 1.0, k) };
+  },
+  grid(S, u, E) {
+    const g = P(u, 0.1, 0.8);
+    st(E.lines, { clipPath: `inset(${(1 - g) * 50}% ${(1 - g) * 50}% ${(1 - g) * 50}% ${(1 - g) * 50}%)` });
+    sti(E.word, { transform: `translateY(${lerp(-110, 0, P(u, 0.25, 0.55))}%)` });
+    const q = P(u, 0.95, 0.45, smooth); origin(E.square, 465, 608);
+    st(E.square, { transform: `scale(${pop(q)}, ${lerp(0.2, 1, q)})` });
+    const pk = P(u, 1.2, 0.6); st(E.pen, { transform: `translateX(${lerp(560, 0, pk)}px)` });
+    const k = P(u, 0, 1.4, inOut);
+    return { fx: 384, fy: lerp(640, 688, k), s: lerp(1.2, 1.0, k) + 0.025 * P(u, 1.4, 3.4, smooth), r: lerp(-7, 0, k) };
+  },
+  contrast(S, u, E, X) {
+    const a = P(u, 0.3, 0.55);
+    st(E.A, { transform: `translateY(${lerp(-640, 0, a)}px)` }); st(X.AR, { transform: `translateY(${lerp(640, 0, a)}px)` });
+    const w = P(u, 0.75, 0.5);
+    st(E.word, { transform: `translateX(${lerp(-420, 0, w)}px)` }); st(X.wordR, { transform: `translateX(${lerp(420, 0, w)}px)` });
+    const y = P(u, 1.15, 0.5); st(E.stylus, { opacity: c01(y * 3), transform: `translate(${lerp(160, 0, y)}px, ${lerp(-60, 0, y)}px) rotate(${lerp(12, 0, y)}deg)` });
+    return { fx: 384, fy: 688, s: lerp(1.25, 1.0, P(u, 0.1, 0.6)) + 0.04 * P(u, 0.7, 3.3, smooth) };
+  },
+  colour(S, u, E, X) {
+    const wk = P(u, 0.1, 0.5, smooth); origin(E.word, 385, 212);
+    st(E.word, { opacity: wk, transform: `scale(${lerp(0.7, 1, wk)})` });
+    st(E.shapes, { transform: `translateX(${lerp(-460, 0, P(u, 0.2, 0.55))}px)` });
+    st(X.tri, { transform: `translateY(${lerp(-620, 0, P(u, 0.45, 0.55))}px)` });
+    st(X.sq, { transform: `translateY(${lerp(560, 0, P(u, 0.7, 0.55))}px)` });
+    st(E.tablet, { transform: `translateX(${lerp(200, 0, P(u, 1.05, 0.5))}px)` });
+    const k = P(u, 0.2, 3.6, smooth);
+    return { fx: lerp(350, 384, k), fy: lerp(660, 688, k), s: lerp(1.1, 1.0, k) };
+  },
+  type(S, u, E) {
+    ['Y', 'P', 'T', 'E'].forEach((L, i) => {      // the letters in view first, so the roll never opens on blank paper
+      const s0 = 0.0 + i * 0.15, k = slam(u, s0, 0.24);
+      const j = u > s0 + 0.24 ? -3 * Math.exp(-(u - s0 - 0.24) / 0.03) : 0;
+      st(E[L], { opacity: k > 0 ? 1 : 0, transform: `translateX(${lerp(-460, 0, k) + j}px)` });
+    });
+    st(E.para, { clipPath: `inset(${(1 - P(u, 0.95, 0.75, inOut)) * 100}% 0 0 0)` });
+    st(E.hl, { clipPath: `inset(${(1 - P(u, 1.6, 0.45, inOut)) * 100}% 0 0 0)` });
+    const pk = P(u, 1.55, 0.55); st(E.pen, { opacity: c01(pk * 3), transform: `translate(${lerp(260, 0, pk)}px, ${lerp(160, 0, pk)}px)` });
+    const k = P(u, 0, 1.35, inOut);           // camera roll: the word reads across the screen, then lies down
+    return { fx: lerp(200, 384, k), fy: lerp(650, 688, k), s: lerp(1.8, 1.0, k), r: lerp(90, 0, k) };
+  },
+  balance(S, u, E) {
+    sti(E.word, { transform: `translateY(${lerp(110, 0, P(u, 0.2, 0.5))}%)` });
+    origin(E.pivot, 384, 760); st(E.pivot, { transform: `scale(${pop(P(u, 0.05, 0.4, smooth))})` });
+    const bk = P(u, 0.25, 0.45); origin(E.beam, 384, 720);
+    // seesaw: the big circle lands (tilt left), the red one lands (swing back), then it levels out
+    let th = 0;
+    if (u >= 0.95 && u < 1.65) th = -10 * (1 - Math.exp(-(u - 0.95) / 0.1));
+    if (u >= 1.65) { const th1 = -10 * (1 - Math.exp(-0.7 / 0.1)); th = th1 * Math.exp(-(u - 1.65) / 0.32) * Math.cos(2 * Math.PI * (u - 1.65) / 0.75); }
+    st(E.beam, { transform: `rotate(${th}deg) scaleX(${bk})` });
+    const drop = (L, s, d) => lerp(-560, 0, slam(u, s, d));
+    origin(E.big, 384, 720); origin(E.small, 384, 720);
+    st(E.big, { opacity: u > 0.6 ? 1 : 0, transform: `rotate(${th}deg) translateY(${drop(E.big, 0.6, 0.35)}px)` });
+    st(E.small, { opacity: u > 1.3 ? 1 : 0, transform: `rotate(${th}deg) translateY(${drop(E.small, 1.3, 0.35)}px)` });
+    origin(E.shadow, 384, 890); st(E.shadow, { opacity: P(u, 0.3, 0.6, smooth), transform: `scaleX(${lerp(0.4, 1, P(u, 0.3, 0.8))})` });
+    const k = P(u, 0, 4.0, smooth);
+    return { fx: 384, fy: lerp(700, 688, k), s: lerp(1.16, 1.02, k) };
+  },
+  white(S, u, E) {
+    origin(E.dot, 613, 1021); st(E.dot, { transform: `scale(${pop(P(u, 0.1, 0.45, smooth))})` });
+    st(E.hex, { clipPath: wipe(P(u, 0.45, 0.5, smooth)) });
+    const hk = P(u, 0.7, 0.8, smooth); st(E.hand, { transform: `translate(${lerp(160, 0, hk)}px, ${lerp(300, 0, hk)}px)` });
+    const wk = P(u, 1.7, 0.7, smooth); st(E.word, { opacity: wk, transform: `translateY(${lerp(10, 0, wk)}px)` });
+    const k = P(u, 0, 3.6, smooth);           // slow dolly out from the dot: the empty space opens up
+    return { fx: lerp(613, 384, k), fy: lerp(1021, 688, k), s: lerp(3.4, 1.0, k) };
+  },
+  function(S, u, E, X) {
+    origin(E.bulb, 385, 300); st(E.bulb, { transform: `scale(${pop(P(u, 0.15, 0.45, smooth))})` });
+    X.glow.style.opacity = Math.sin(Math.PI * c01((u - 0.15) / 2.5)) * 0.9;
+    origin(E.rays, 385, 290); const rk = P(u, 0.35, 0.5);
+    st(E.rays, { opacity: rk, transform: `scale(${lerp(0.5, 1, rk)})` });
+    st(E.arrow, { clipPath: `inset(0 0 ${(1 - P(u, 0.85, 0.4, inOut)) * 100}% 0)` });
+    origin(E.check, 397, 690); const ck = P(u, 1.25, 0.35, inOut);
+    st(E.check, { clipPath: wipe(ck), transform: `scale(${lerp(1, 1.0, ck) + 0.12 * Math.sin(Math.PI * c01((u - 1.6) / 0.3))})` });
+    const tk = P(u, 1.55, 0.55); st(E.tablet, { opacity: c01(tk * 3), transform: `translateY(${lerp(320, 0, tk)}px)` });
+    sti(E.word, { transform: `translateY(${lerp(110, 0, P(u, 1.95, 0.5))}%)` });
+    const k = P(u, 0.25, 2.3, inOut);
+    return { fx: 384, fy: lerp(330, 688, k), s: lerp(1.6, 1.0, k) };
+  },
+  closing(S, u, E) {
+    for (let i = 0; i < 8; i++) {
+      const k = P(u, 0.12 + i * 0.2, 0.35), dir = i % 2 ? 1 : -1;
+      st(E['w' + i], { opacity: c01(k * 4), transform: `translateX(${lerp(dir * 520, 0, k)}px)` });
+    }
+    st(E.brush, { clipPath: wipe(P(u, 1.9, 0.6, inOut)) });
+    st(E.title, { clipPath: wipe(P(u, 2.02, 0.65, inOut)) });
+    st(E.tablet, { transform: `translateX(${lerp(-560, 0, P(u, 2.6, 0.55))}px)` });
+    st(E.pencil, { transform: `translate(${lerp(360, 0, P(u, 2.8, 0.55))}px, ${lerp(80, 0, P(u, 2.8, 0.55))}px)` });
+    const k = P(u, 0, 6.5, smooth);
+    return { fx: 384, fy: lerp(640, 688, P(u, 0, 2.4, smooth)), s: lerp(1.12, 1.0, P(u, 0, 2.4, smooth)) + 0.035 * P(u, 3.6, 3.0, smooth) };
+  },
+};
+// settle times (u) after which the scene shows its exact source image
+Object.assign(FIN, { intro: 1.95, form: 2.95, grid: 1.9, contrast: 1.75, colour: 1.65, type: 2.2, balance: 3.1, white: 2.5, function: 2.6, closing: 3.45 });
+
+/* ---------- transitions ---------- */
+function transition(type, out, inc, k, tOut) {
+  const e = inOut(k);
+  const so = out.el.style, si = inc.el.style;
+  const reset = s => { s.transform = ''; s.opacity = 1; s.clipPath = 'none'; s.filter = 'none'; s.transformOrigin = '50% 50%'; };
+  reset(so); reset(si); so.zIndex = 1; si.zIndex = 2;
+  if (type === 'zoomin') {                        // fly into the red circle
+    const [x, y] = toScreen(out, 402, 839);
+    so.transformOrigin = `${x}px ${y}px`; so.transform = `scale(${lerp(1, 3.2, e)})`; so.opacity = 1 - c01((k - 0.45) / 0.45);
+    si.opacity = c01((k - 0.35) / 0.4);
+  } else if (type === 'whipup') {
+    so.transform = `translateY(${-e * 75}%)`; so.filter = `blur(${Math.sin(Math.PI * k) * 10}px)`;
+    si.transform = `translateY(${(1 - e) * 100}%)`; si.filter = `blur(${Math.sin(Math.PI * k) * 10}px)`;
+  } else if (type === 'split') {                  // the black half sweeps in from the left
+    si.clipPath = `inset(0 ${(1 - snap(k)) * 100}% 0 0)`; so.transform = `translateX(${e * 12}%)`;
+  } else if (type === 'iris') {
+    si.clipPath = `circle(${snap(k) * 1150}px at 50% 52%)`; so.transform = `scale(${lerp(1, 0.94, e)})`; so.opacity = 1 - 0.3 * e;
+  } else if (type === 'roll') {
+    so.transform = `rotate(${lerp(0, -22, e)}deg) scale(${lerp(1, 1.35, e)})`; so.opacity = 1 - c01((k - 0.3) / 0.5);
+    si.opacity = c01((k - 0.25) / 0.45);
+  } else if (type === 'whipleft') {
+    so.transform = `translateX(${-e * 80}%)`; so.filter = `blur(${Math.sin(Math.PI * k) * 10}px)`;
+    si.transform = `translateX(${(1 - e) * 100}%)`; si.filter = `blur(${Math.sin(Math.PI * k) * 10}px)`;
+  } else if (type === 'soft') {                   // calm cross-fade through warm white
+    so.opacity = 1 - e; si.opacity = e;
+  } else if (type === 'dotzoom') {                // dive into the yellow dot, come out in the bulb's glow
+    const [x, y] = toScreen(out, 613, 1021);
+    so.transformOrigin = `${x}px ${y}px`; so.transform = `scale(${lerp(1, 9, Math.pow(e, 1.6))})`; so.opacity = 1 - c01((k - 0.55) / 0.4);
+    si.opacity = c01((k - 0.45) / 0.45); si.transform = `scale(${lerp(1.12, 1, c01((k - 0.45) / 0.55))})`;
+  } else if (type === 'slideup') {
+    so.transform = `translateY(${-e * 30}%)`; so.opacity = 1 - e;
+    si.transform = `translateY(${(1 - snap(k)) * 100}%)`;
+  }
+}
+function flashFor(t) {
+  let f = 0;
+  CUTS.forEach((c, i) => {
+    const h = HALF[TRANS[i]] || 0.3, d = Math.abs(t - c);
+    if (TRANS[i] === 'soft' && d < h) f = Math.max(f, (1 - d / h) * 0.55);
+    if (TRANS[i] === 'dotzoom' && d < h) f = Math.max(f, (1 - d / h) * 0.18);
+  });
+  return f;
+}
+
+/* ---------- frame ---------- */
+function render(t) {
+  SC.forEach((S, i) => {
+    const hIn = i ? (HALF[TRANS[i - 1]] || 0.3) : 0, hOut = i < CUTS.length ? (HALF[TRANS[i]] || 0.3) : 0;
+    const vis = t >= S.t0 - hIn && t < S.t1 + hOut;
+    S.el.style.display = vis ? 'block' : 'none';
+    if (!vis) return;
+    const u = t - S.t0;
+    const cam = CHOREO[S.name](S, u, S.E, S.extra);
+    S.cam.style.transform = camTransform(S, cam);
+    S.final.style.opacity = c01((u - FIN[S.name]) / 0.2);
+    const s = S.el.style; s.transform = ''; s.opacity = 1; s.clipPath = 'none'; s.filter = 'none'; s.zIndex = 1;
+  });
+  CUTS.forEach((c, i) => {
+    const h = HALF[TRANS[i]] || 0.3;
+    if (t > c - h && t < c + h) transition(TRANS[i], SC[i], SC[i + 1], (t - (c - h)) / (2 * h), t);
+  });
+  flash.style.opacity = flashFor(t);
+  // camera punches on the music's kicks (after the drop, not in the calm white-space scene)
+  let p = 0;
+  for (const kt of KICKS) if (kt > 12.7 && t >= kt && t - kt < 0.35 && !(t > 30.4 && t < 35.0)) p = Math.max(p, Math.exp(-(t - kt) / 0.09));
+  pulse.style.transform = `scale(${1 + 0.012 * p})`;
+  // fade to paper at the very end
+  const end = c01((t - (DURATION - 0.8)) / 0.8);
+  pulse.style.opacity = 1 - end;
+}
+
+/* ---------- playback (same controls as the skill) ---------- */
+const params = new URLSearchParams(location.search);
+let t0 = performance.now(), paused = false, pauseAt = 0;
+window.ready = Promise.all([...document.images].map(im => im.decode().catch(() => {})));
+window.seek = s => { paused = true; render(s); };
+window.DURATION = DURATION;
+function frame(now) {
+  if (!paused) { let t = (now - t0) / 1000; if (t >= DURATION) { t0 = now; t = 0; } render(t); }
+  requestAnimationFrame(frame);
+}
+document.getElementById('stage').addEventListener('click', () => { t0 = performance.now(); paused = false; });
+addEventListener('keydown', e => {
+  if (e.code !== 'Space') return; e.preventDefault();
+  if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; }
+  else { pauseAt = (performance.now() - t0) / 1000; paused = true; }
+});
+function fit() {
+  const wrap = document.getElementById('wrap'), stage = document.getElementById('stage');
+  if (params.has('render')) { wrap.style.width = W + 'px'; wrap.style.height = H + 'px'; return; }
+  const s = Math.min((innerWidth - 16) / W, (innerHeight - 16) / H);
+  stage.style.transform = `scale(${s})`; wrap.style.width = W * s + 'px'; wrap.style.height = H * s + 'px';
+}
+addEventListener('resize', fit); fit();
+render(0);
+window.ready.then(() => {
+  if (params.has('t')) window.seek(parseFloat(params.get('t')));
+  else if (!params.has('render')) { t0 = performance.now(); requestAnimationFrame(frame); }
+});
+</script>
+</body>
+</html>
