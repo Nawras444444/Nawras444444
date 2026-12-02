@@ -1,0 +1,327 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// The Long Tail: 9 scenes, 1080x1920, timed to the voiceover (see README.md)
+const W=1080,H=1920,CROP=7.5;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const CYAN='#00F5D4',WHITE='#F8F9FA',NAVY='#0B132B',BG='rgb(7,14,37)';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const E={io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out:x=>1-Math.pow(1-x,3),in:x=>x*x*x,
+ sine:x=>-(Math.cos(Math.PI*x)-1)/2,back:x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},
+ expo:x=>x>=1?1:1-Math.pow(2,-10*x)};
+const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const rgba=(a)=>`rgba(0,245,212,${a})`;
+
+// scene starts (s) from voiceover pauses; last scene ends at END
+const S=[0,9.1,17.2,26.0,30.2,48.2,65.3,72.4,77.8],END=84.0,XF=0.5;
+
+let IM={},L={};
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src})}
+async function init(){
+ L=await (await fetch('assets/layers.json')).json();
+ const jobs=[];
+ for(let s=1;s<=9;s++){jobs.push(load(`assets/s${s}_plate.jpg`).then(i=>IM[`s${s}`]=i));
+  for(const n in L['s'+s])jobs.push(load(`assets/s${s}_${n}.png`).then(i=>IM[`s${s}_${n}`]=i))}
+ await Promise.all(jobs);
+ // film grain tile
+ const g=document.createElement('canvas');g.width=g.height=512;const gx=g.getContext('2d');const d=gx.createImageData(512,512);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.floor(rnd(i*0.37+1)*255);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+ gx.putImageData(d,0,0);IM.grain=g;
+ window.ready=true;
+}
+// offscreen buffers for cross-dissolves and feathered masks
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const BUF=[mk(W,H),mk(W,H)],TMP=mk(1300,700);
+
+// ---------- camera ----------
+// cam = {s, x, y}; applied about frame centre. Base 1.04 keeps pans inside the plate.
+function applyCam(c,cam){c.translate(W/2+(cam.x||0),H/2+(cam.y||0));c.scale(cam.s*1.04*(cam.sx||1),cam.s*1.04);c.translate(-W/2,-H/2-CROP)}
+function plate(c,s){c.drawImage(IM[s],0,0,1080,1935)}
+
+// text layer with reveal. o: a, dy, dx, sx, sy, wipe(0..1, RTL feathered), blur, par(cam for 2.5D)
+function layer(c,key,o={}){
+ const [s,n]=key.split('_'),b=L[s][n],img=IM[key];const a=o.a??1;if(a<=0.001)return;
+ c.save();c.globalAlpha=a;
+ const cx=b[0]+b[2]/2,cy=b[1]+b[3]/2;
+ const par=o.par||{s:1,x:0,y:0};
+ c.translate(cx+(o.dx||0)+par.x*0.35,cy+(o.dy||0)+par.y*0.35);
+ const ps=1+(par.s-1)*0.4;c.scale((o.sx??1)*ps,(o.sy??1)*ps);
+ if(o.blur)c.filter=`blur(${o.blur}px)`;
+ if(o.wipe!=null&&o.wipe<1){
+  if(o.wipe<=0){c.restore();return}
+  const t=TMP.getContext('2d');t.clearRect(0,0,TMP.width,TMP.height);t.globalCompositeOperation='source-over';
+  t.drawImage(img,0,0,b[2],b[3]);t.globalCompositeOperation='destination-in';
+  const F=90,edge=lerp(b[2]+F,-F,o.wipe);const g=t.createLinearGradient(edge-F,0,edge+F,0);
+  if(o.ltr){const e2=lerp(-F,b[2]+F,o.wipe);const g2=t.createLinearGradient(e2-F,0,e2+F,0);g2.addColorStop(0,'#000');g2.addColorStop(1,'rgba(0,0,0,0)');t.fillStyle=g2}
+  else{g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');t.fillStyle=g}
+  t.fillRect(0,0,b[2],b[3]);t.globalCompositeOperation='source-over';
+  c.drawImage(TMP,0,0,b[2],b[3],-b[2]/2,-b[3]/2,b[2],b[3]);
+  // leading light edge
+  const ex=o.ltr?lerp(-F,b[2]+F,o.wipe):edge;
+  c.globalCompositeOperation='lighter';const lg=c.createLinearGradient(ex-b[2]/2-30,0,ex-b[2]/2+30,0);
+  lg.addColorStop(0,rgba(0));lg.addColorStop(.5,rgba(.35*Math.sin(Math.PI*o.wipe)));lg.addColorStop(1,rgba(0));
+  c.fillStyle=lg;c.fillRect(ex-b[2]/2-30,-b[3]/2,60,b[3]);
+ } else c.drawImage(img,-b[2]/2,-b[3]/2,b[2],b[3]);
+ c.restore();
+}
+function glow(c,x,y,r,col,a){if(a<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=clamp(a);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+function line(c,pts,p,col,w,blur){if(p<=0)return;c.save();c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';
+ if(blur){c.shadowColor=col;c.shadowBlur=blur}
+ let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d}
+ let left=tot*p;c.beginPath();c.moveTo(...pts[0]);
+ for(let i=1;i<pts.length&&left>0;i++){const k=Math.min(1,left/seg[i-1]);c.lineTo(lerp(pts[i-1][0],pts[i][0],k),lerp(pts[i-1][1],pts[i][1],k));left-=seg[i-1]}
+ c.stroke();c.restore()}
+function dot(c,x,y,r,col,a){c.save();c.globalAlpha=clamp(a);c.globalCompositeOperation='lighter';c.fillStyle=col;c.shadowColor=col;c.shadowBlur=r*4;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore()}
+function along(pts,u){let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d}
+ let l=tot*clamp(u);for(let i=1;i<pts.length;i++){if(l<=seg[i-1]){const k=l/seg[i-1];return[lerp(pts[i-1][0],pts[i][0],k),lerp(pts[i-1][1],pts[i][1],k)]}l-=seg[i-1]}return pts[pts.length-1]}
+function dim(c,x,y,r,a){if(a<=0)return;const g=c.createRadialGradient(x,y,r*0.3,x,y,r);g.addColorStop(0,`rgba(7,14,37,${a})`);g.addColorStop(1,'rgba(7,14,37,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function cover(c,x,y,w,h,a,col=BG){c.save();c.globalAlpha=a;c.fillStyle=col;c.fillRect(x,y,w,h);c.restore()}
+function sparkles(c,t,n,x0,y0,x1,y1,seed,rise=40,size=2.2,col=CYAN){for(let i=0;i<n;i++){const k=seed+i*7.13;const life=3+rnd(k)*3;const ph=((t+rnd(k+1)*life)%life)/life;
+ const x=lerp(x0,x1,rnd(k+2))+Math.sin(t*0.9+k)*10,y=lerp(y0,y1,rnd(k+3))-ph*rise;dot(c,x,y,size*(0.5+rnd(k+4)),col,Math.sin(Math.PI*ph)*(0.35+0.5*rnd(k+5)))}}
+function glassBox(c,x,y,s,rot,a,blur=0){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;if(blur)c.filter=`blur(${blur}px)`;
+ const g=c.createLinearGradient(-s/2,-s/2,s/2,s/2);g.addColorStop(0,'rgba(140,255,240,0.28)');g.addColorStop(1,'rgba(0,120,140,0.10)');
+ c.fillStyle=g;c.strokeStyle='rgba(120,255,235,0.85)';c.lineWidth=2;c.shadowColor=CYAN;c.shadowBlur=18;
+ c.beginPath();c.roundRect(-s/2,-s/2,s,s,s*0.16);c.fill();c.stroke();
+ c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,0.5)';c.beginPath();c.moveTo(-s*0.32,-s*0.36);c.lineTo(s*0.2,-s*0.36);c.stroke();c.restore()}
+function cube(c,x,y,s,rot,a){c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=a;const h=s*0.5,q=s*0.29;
+ c.shadowColor=CYAN;c.shadowBlur=s*0.6;
+ c.fillStyle='#7ffbea';c.beginPath();c.moveTo(0,-h);c.lineTo(q*1.7,-h/2);c.lineTo(0,0);c.lineTo(-q*1.7,-h/2);c.closePath();c.fill();c.shadowBlur=0;
+ c.fillStyle='#00d9bd';c.beginPath();c.moveTo(-q*1.7,-h/2);c.lineTo(0,0);c.lineTo(0,h);c.lineTo(-q*1.7,h/2);c.closePath();c.fill();
+ c.fillStyle='#00a895';c.beginPath();c.moveTo(q*1.7,-h/2);c.lineTo(0,0);c.lineTo(0,h);c.lineTo(q*1.7,h/2);c.closePath();c.fill();c.restore()}
+function brackets(c,x0,y0,x1,y1,p,col,w=3,L0=46){if(p<=0)return;c.save();c.strokeStyle=col;c.lineWidth=w;c.shadowColor=col;c.shadowBlur=14;c.globalAlpha=clamp(p*1.5);
+ const l=L0*E.out(p);[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,sx,sy])=>{c.beginPath();c.moveTo(x+sx*l,y);c.lineTo(x,y);c.lineTo(x,y+sy*l);c.stroke()});c.restore()}
+
+// ---------- scenes: f(c, t local, d duration) ----------
+const SC=[];
+// 1 HOOK
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1,1.06,E.sine(t/d)),x:lerp(-8,8,E.sine(t/d)),y:0};
+ c.save();applyCam(c,cam);plate(c,'s1');
+ // ambient pulses behind the glass boxes (35%..65%)
+ const B=[[326,956],[620,858],[858,945],[970,1167],[96,1235],[312,1425],[811,1434],[211,998]];
+ B.forEach(([x,y],i)=>glow(c,x,y,120,rgba(.9),(0.35+0.3*(0.5+0.5*Math.sin(t*2.1+i*1.7)))*0.45));
+ // constellation lines frames 0-30
+ const P=[B[0],B[1],B[2],B[3]];
+ line(c,P,E.io(prog(t,0,1)),'rgba(0,245,212,0.55)',2,10);
+ P.forEach((p,i)=>dot(c,p[0],p[1],4,CYAN,E.out(prog(t,i*0.25,i*0.25+0.3))*(0.7+0.3*Math.sin(t*3+i))));
+ // second constellation strand later for depth
+ line(c,[B[4],B[7],B[0],B[5],B[6],B[2]],E.io(prog(t,2.4,4.2)),'rgba(0,245,212,0.28)',1.5,8);
+ sparkles(c,t,26,60,700,1020,1500,11,60,2);
+ // texts
+ const pt=E.out(prog(t,0.5,1.5));layer(c,'s1_top',{a:pt,dy:(1-pt)*15,par:cam});
+ const ph=prog(t,1.17,2.33);layer(c,'s1_head',{wipe:E.io(ph),par:cam});
+ // question mark pulse (it sits bottom-left of the headline)
+ if(t>2.3){const q=0.5+0.5*Math.sin((t-2.3)*3.2);glow(c,160,660,150,rgba(1),0.18+0.22*q)}
+ c.restore();
+ // foreground floating glass boxes (sine float ±12px, rot ±3°)
+ c.save();const fb=[[90,820,70,.8],[1000,700,56,.7],[960,1520,84,1.1],[130,1620,62,.9],[860,560,40,.6],[230,520,36,.5]];
+ fb.forEach(([x,y,s,sp],i)=>{const fy=Math.sin(t*sp+i*2)*12,r=Math.sin(t*sp*0.7+i)*0.052;glassBox(c,x+Math.cos(t*0.4+i)*6,y+fy,s*(1+(cam.s-1)*2),r,0.55,i%2?2.5:0)});c.restore();
+});
+// 2 CONCEPT - LONG TAIL CURVE
+SC.push((c,t,d)=>{
+ const cam={s:1.02,x:lerp(-18,18,E.sine(t/d)),y:0};
+ c.save();applyCam(c,cam);plate(c,'s2');
+ const TAIL=[[200,500],[222,800],[240,1000],[320,1120],[440,1200],[640,1224],[840,1224],[990,1214]];
+ // tail wipe L->R frames 15-90: cover the not-yet-revealed tail
+ const wp=E.io(prog(t,0.5,3.0));const ex=lerp(330,1180,wp);
+ if(wp<1){const t2=TMP.getContext('2d');t2.clearRect(0,0,TMP.width,TMP.height);t2.globalCompositeOperation='source-over';
+  const x0=ex-140,g=t2.createLinearGradient(0,0,180,0);g.addColorStop(0,'rgba(8,15,39,0)');g.addColorStop(1,'rgba(8,15,39,1)');
+  t2.fillStyle=g;t2.fillRect(0,0,1300,320);t2.globalCompositeOperation='destination-in';
+  const v=t2.createLinearGradient(0,0,0,320);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(.25,'#000');v.addColorStop(.8,'#000');v.addColorStop(1,'rgba(0,0,0,0)');
+  t2.fillStyle=v;t2.fillRect(0,0,1300,320);t2.globalCompositeOperation='source-over';c.drawImage(TMP,0,0,1300,320,x0,1040,1300,320)}
+ // axes frames 0-25
+ const ax=E.io(prog(t,0,0.83));line(c,[[60,480],[60,1440],[lerp(60,1050,ax),1440]],ax,'rgba(248,249,250,0.75)',1.5);
+ // particles rising above the revealed tail (10)
+ for(let i=0;i<10;i++){const u=0.18+i*0.08;if(u>wp)continue;const [x,y]=along(TAIL,u);const ph=((t*0.6+rnd(i))%1);dot(c,x+Math.sin(t+i)*6,y-20-ph*90,2.5,CYAN,Math.sin(Math.PI*ph)*0.9)}
+ // light pulse wave: head peak -> tail end, repeating
+ [[1.0,3.6],[4.2,6.6]].forEach(([a,b])=>{const u=prog(t,a,b);if(u>0&&u<1){const [x,y]=along(TAIL,E.io(u));glow(c,x,y,150,u<0.25?'rgba(248,249,250,1)':rgba(1),0.75*Math.sin(Math.PI*u));dot(c,x,y,6,WHITE,Math.sin(Math.PI*u))}});
+ // texts: sub at frames 20-50, headline when the narrator names the principle
+ const ps=E.out(prog(t,0.67,1.67));layer(c,'s2_sub',{a:ps,dy:(1-ps)*12,par:cam});
+ const hp=prog(t,5.25,6.4);layer(c,'s2_head',{wipe:E.io(hp),par:cam});
+ const ul=E.io(prog(t,5.5,7.0));line(c,[[1005,922],[lerp(1005,330,ul),922]],ul>0?1:0,CYAN,3,16);
+ c.restore();
+});
+// 3 THE PAST - LIMITED SHELVES
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1,1.05,E.sine(t/d)),x:lerp(0,-20,E.sine(t/d)),y:lerp(0,10,E.sine(t/d))};
+ c.save();applyCam(c,cam);plate(c,'s3');
+ // cold studio spot on the shelf + darker surroundings
+ glow(c,735,700,620,'rgba(200,225,255,1)',0.10);
+ const v=c.createRadialGradient(735,980,300,735,980,1100);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(2,5,15,0.55)');c.fillStyle=v;c.fillRect(0,0,1080,1935);
+ // bounding box frames 10-40 (stroke draws on) + flash on "محدودة"
+ const bp=E.io(prog(t,0.33,1.33));const bx=[[512,316],[958,316],[958,1652],[512,1652],[512,316]];
+ const fl=Math.exp(-Math.max(0,t-7.0)*3)*(t>7?1:0);
+ line(c,bx,bp,`rgba(248,249,250,${0.55+0.45*fl})`,2+fl*2,8+fl*20);
+ brackets(c,500,304,970,1664,bp,CYAN,3,40);
+ // excluded cubes bounce off the frame and drift down (loop)
+ for(let i=0;i<9;i++){const per=2.6+rnd(i)*1.4,ph=((t+rnd(i+3)*per)%per)/per;const side=i%2?1:-1;
+  const x0=side>0?975:495,x=x0+side*(30+ph*(90+rnd(i+5)*110));const y=lerp(380+rnd(i+7)*700,1500+rnd(i)*200,E.in(ph))-Math.abs(Math.sin(ph*Math.PI*3))*60*(1-ph);
+  cube(c,x,y,26+rnd(i+9)*16,ph*3*side,0.75*Math.sin(Math.PI*Math.min(1,ph*1.2)))}
+ // texts: headline slides in from the left (25-55), sub fades (50-85)
+ const hp=E.out(prog(t,0.83,1.83));layer(c,'s3_head',{a:hp,dx:(1-hp)*-60,par:cam});
+ const sp=E.out(prog(t,1.67,2.83));layer(c,'s3_sub',{a:sp,par:cam});
+ c.restore();
+});
+// 4 TURNING POINT - THE INTERNET
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1.12,1,E.out(prog(t,0,3))),x:0,y:0};
+ c.save();applyCam(c,cam);plate(c,'s4');
+ const CX=540,CY=970;
+ // radial expansion: the grid opens from the core outwards
+ const rr=lerp(60,1500,E.out(prog(t,0,1.6)));
+ const g=c.createRadialGradient(CX,CY,rr*0.75,CX,CY,rr);g.addColorStop(0,'rgba(7,14,37,0)');g.addColorStop(1,'rgba(7,14,37,0.96)');
+ c.fillStyle=g;c.fillRect(0,0,1080,1935);
+ // data nodes travelling out along the rays
+ for(let i=0;i<46;i++){const ang=rnd(i)*Math.PI*2,sp=0.35+rnd(i+1)*0.5,ph=((t*sp+rnd(i+2))%1);const r=40+E.in(ph)*900;
+  dot(c,CX+Math.cos(ang)*r,CY+Math.sin(ang)*r*1.15,2+ph*3,WHITE,Math.sin(Math.PI*ph)*clamp(rr/r))}
+ // core pulse at frame 0
+ glow(c,CX,CY,lerp(200,1100,E.out(prog(t,0,0.9))),rgba(1),0.9*(1-prog(t,0,1.1)));
+ glow(c,CX,CY,260,'rgba(248,249,250,1)',0.25+0.1*Math.sin(t*5));
+ // frosted card pop-in 10-35 (glow border), text 20-50
+ const cp=prog(t,0.33,1.17),ce=E.back(cp);
+ c.save();c.translate(CX,966);c.scale(lerp(0.9,1,ce),lerp(0.9,1,ce));c.globalAlpha=clamp(cp*2);
+ c.strokeStyle=`rgba(0,245,212,${0.5+0.5*(1-cp)})`;c.lineWidth=3;c.shadowColor=CYAN;c.shadowBlur=30;c.beginPath();c.roundRect(-414,-187,828,374,26);c.stroke();c.restore();
+ const tp=E.out(prog(t,0.67,1.67));layer(c,'s4_head',{a:tp,blur:(1-tp)*10,sx:lerp(1.06,1,tp),sy:lerp(1.06,1,tp),par:cam});
+ const sp=E.out(prog(t,1.3,2.2));layer(c,'s4_sub',{a:sp,dy:(1-sp)*12,par:cam});
+ c.restore();
+});
+// 5 CORE IDEA - MILLIONS OF RARE PRODUCTS
+SC.push((c,t,d)=>{
+ const cam={s:1.03,x:0,y:lerp(15,-15,E.sine(t/d))};
+ c.save();applyCam(c,cam);plate(c,'s5');
+ // top card micro-vibration (competition pressure)
+ const vib=t<9?1:0.5;const jx=Math.sin(t*61)*2*vib,jy=Math.cos(t*47)*2*vib;
+ c.save();c.beginPath();c.ellipse(460,450,170,120,-0.35,0,7);c.clip();c.drawImage(IM.s5,jx,jy,1080,1935);c.restore();
+ // lighting: lower card dim until the reveal, then the top card dims
+ const rv=prog(t,6.0,7.4);
+ const dimLow=lerp(0.62,0,E.io(rv)),dimTop=lerp(0,0.5,E.io(prog(t,6.5,10)));
+ dim(c,540,1290,600,dimLow);dim(c,430,470,380,dimTop);
+ glow(c,540,1290,640,rgba(1),0.25*E.io(rv)+0.06*Math.sin(t*2)*rv);
+ // bars grow 0 -> 100% while the narrator lists the rare products
+ const b=L.s5.bars,gp=E.out(prog(t,7.6,12));if(gp>0){c.save();c.beginPath();c.rect(b[0]-20,b[1]+b[3]*(1-gp)-4,b[2]+40,b[3]*gp+8);c.clip();c.drawImage(IM.s5_bars,b[0],b[1],b[2],b[3]);c.restore()}
+ if(gp>0&&gp<1)glow(c,b[0]+b[2]/2,b[1]+b[3]*(1-gp),200,rgba(1),0.35);
+ // headline reveals with the lower card
+ const hp=prog(t,6.2,7.6);layer(c,'s5_head',{wipe:E.io(hp),par:cam});
+ // rising arrow next to "أكبر" on "يحقق أرباحاً أكبر"
+ const ap=E.out(prog(t,14.6,15.5));
+ if(ap>0){const x=92,y0=1600,y1=lerp(1600,1440,ap);line(c,[[x,y0],[x,y1]],1,CYAN,7,22);
+  c.save();c.fillStyle=CYAN;c.shadowColor=CYAN;c.shadowBlur=24;c.beginPath();c.moveTo(x,y1-30);c.lineTo(x+22,y1+4);c.lineTo(x-22,y1+4);c.closePath();c.fill();c.restore();
+  glow(c,x,y1,180,rgba(1),0.5*(1-prog(t,15.2,17))+0.15)}
+ if(t>6.5)sparkles(c,t,20,140,900,960,1700,41,80,2.2);
+ c.restore();
+});
+// 6 VISUAL EQUATION - THE SCALE
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1,1.05,E.sine(t/d)),x:0,y:lerp(0,-12,E.sine(t/d))};
+ c.save();applyCam(c,cam);plate(c,'s6');
+ // "head": white cube highlighted while it is described
+ const hh=prog(t,2.4,3.2)*(1-prog(t,5.4,6.2));
+ glow(c,275,1165,300,'rgba(248,249,250,1)',0.28*hh);brackets(c,120,1040,430,1290,hh,WHITE,3,40);
+ // "tail": the cyan cluster, glow grows as the right pan sinks
+ const tl=prog(t,5.8,6.6);
+ brackets(c,630,1095,1020,1440,tl*(1-prog(t,11.2,12)),CYAN,3,44);
+ const heavy=E.out(prog(t,0.7,3.7))*0.35+E.io(prog(t,11.8,13.5))*0.5;
+ glow(c,810,1440,420,rgba(1),0.25+heavy*0.9+0.08*Math.sin(t*2.4));
+ sparkles(c,t,22+Math.round(tl*18),650,1110,1000,1420,61,120,2.4);
+ // headline 15-50; cyan underline under "مجموع الذيل" on "مجموع مبيعات"
+ const p1=E.out(prog(t,0.5,1.4)),p2=E.out(prog(t,0.9,1.8));
+ layer(c,'s6_l1',{a:p1,dy:(1-p1)*18,par:cam});layer(c,'s6_l2',{a:p2,dy:(1-p2)*18,par:cam});
+ const ul=E.io(prog(t,12.0,13.3));line(c,[[905,468],[lerp(905,175,ul),468]],ul>0?1:0,CYAN,5,22);
+ c.restore();
+});
+// 7 PRACTICAL - CHOOSE YOUR NICHE
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1,1.06,E.sine(t/d)),x:lerp(0,-15,E.sine(t/d)),y:0};
+ c.save();applyCam(c,cam);plate(c,'s7');
+ const DX=820,DY=1310,LX=220,LY=700;
+ // beam settles onto the diamond, light flows lens -> gem
+ const set=E.out(prog(t,0,1.5));
+ for(let i=0;i<14;i++){const u=((t*0.8+rnd(i))%1);dot(c,lerp(LX,DX,u)+Math.sin(i*5)*8*(1-u),lerp(LY,DY,u)+Math.cos(i*3)*8*(1-u),2.4,CYAN,Math.sin(Math.PI*u)*0.8*set)}
+ // bloom boost at frame 45
+ const bl=Math.exp(-Math.max(0,t-1.5)*1.6)*(t>1.5?1:0);
+ glow(c,DX,DY,lerp(120,320,bl),rgba(1),0.35+0.6*bl+0.08*Math.sin(t*4));glow(c,DX,DY,90,'rgba(248,249,250,1)',0.25+0.5*bl);
+ // reticle frames 30-65, slowly rotating
+ const rp=E.out(prog(t,1.0,2.17));if(rp>0){c.save();c.translate(DX,DY);c.rotate(t*0.35);c.globalAlpha=rp;c.strokeStyle=CYAN;c.lineWidth=2;c.shadowColor=CYAN;c.shadowBlur=12;
+  const R=lerp(160,96,rp);c.beginPath();c.arc(0,0,R,0.15,Math.PI/2-0.15);c.stroke();c.beginPath();c.arc(0,0,R,Math.PI/2+0.15,Math.PI-0.15);c.stroke();
+  c.beginPath();c.arc(0,0,R,Math.PI+0.15,1.5*Math.PI-0.15);c.stroke();c.beginPath();c.arc(0,0,R,1.5*Math.PI+0.15,2*Math.PI-0.15);c.stroke();
+  for(let k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(R+8,0);c.lineTo(R+30,0);c.stroke()}
+  c.setLineDash([4,10]);c.beginPath();c.arc(0,0,R*0.62,0,7);c.stroke();c.restore()}
+ // dim the crowd of muted spheres a little more over time
+ c.save();c.globalAlpha=0.25*set;const v=c.createRadialGradient(DX,DY,160,DX,DY,900);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(2,5,15,1)');c.fillStyle=v;c.fillRect(0,950,1080,985);c.restore();
+ // texts frames 20-50: small line, then the cyan headline
+ const tp=E.out(prog(t,0.67,1.5));layer(c,'s7_top',{a:tp,dy:(1-tp)*14,par:cam});
+ const hp=prog(t,1.1,2.1);layer(c,'s7_head',{wipe:E.io(hp),par:cam});
+ c.restore();
+});
+// 8 LOYAL AUDIENCE
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1,1.05,E.sine(t/d)),x:0,y:0};
+ // entrance: horizontal expansion 95% -> 100% + fade, frames 10-45
+ const ep=E.out(prog(t,0.0,1.5));cam.sx=lerp(0.95,1,ep);
+ c.save();applyCam(c,cam);plate(c,'s8');
+ const CX=530,CY=960;
+ // rotating light rings around the group (0 -> 25deg)
+ const rot=lerp(0,25,t/d)*Math.PI/180;
+ [[430,120,0.55],[350,92,0.4],[520,150,0.25]].forEach(([rx,ry,a],i)=>{c.save();c.translate(CX,CY);c.rotate(rot*(i%2?-1:1)-0.08);
+  c.strokeStyle=rgba(a);c.lineWidth=2.5;c.shadowColor=CYAN;c.shadowBlur=16;c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.stroke();
+  for(let k=0;k<3;k++){const an=t*(0.9+i*0.3)+k*2.1;dot(c,Math.cos(an)*rx,Math.sin(an)*ry,4,WHITE,0.9)}c.restore()});
+ glow(c,CX,CY+60,520,rgba(1),0.18+0.07*Math.sin(t*2.2));
+ sparkles(c,t,24,200,640,880,1260,81,70,2);
+ // sub frames 45-75 with fine connecting lines underneath
+ const sp=E.out(prog(t,1.5,2.5));layer(c,'s8_sub',{a:sp,dy:(1-sp)*12,par:cam});
+ const lp=E.io(prog(t,1.8,3.0));if(lp>0){const y=1652;line(c,[[540,y],[lerp(540,140,lp),y]],1,rgba(.8),2,10);line(c,[[540,y],[lerp(540,940,lp),y]],1,rgba(.8),2,10);
+  [140,340,540,740,940].forEach((x,i)=>dot(c,x,y,4,CYAN,clamp(lp*3-Math.abs(x-540)/200)))}
+ c.restore();
+ c.globalAlpha=1;
+});
+// 9 FINALE
+SC.push((c,t,d)=>{
+ const cam={s:lerp(1.06,1,E.out(prog(t,0,5.5))),x:0,y:0};
+ c.save();applyCam(c,cam);plate(c,'s9');
+ const VX=570,VY=1280,FX=570,FY=1330;
+ // horizon radiance grows to the end
+ glow(c,VX,VY-30,lerp(300,900,E.io(prog(t,0,d))),rgba(1),0.25+0.35*E.io(prog(t,0,d)));
+ glow(c,VX,VY-20,220,'rgba(248,249,250,1)',0.25+0.2*prog(t,0,d));
+ // path light flow: two floor lanes beside the creator + centre lane beyond them, toward the horizon
+ [[150,1935],[990,1935]].forEach(([sx,sy],j)=>{for(let i=0;i<5;i++){const u=((t*0.4+i/5+j*0.1)%1),e=E.out(u);const x=lerp(sx,VX,e),y=lerp(sy,VY,e),r=lerp(70,6,e);
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(0.85*(1-u)));g.addColorStop(1,rgba(0));c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}
+  line(c,[[sx,sy],[VX,VY]],E.io(prog(t,0.3,2.2)),'rgba(0,245,212,0.45)',3,18)});
+ line(c,[[FX,FY],[VX,VY]],E.io(prog(t,0.6,1.6)),'rgba(0,245,212,0.6)',3,20);
+ // shimmering gems along the corridor
+ for(let i=0;i<18;i++){const x=lerp(120,960,rnd(i+90)),y=lerp(880,1200,rnd(i+91))+Math.sin(t*0.9+i)*10;dot(c,x,y,2+rnd(i+92)*3,i%3?CYAN:WHITE,0.35+0.5*Math.abs(Math.sin(t*1.7+i*1.3)))}
+ // texts: headline fade-up (15-45), cyan line (45-85) with kashida line across the screen
+ const hp=E.out(prog(t,0.5,1.5));layer(c,'s9_head',{a:hp,dy:(1-hp)*22,par:cam});
+ const sp=prog(t,1.5,2.83);layer(c,'s9_sub',{wipe:E.io(sp),par:cam});
+ const kp=E.io(prog(t,2.2,3.6));if(kp>0){const y=838;line(c,[[300,y],[lerp(300,40,kp),y]],1,CYAN,4,24);line(c,[[300,y],[lerp(300,1040,kp),y]],1,CYAN,4,24);
+  dot(c,lerp(300,40,kp),y,5,WHITE,0.9);dot(c,lerp(300,1040,kp),y,5,WHITE,0.9)}
+ c.restore();
+});
+
+// ---------- compositor ----------
+function finish(c,t){
+ // vignette
+ const v=c.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,8,0.42)');c.fillStyle=v;c.fillRect(0,0,W,H);
+ // subtle grain 3%
+ c.save();c.globalCompositeOperation='overlay';c.globalAlpha=0.07;const ox=Math.floor(rnd(Math.floor(t*30))*512),oy=Math.floor(rnd(Math.floor(t*30)+5)*512);
+ for(let x=-ox;x<W;x+=512)for(let y=-oy;y<H;y+=512)c.drawImage(IM.grain,x,y);c.restore();
+ // fade in / out
+ const a=1-prog(t,0,0.4)+prog(t,END-0.9,END);if(a>0){c.fillStyle=`rgba(0,0,0,${clamp(a)})`;c.fillRect(0,0,W,H)}
+}
+function sceneAt(t){const out=[];for(let i=0;i<9;i++){const a=S[i]-(i?XF/2:0),b=(i<8?S[i+1]+XF/2:END);if(t>=a&&t<b)out.push(i)}return out}
+function draw(t){
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';
+ ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+ const list=sceneAt(t);
+ list.forEach((i,k)=>{const b=BUF[k],c=b.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';
+  c.fillStyle=BG;c.fillRect(0,0,W,H);const lt=t-S[i],d=(i<8?S[i+1]:END)-S[i];SC[i](c,lt,d);
+  let a=1,sc=1,bl=0;if(i>0){const p=E.io(prog(t,S[i]-XF/2,S[i]+XF/2));a=p;sc=lerp(1.035,1,p);bl=(1-p)*8}
+  ctx.save();ctx.globalAlpha=a;if(bl>0.3)ctx.filter=`blur(${bl}px)`;ctx.translate(W/2,H/2);ctx.scale(sc,sc);ctx.drawImage(b,-W/2,-H/2);ctx.restore()});
+ // light flash on the turn (scene 4 start)
+ const f=Math.exp(-Math.abs(t-S[3])*7);if(f>0.01){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=f*0.55;ctx.fillStyle=CYAN;ctx.fillRect(0,0,W,H);ctx.restore()}
+ finish(ctx,t);
+}
+window.draw=draw;window.END=END;init();
+</script></body></html>
