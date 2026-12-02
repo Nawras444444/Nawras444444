@@ -1,0 +1,425 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Icarus Syndrome</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ---------- timeline (seconds), cut points sit in the voiceover pauses ----------
+const W = 1080, H = 1920, OY = -7.5;               // poster (768x1376) scaled to 1080 wide, centred
+const SC = [0, 5.4, 12.8, 19.95, 28.7, 34.6, 42.2, 50.95, 59.6, 68.5];
+const DUR = SC[SC.length - 1], XF = 0.4;           // crossfade length between scenes
+const GOLD = '#FF9E00', NAVY = '#0A192F', MARBLE = '#F8F9FA';
+
+const c = document.getElementById('c'), X = c.getContext('2d');
+const bufA = document.createElement('canvas'), bufB = document.createElement('canvas'), tmp = document.createElement('canvas');
+for (const b of [bufA, bufB]) { b.width = W; b.height = H; }
+let M, IM = {}, GR = [], VIG;
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;      // ease-in-out cubic
+const out = t => 1 - Math.pow(1 - t, 3);
+const outQ = t => 1 - Math.pow(1 - t, 5);                                       // ~cubic-bezier(.16,1,.3,1)
+const lerp = (a, b, t) => a + (b - a) * t;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function info(s, n) { return M['s' + s].layers[n]; }
+function img(s, n) { return IM['s' + s + '_' + n]; }
+// draw a layer at its poster position (+ offset)
+function L(x, s, n, dx = 0, dy = 0) { const i = info(s, n); x.drawImage(img(s, n), i.x + dx, i.y + OY + dy); }
+function plate(x, s, dx = 0, dy = 0) { const p = M['s' + s].plate; x.drawImage(IM['s' + s + '_plate'], p.x + dx, p.y + OY + dy); }
+// transform around a stage point
+function around(x, px, py, fn) { x.translate(px, py); fn(); x.translate(-px, -py); }
+function cam(x, s, tx, ty, rot = 0) { x.translate(W / 2, H / 2); x.rotate(rot); x.scale(s, s); x.translate(-W / 2 + tx, -H / 2 + ty); }
+
+// text reveal modes on a layer. p in [0,1]
+function reveal(x, s, n, p, mode, o = {}) {
+  if (p <= 0) return;
+  const i = info(s, n), im = img(s, n), y = i.y + OY;
+  x.save();
+  if (o.dx || o.dy) x.translate(o.dx || 0, o.dy || 0);
+  if (o.shadow) { x.shadowColor = 'rgba(0,0,0,0.85)'; x.shadowOffsetX = 7; x.shadowOffsetY = 10; x.shadowBlur = 6; }
+  if (mode === 'fadeUp') {
+    x.globalAlpha *= p; x.drawImage(im, i.x, y + (1 - p) * (o.dist ?? 15));
+  } else if (mode === 'maskUp' || mode === 'maskDown') {           // slide out of a mask edge
+    const e = o.edge ?? (mode === 'maskUp' ? y + i.h : y);
+    x.beginPath();
+    if (mode === 'maskUp') x.rect(i.x - 40, y - 200, i.w + 80, e - y + 200); else x.rect(i.x - 40, e, i.w + 80, i.h + 200);
+    x.clip();
+    const d = (mode === 'maskUp' ? 1 : -1) * (1 - p) * (o.travel ?? i.h);
+    x.globalAlpha *= clamp(p * 1.6); x.drawImage(im, i.x, y + d);
+  } else if (mode === 'wipeR') {                                    // mask reveal left->right + slide right
+    x.beginPath(); x.rect(i.x - 30, y - 20, (i.w + 60) * p, i.h + 40); x.clip();
+    x.globalAlpha *= clamp(p * 2); x.drawImage(im, i.x - 25 * (1 - p), y);
+  } else if (mode === 'center') {                                   // centre-out scale + fade
+    const cx = i.x + i.w / 2, cy = y + i.h / 2, sc = 0.86 + 0.14 * p;
+    x.beginPath(); x.rect(cx - (i.w / 2 + 20) * p, y - 20, (i.w + 40) * p, i.h + 40); x.clip();
+    x.globalAlpha *= p; x.translate(cx, cy); x.scale(sc, sc); x.drawImage(im, -i.w / 2, -i.h / 2);
+  } else if (mode === 'zoom') {
+    const cx = i.x + i.w / 2, cy = y + i.h / 2, sc = (o.from ?? 0.94) + (1 - (o.from ?? 0.94)) * p;
+    x.globalAlpha *= p; x.translate(cx, cy); x.scale(sc, sc); x.drawImage(im, -i.w / 2, -i.h / 2);
+  } else if (mode === 'drop') {
+    x.globalAlpha *= clamp(p * 3); x.drawImage(im, i.x, y - (1 - p) * (o.dist ?? 160));
+  }
+  x.restore();
+}
+function glow(x, cx, cy, r, color, a, op = 'screen') {
+  if (a <= 0) return;
+  x.save(); x.globalCompositeOperation = op; x.globalAlpha = clamp(a);
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); x.restore();
+}
+function spark(x, px, py, r, a) {
+  if (a <= 0) return;
+  x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = clamp(a);
+  const g = x.createRadialGradient(px, py, 0, px, py, r * 4);
+  g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.25, 'rgba(255,170,40,.8)'); g.addColorStop(1, 'rgba(255,120,0,0)');
+  x.fillStyle = g; x.fillRect(px - r * 4, py - r * 4, r * 8, r * 8); x.restore();
+}
+function line(x, x0, y0, x1, y1, w, col, blur = 0, dash) {
+  x.save(); x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round';
+  if (blur) { x.shadowColor = col; x.shadowBlur = blur; }
+  if (dash) x.setLineDash(dash);
+  x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); x.restore();
+}
+const S = v => v * 1080 / 768;                 // source px -> stage px
+const SY = v => v * 1080 / 768 + OY;
+
+// ---------- scenes: f(ctx, local t, duration) ----------
+const SCENES = [
+// 1 — hook: the burning feather
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, 1 + 0.05 * e, 0, -15 * e);
+  plate(x, 1);
+  const fy = 45 * io(clamp(t / D)), rot = Math.sin(t * 2 * Math.PI / 3.4) * 2 * Math.PI / 180;
+  const tipX = S(520), tipY = SY(1105) + fy;
+  glow(x, tipX, tipY, 300, 'rgba(255,158,0,0.9)', 0.4 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.4)));
+  // feather + the poster's own ring move together; ring revealed by a trim-path sweep
+  x.save(); around(x, S(300), SY(700) + fy, () => x.rotate(rot));
+  const rp = outQ(prog(t, 0, 0.83));
+  if (rp > 0) {
+    x.save(); const rcx = S(383), rcy = SY(880) + fy;
+    if (rp < 1) { x.beginPath(); x.moveTo(rcx, rcy); x.arc(rcx, rcy, 420, -Math.PI / 2, -Math.PI / 2 + rp * 2 * Math.PI); x.closePath(); x.clip(); }
+    L(x, 1, 'ring', 0, fy);
+    if (rp < 1) { const ang = -Math.PI / 2 + rp * 2 * Math.PI; spark(x, rcx + Math.cos(ang) * S(222), rcy + Math.sin(ang) * S(222), 4, 1); }
+    x.restore();
+  }
+  L(x, 1, 'feather', 0, fy); x.restore();
+  // 5 rising sparks from the burning tip
+  for (let k = 0; k < 5; k++) {
+    const per = 1.7, tt = (t + k * per / 5) % per, u = tt / per, r = rng(k * 7 + 3);
+    const sx = tipX - 30 + r() * 70 + Math.sin(t * 2 + k) * 10 * u, sy = tipY - 20 - u * (120 + r() * 80);
+    spark(x, sx, sy, 2 + r() * 1.8, (1 - u) * prog(t, 0.2, 0.6));
+  }
+  reveal(x, 1, 't_top', out(prog(t, 0.5, 1.33)), 'fadeUp');
+  reveal(x, 1, 't_mid', outQ(prog(t, 1.0, 1.9)), 'maskUp', { travel: 120 });
+  reveal(x, 1, 't_gold', outQ(prog(t, 1.2, 2.1)), 'maskUp', { travel: 140 });
+  const u = outQ(prog(t, 1.7, 2.6));
+  if (u > 0) line(x, S(648), 800, S(648) - (S(648) - S(118)) * u, 800, 4, GOLD, 14);
+},
+// 2 — the labyrinth
+function (x, t, D) {
+  const e = io(clamp(t / D)), tx = lerp(-10, 15, e), ty = lerp(-15, 10, e), s = lerp(1.02, 1.07, e);
+  x.save(); cam(x, s, tx, ty); plate(x, 2); x.restore();
+  // beam brightening + dust (bg plane)
+  x.save(); cam(x, s, tx, ty);
+  const bx0 = S(735), by0 = SY(-20), bx1 = S(470), by1 = SY(560), ang = Math.atan2(by1 - by0, bx1 - bx0), len = Math.hypot(bx1 - bx0, by1 - by0);
+  const ba = lerp(0.0, 0.42, io(prog(t, 0.2, D * 0.85)));
+  x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = ba; x.translate(bx0, by0); x.rotate(ang);
+  const g = x.createLinearGradient(0, -130, 0, 130); g.addColorStop(0, 'rgba(255,158,0,0)'); g.addColorStop(.5, 'rgba(255,190,90,1)'); g.addColorStop(1, 'rgba(255,158,0,0)');
+  x.fillStyle = g; x.fillRect(0, -130, len, 260);
+  x.restore();
+  for (let k = 0; k < 8; k++) {
+    const r = rng(k * 13 + 1), u = (r() + t * (0.012 + r() * 0.012)) % 1, off = (r() - 0.5) * 150 + Math.sin(t * 0.7 + k) * 12;
+    const px = bx0 + Math.cos(ang) * u * len - Math.sin(ang) * off, py = by0 + Math.sin(ang) * u * len + Math.cos(ang) * off;
+    spark(x, px, py, 1.6 + r() * 1.6, (0.55 + 0.45 * Math.sin(t * 2.3 + k * 1.7)) * prog(t, 0.3, 1.2) * Math.sin(Math.PI * u));
+  }
+  x.restore();
+  // maze: 1.2x parallax
+  x.save(); cam(x, s, tx * 1.2, ty * 1.2); L(x, 2, 'maze'); x.restore();
+  // foreground text plane
+  x.save(); cam(x, s, tx * 1.35, ty * 1.35);
+  const lp = outQ(prog(t, 0.33, 1.17));
+  if (lp > 0) line(x, 490, 690, 490, 690 + 420 * lp, 2, GOLD, 8);
+  reveal(x, 2, 't_title1', outQ(prog(t, 0.67, 1.67)), 'wipeR');
+  reveal(x, 2, 't_title2', outQ(prog(t, 0.85, 1.85)), 'wipeR');
+  reveal(x, 2, 't_sub', io(prog(t, 1.5, 2.33)), 'fadeUp', { dist: 0 });
+  x.restore();
+},
+// 3 — wings of feather and wax
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, lerp(1.07, 1.0, e), 0, 0);
+  plate(x, 3);
+  const i = info(3, 'wings'), cx = i.x + i.w / 2, cy = i.y + OY + i.h / 2;
+  const sx = lerp(0.98, 1.02, e), wy = lerp(10, -10, e);
+  glow(x, cx, cy, 650, 'rgba(70,120,200,0.5)', 0.18 + 0.1 * e);
+  x.save(); x.translate(cx, cy + wy); x.scale(sx, 1); x.translate(-cx, -cy); L(x, 3, 'wings');
+  // light sweep across feathers and wax joints
+  const sp = io(prog(t, 1.67, 4.2));
+  if (sp > 0 && sp < 1) {
+    tmp.width = i.w; tmp.height = i.h; const q = tmp.getContext('2d');
+    const bx = lerp(-0.4, 1.4, sp) * i.w;
+    const g = q.createLinearGradient(bx - 220, 0, bx + 220, i.h * 0.35);
+    g.addColorStop(0, 'rgba(255,220,150,0)'); g.addColorStop(.5, 'rgba(255,236,190,0.95)'); g.addColorStop(1, 'rgba(255,220,150,0)');
+    q.fillStyle = g; q.fillRect(0, 0, i.w, i.h);
+    q.globalCompositeOperation = 'destination-in'; q.drawImage(img(3, 'wings'), 0, 0);
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.75; x.drawImage(tmp, i.x, i.y + OY);
+  }
+  x.restore();
+  reveal(x, 3, 't1', out(prog(t, 0.5, 1.5)), 'center');
+  reveal(x, 3, 't2', out(prog(t, 0.68, 1.68)), 'center');
+  // centre-out gold bar + end triangles
+  const bp = outQ(prog(t, 1.17, 2.17)), bcx = S(416.5), by = SY(398), half = S(279);
+  if (bp > 0) line(x, bcx - half * bp, by, bcx + half * bp, by, 6, GOLD, 10);
+  const tp = outQ(prog(t, 2.0, 2.45));
+  if (tp > 0) for (const sgn of [-1, 1]) {
+    const px = bcx + sgn * (half + 16);
+    x.save(); x.translate(px, by); x.scale(sgn * tp, tp); x.fillStyle = GOLD; x.shadowColor = GOLD; x.shadowBlur = 8;
+    x.beginPath(); x.moveTo(12, 0); x.lineTo(-6, -10); x.lineTo(-6, 10); x.closePath(); x.fill(); x.restore();
+  }
+},
+// 4 — rule of balance (light scene)
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, 1.0, lerp(-12, 12, e), 0);
+  plate(x, 4);
+  const lowT = 0.9, highT = 5.15;                      // synced to "منخفضاً" / "عالياً" in the voice
+  // warm top / cool bottom
+  glow(x, 540, 0, 900, 'rgba(255,158,0,0.6)', 0.18 + 0.25 * out(prog(t, highT, highT + 1.2)), 'multiply');
+  // sun pulse
+  const pulse = 1 + 0.025 * Math.sin(t * 2.2), sc = info(4, 'sun');
+  x.save(); around(x, 540, SY(10), () => x.scale(pulse, pulse)); L(x, 4, 'sun'); x.restore();
+  glow(x, 540, SY(10), 420 + 30 * Math.sin(t * 2.2), 'rgba(255,170,30,1)', 0.25 + 0.35 * out(prog(t, highT, highT + 1)) + 0.08 * Math.sin(t * 2.2), 'screen');
+  // waves: two counter-moving layers
+  const wa = Math.sin(t * 0.9) * 16;
+  x.save(); x.globalAlpha = 0.35; L(x, 4, 'waves', -wa - 10, -34); x.restore();
+  L(x, 4, 'waves', wa, 0);
+  const cool = x.createLinearGradient(0, 1300, 0, 1920); cool.addColorStop(0, 'rgba(10,25,47,0)'); cool.addColorStop(1, 'rgba(10,25,47,0.35)');
+  x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = cool; x.fillRect(-100, 1300, 1280, 700); x.restore();
+  // horizon line (right -> left)
+  const hp = outQ(prog(t, 0, 1.0)), hy = SY(688.5);
+  if (hp > 0) line(x, S(712), hy, S(712) - (S(712) - S(56)) * hp, hy, 2.2, NAVY);
+  // wing: steady glide with tiny balance wobble
+  L(x, 4, 'wing', lerp(-10, 10, e), 4 * Math.sin(t * 1.6));
+  reveal(x, 4, 't_bot', outQ(prog(t, lowT, lowT + 1.2)), 'maskDown', { edge: hy + 3, travel: 150 });
+  reveal(x, 4, 't_top', outQ(prog(t, highT, highT + 1.2)), 'maskUp', { edge: hy - 3, travel: 150 });
+},
+// 5 — the thrill of flight
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, lerp(1.0, 1.05, e), 0, 0);
+  const rise = lerp(30, -35, e);
+  x.save(); around(x, 640, 1500, () => x.rotate(e * 1.2 * Math.PI / 180)); plate(x, 5, 0, rise); x.restore();
+  // speed lines behind the statue
+  for (let k = 0; k < 3; k++) {
+    const a = out(prog(t, 0.5 + k * 0.12, 1.5 + k * 0.12)); if (a <= 0) continue;
+    const lx = [500, 540, 585][k], per = 1.1 + k * 0.2, u = ((t + k * 0.37) % per) / per;
+    const y0 = 1100 - u * 900, len = 260;
+    x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = a * 0.8 * Math.sin(Math.PI * u);
+    const g = x.createLinearGradient(0, y0, 0, y0 + len); g.addColorStop(0, k === 1 ? 'rgba(220,225,235,1)' : 'rgba(255,170,40,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.strokeStyle = g; x.lineWidth = 2.5; x.beginPath(); x.moveTo(lx, y0); x.lineTo(lx, y0 + len); x.stroke(); x.restore();
+  }
+  // backlight rim glow building behind shoulders/wings
+  glow(x, 800, 560 + rise, 520, 'rgba(255,158,0,1)', 0.08 + 0.32 * e);
+  // clouds drifting down past camera (parallax)
+  const ci = info(5, 'cloud'), cim = img(5, 'cloud');
+  x.save(); x.globalAlpha = 0.85; x.filter = 'blur(2px)';
+  x.drawImage(cim, -260, lerp(-380, 260, e), ci.w * 0.9, ci.h * 0.9);
+  x.filter = 'blur(5px)'; x.globalAlpha = 0.9;
+  x.drawImage(cim, -120, lerp(1640, 2080, e), ci.w * 1.25, ci.h * 1.25);
+  x.restore();
+  for (let k = 0; k < 14; k++) {
+    const r = rng(k * 31 + 5), u = (r() + t * (0.08 + r() * 0.1)) % 1;
+    spark(x, r() * 1080, u * 2000 - 40, 1.2 + r() * 1.5, 0.5 * Math.sin(Math.PI * u) * prog(t, 0.2, 1));
+  }
+  reveal(x, 5, 't_title', outQ(prog(t, 0.83, 1.83)), 'fadeUp', { dist: 30 });
+  reveal(x, 5, 't_sub', outQ(prog(t, 1.67, 2.5)), 'fadeUp', { dist: 14 });
+},
+// 6 — blinded by pride: rushing at the sun
+function (x, t, D) {
+  const e = out(clamp(t / D));
+  cam(x, lerp(1.0, 1.10, e), 0, lerp(0, -25, e));
+  plate(x, 6);
+  const cx = S(383), cy = SY(380);
+  // slowly turning geometric rays
+  x.save(); x.globalCompositeOperation = 'screen'; x.translate(cx, cy); x.rotate(12 * Math.PI / 180 * clamp(t / D));
+  for (let k = 0; k < 24; k++) {
+    x.rotate(Math.PI * 2 / 24);
+    const g = x.createLinearGradient(330, 0, 760, 0); g.addColorStop(0, 'rgba(255,170,30,0.55)'); g.addColorStop(1, 'rgba(255,170,30,0)');
+    x.fillStyle = g; x.beginPath(); x.moveTo(330, -5); x.lineTo(760, 0); x.lineTo(330, 5); x.fill();
+  }
+  x.restore();
+  // bloom / exposure boost frames 60-150
+  const bl = io(prog(t, 2.0, 5.0));
+  glow(x, cx, cy, 560, 'rgba(255,200,80,1)', 0.15 + 0.4 * bl);
+  // shockwave rings as the figure nears the sun
+  for (const [t0, d] of [[0.67, 1.1], [0.95, 1.2]]) {
+    const p = prog(t, t0, t0 + d); if (p <= 0 || p >= 1) continue;
+    x.save(); x.strokeStyle = 'rgba(255,214,120,1)'; x.globalAlpha = (1 - p) * 0.9; x.lineWidth = 4 * (1 - p) + 1; x.shadowColor = GOLD; x.shadowBlur = 18;
+    x.beginPath(); x.arc(cx, cy, 120 + out(p) * 480, 0, Math.PI * 2); x.stroke(); x.restore();
+  }
+  // silhouette rockets up into the sun
+  const fp = out(clamp(t / (D * 0.85))), fy = lerp(80, -20, fp), fs = lerp(1.0, 0.93, fp);
+  const fi = info(6, 'figure'), fcx = fi.x + fi.w / 2, fcy = fi.y + OY + fi.h / 2;
+  x.save(); x.translate(fcx, fcy + fy); x.scale(fs, fs); x.translate(-fcx, -fcy); L(x, 6, 'figure'); x.restore();
+  glow(x, cx, cy, 300, 'rgba(255,240,200,1)', 0.25 * bl);
+  reveal(x, 6, 't1', outQ(prog(t, 1.17, 2.17)), 'zoom', { from: 0.94, shadow: 1 });
+  reveal(x, 6, 't2', outQ(prog(t, 4.05, 4.9)), 'fadeUp', { dist: 16, shadow: 1 });
+},
+// 7 — the collapse: wax melts
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  const hit = 5.85, sh = (t > hit && t < hit + 0.2) ? (rng(Math.floor(t * 30))() - 0.5) * 6 : 0;
+  cam(x, lerp(1.05, 1.0, e), sh, lerp(15, -25, e) + sh * 0.6);
+  plate(x, 7);
+  const warm = 1 - io(prog(t, 3.0, D));
+  glow(x, 600, 1000, 700, 'rgba(255,140,0,1)', 0.18 * warm);
+  // fracturing wing tilts down
+  x.save(); around(x, -60, SY(890), () => x.rotate(4 * Math.PI / 180 * e)); L(x, 7, 'wing', 6 * e, 12 * e); x.restore();
+  // 6 feathers keep falling at different speeds
+  const fv = { f1: 70, f2: 95, f3: 60, f4: 110, f5: 85, f6: 75 };
+  let k = 0;
+  for (const n in fv) {
+    const i = info(7, n), cxF = i.x + i.w / 2, cyF = i.y + OY + i.h / 2, ph = k * 1.3;
+    const dy = fv[n] * t + 0.5 * 6 * t * t, dx = Math.sin(t * 1.6 + ph) * 18;
+    x.save(); x.translate(cxF + dx, cyF + dy); x.rotate(Math.sin(t * 1.6 + ph + 0.8) * 10 * Math.PI / 180); x.drawImage(img(7, n), -i.w / 2, -i.h / 2); x.restore();
+    k++;
+  }
+  // 4 molten wax drops
+  const tips = [[497, 985], [577, 915], [384, 1145], [218, 1155]];
+  tips.forEach(([sx, sy], j) => {
+    const per = 2.1 + j * 0.35, tt = (t + j * 0.6) % per, px = S(sx) + 6 * e, py = SY(sy) + 12 * e;
+    const y = py + 0.5 * 900 * tt * tt, a = clamp(1 - tt / per * 1.1) * clamp(tt * 8);
+    if (y > 2000) return;
+    x.save(); x.globalAlpha = a; x.fillStyle = '#FFB020'; x.shadowColor = GOLD; x.shadowBlur = 16;
+    x.beginPath(); x.ellipse(px, y, 5, 8 + Math.min(tt * 10, 6), 0, 0, Math.PI * 2); x.fill(); x.restore();
+  });
+  // cool night takes over
+  x.save(); x.globalAlpha = 0.35 * io(prog(t, 3.5, D)); x.fillStyle = NAVY; x.globalCompositeOperation = 'multiply'; x.fillRect(-200, -200, 1480, 2320); x.restore();
+  reveal(x, 7, 't1', io(prog(t, 1.4, 2.3)), 'fadeUp', { dist: 10 });
+  reveal(x, 7, 't2', out(prog(t, 5.4, 5.85)), 'drop', { dist: 170 });
+  const dp = io(prog(t, 6.0, 7.3));
+  if (dp > 0) line(x, 541, 668, 541, 668 + 420 * dp, 3, GOLD, 10, [16, 14]);
+},
+// 8 — the syndrome (clean editorial)
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, lerp(1.0, 1.03, e), 0, 0);
+  plate(x, 8);
+  // frame trim path: perimeter reveal
+  const p = io(prog(t, 0, 1.17)), fi = info(8, 'frame'), fx = fi.x, fy = fi.y + OY, fw = fi.w, fh = fi.h;
+  if (p > 0) {
+    const band = 190, seg = q => clamp(p * 4 - q);
+    x.save(); x.beginPath();
+    x.rect(fx, fy, fw * seg(0), band);
+    x.rect(fx + fw - band, fy, band, fh * seg(1));
+    x.rect(fx + fw - fw * seg(2), fy + fh - band, fw * seg(2), band);
+    x.rect(fx, fy + fh - fh * seg(3), band, fh * seg(3));
+    x.clip();
+    x.shadowColor = 'rgba(10,25,47,0.25)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
+    L(x, 8, 'frame'); x.restore();
+  }
+  // flame breathing inside the emblem
+  const fl = info(8, 'flame'), bx = fl.x + fl.w / 2, by = fl.y + OY + fl.h - 10;
+  const sy = 1 + 0.04 * Math.sin(t * 3.1) + 0.01 * Math.sin(t * 7.3);
+  x.save(); x.translate(bx, by); x.scale(1 + 0.01 * Math.sin(t * 5), sy); x.translate(-bx, -by); L(x, 8, 'flame'); x.restore();
+  reveal(x, 8, 't1', outQ(prog(t, 0.67, 1.5)), 'fadeUp', { dist: 14 });
+  const t2 = 3.75;
+  reveal(x, 8, 't2a', outQ(prog(t, t2, t2 + 0.85)), 'fadeUp', { dist: 14 });
+  const gp = io(prog(t, 6.3, 6.9)), bp = outQ(prog(t, t2 + 0.3, t2 + 1.15));
+  reveal(x, 8, 't2b', bp * (1 - gp), 'fadeUp', { dist: 14 });
+  reveal(x, 8, 't2b_gold', bp * gp, 'fadeUp', { dist: 14 });
+},
+// 9 — finale: balance
+function (x, t, D) {
+  const e = io(clamp(t / D));
+  cam(x, lerp(1.06, 1.0, e), 0, 0);
+  plate(x, 9);
+  // water shimmer: re-draw the lower plate in displaced strips
+  const p = M.s9.plate, im = IM.s9_plate, ky = im.height / (1376 + 120), y0 = SY(1140), y1 = 1990;
+  for (let y = y0; y < y1; y += 3) {
+    const depth = (y - y0) / (y1 - y0), dx = Math.sin(y * 0.09 - t * 2.4) * (1 + 6 * depth);
+    const syImg = y - (p.y + OY);
+    x.drawImage(im, 0, syImg, im.width, 3, p.x + dx, y, im.width, 3);
+  }
+  // golden reflection streaks
+  for (let k = 0; k < 9; k++) {
+    const r = rng(k * 17 + 9), yy = lerp(y0 + 20, 1900, r()), ww = 60 + r() * 140 * (yy - y0) / 300;
+    const xx = 535 + Math.sin(t * 0.8 + k) * 30 + (r() - 0.5) * 120;
+    x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.25 + 0.25 * Math.sin(t * 1.7 + k * 2);
+    const g = x.createLinearGradient(xx - ww, 0, xx + ww, 0); g.addColorStop(0, 'rgba(255,158,0,0)'); g.addColorStop(.5, 'rgba(255,200,110,1)'); g.addColorStop(1, 'rgba(255,158,0,0)');
+    x.fillStyle = g; x.fillRect(xx - ww, yy, ww * 2, 2.5); x.restore();
+  }
+  // serene horizon glow expanding (frames 90-180)
+  const gp = io(prog(t, 3.0, D));
+  glow(x, S(382), SY(1088), 260 + 380 * gp, 'rgba(255,170,50,1)', 0.18 + 0.32 * gp);
+  // gliding wing
+  L(x, 9, 'wing', lerp(-10, 10, e), 3 * Math.sin(t * 1.1));
+  // gold horizon line, centre-out
+  const hp = outQ(prog(t, 2.83, 4.0)), hy = SY(1141);
+  if (hp > 0) line(x, 540 - 560 * hp, hy, 540 + 560 * hp, hy, 1.5, GOLD, 8);
+  reveal(x, 9, 't1', outQ(prog(t, 0.5, 1.5)), 'fadeUp', { dist: 20 });
+  reveal(x, 9, 't2', outQ(prog(t, 2.1, 3.0)), 'fadeUp', { dist: 16 });
+  // kashida stand-in: a gold stroke stretching out under "التوازن"
+  const kp = io(prog(t, 2.5, 3.6));
+  if (kp > 0) line(x, S(330), SY(472), S(330) - (S(330) - S(118)) * kp, SY(472), 3, GOLD, 10);
+},
+];
+
+// ---------- frame ----------
+function renderScene(buf, k, t) {
+  const x = buf.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+  x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+  x.save(); SCENES[k](x, t - SC[k], SC[k + 1] - SC[k]); x.restore();
+}
+function draw(t) {
+  let k = 0; while (k < SCENES.length - 1 && t >= SC[k + 1]) k++;
+  renderScene(bufA, k, t);
+  X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  X.drawImage(bufA, 0, 0);
+  // crossfade into next / from previous scene
+  const toNext = k < SCENES.length - 1 ? prog(t, SC[k + 1] - XF / 2, SC[k + 1] + XF / 2) : 0;
+  const fromPrev = k > 0 ? 1 - prog(t, SC[k] - XF / 2, SC[k] + XF / 2) : 0;
+  if (toNext > 0) { renderScene(bufB, k + 1, t); X.globalAlpha = io(toNext); X.drawImage(bufB, 0, 0); }
+  else if (fromPrev > 0) { renderScene(bufB, k - 1, t); X.globalAlpha = io(fromPrev); X.drawImage(bufB, 0, 0); }
+  X.globalAlpha = 1;
+  // vignette + 4% grain
+  X.globalCompositeOperation = 'multiply'; X.drawImage(VIG, 0, 0);
+  X.globalCompositeOperation = 'overlay'; X.globalAlpha = 0.5; X.drawImage(GR[Math.floor(t * 30) % GR.length], 0, 0, W, H);
+  X.globalAlpha = 1; X.globalCompositeOperation = 'source-over';
+  // fade in / out
+  const f = Math.max(1 - prog(t, 0, 0.35), prog(t, DUR - 0.9, DUR - 0.05));
+  if (f > 0) { X.fillStyle = `rgba(0,0,0,${f})`; X.fillRect(0, 0, W, H); }
+}
+
+// ---------- boot ----------
+async function boot() {
+  M = await (await fetch('assets/manifest.json')).json();
+  const jobs = [];
+  for (const s in M) {
+    jobs.push([s + '_plate', `assets/${s}_plate.jpg`]);
+    for (const n in M[s].layers) jobs.push([s + '_' + n, `assets/${s}_${n}.png`]);
+  }
+  await Promise.all(jobs.map(([k, u]) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IM[k] = i; res(); }; i.onerror = rej; i.src = u; })));
+  for (let g = 0; g < 6; g++) {               // grain tiles, 4% amplitude around mid-grey
+    const n = document.createElement('canvas'); n.width = 540; n.height = 960; const q = n.getContext('2d'), d = q.createImageData(540, 960), r = rng(99 + g);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() - 0.5) * 2 * 0.04 * 255 * 2.2; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    q.putImageData(d, 0, 0); GR.push(n);
+  }
+  VIG = document.createElement('canvas'); VIG.width = W; VIG.height = H; const v = VIG.getContext('2d');
+  const g = v.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); g.addColorStop(0, '#fff'); g.addColorStop(1, '#9aa0aa');
+  v.fillStyle = g; v.fillRect(0, 0, W, H);
+  window.ready = true;
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) draw(+q.get('t'));
+  else if (!q.has('render')) { const t0 = performance.now(); (function loop() { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); }
+}
+window.draw = draw; window.DUR = DUR;
+boot();
+</script>
+</body></html>
