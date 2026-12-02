@@ -12,6 +12,9 @@ SR = 48000
 D = 66.0
 N = int(SR * D)
 rng = np.random.default_rng(7)
+import os
+MUSIC = os.environ.get('NO_MUSIC') != '1'
+OUT = os.environ.get('MIX_OUT', 'mix.wav')
 
 # ---------- voice ----------
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'src/voice.wav', '-ar', str(SR), '-ac', '1',
@@ -74,6 +77,8 @@ def saw(f, n, det=0.0):
 
 
 def pad(t0, t1, notes, g=0.05, cut=900, att=1.6, rel=1.8):
+    if not MUSIC:
+        return
     n = int((t1 - t0 + rel) * SR)
     x = np.zeros(n)
     for m in notes:
@@ -100,17 +105,19 @@ pad(58.3, 66.0, [38, 50, 54, 57, 62, 66], 0.06, 1300, 1.2, 2.5)  # D major — r
 # sub drone under the tension
 n = int(10.2 * SR)
 dr = np.sin(2 * np.pi * midi(26) * np.arange(n) / SR) * env(n, 2.0, 1.5, 7.0)
-st(31.5, dr, 0.07)
+if MUSIC: st(31.5, dr, 0.07)
 
 # high string tremolo (sword) — A5/Bb5 rub
 n = int(9.0 * SR)
 tt = np.arange(n) / SR
 trem = (np.sin(2 * np.pi * midi(81) * tt) + 0.7 * np.sin(2 * np.pi * midi(82) * tt)) * (0.6 + 0.4 * np.sin(2 * np.pi * 7.5 * tt))
 trem *= np.clip(tt / 4.0, 0, 1) * np.clip((9.0 - tt) / 1.0, 0, 1)
-st(32.3, fft_filter(trem, hi=5000), 0.012, 0.3)
+if MUSIC: st(32.3, fft_filter(trem, hi=5000), 0.012, 0.3)
 
 # luxury bells (scene 4) and ring shimmer (scene 1)
 def bell(f, g, t0, pan=0.0, dec=1.6):
+    if not MUSIC:
+        return
     n = int(dec * 3 * SR)
     tt = np.arange(n) / SR
     x = sum(a * np.sin(2 * np.pi * f * k * tt) * np.exp(-tt / (dec / k ** 0.6)) for k, a in ((1, 1), (2.76, .35), (5.4, .15), (8.9, .06)))
@@ -241,5 +248,5 @@ def write(path, l, r):
         w.writeframes((s * 32767).astype('<i2').tobytes())
 
 
-write('mix.wav', mixL * g, mixR * g)
+write(OUT, mixL * g, mixR * g)
 write('voice48.wav', voice * fade, voice * fade)
