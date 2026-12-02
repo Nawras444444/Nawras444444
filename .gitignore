@@ -1,3 +1,4 @@
 damocles-video/*.wav
 !damocles-video/src/*.wav
 .impeccable/
+__pycache__/
