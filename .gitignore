@@ -1,0 +1,3 @@
+damocles-video/*.wav
+!damocles-video/src/*.wav
+.impeccable/

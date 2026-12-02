@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيف ديموقليس</title>
+<style>
+  @font-face { font-family: 'Alexandria'; font-weight: 100 900; src: url(assets/fonts/alexandria-arabic.woff2) format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+  @font-face { font-family: 'Alexandria'; font-weight: 100 900; src: url(assets/fonts/alexandria-latin.woff2) format('woff2'); }
+  :root { --purple: #1E0B36; --gold: #F5B700; --marble: #F4F1EA; }
+  html, body { margin: 0; height: 100%; background: #0a0410; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #wrap { position: relative; }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--purple); transform-origin: 0 0; font-family: 'Alexandria', sans-serif; }
+  .scene, .cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  .scene { overflow: hidden; display: none; }
+  .cam { transform-origin: 0 0; }
+  .plate { position: absolute; left: 0; top: 0; width: 768px; height: 1376px; transform-origin: 0 0;
+    transform: translateY(-7.5px) scale(1.40625); }
+  .abs { position: absolute; display: block; }
+  .full { left: 0; top: 0; width: 768px; height: 1376px; }
+  .t { position: absolute; white-space: nowrap; line-height: 1.6; direction: rtl; }
+  .t > span { display: inline-block; }
+  .cream { color: var(--marble); }
+  .ink { color: var(--purple); }
+  .gold { background: linear-gradient(180deg, #FFE48A 0%, #F5B700 48%, #D99A00 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .glow { filter: drop-shadow(0 0 10px rgba(245,183,0,.55)); }
+  .soft { filter: drop-shadow(0 6px 18px rgba(0,0,0,.45)); }
+  .mask { position: absolute; overflow: hidden; }
+  .sweep { position: absolute; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: screen;
+    background-repeat: no-repeat; }
+  .fx { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  #hint { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; font: 12px/1 sans-serif; color: #b9b0c9; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<div id="hint">click = replay · space = pause · ?t=seconds</div>
+<script>
+/* =================== constants =================== */
+const SW = 1080, SH = 1920, K = 1080 / 768, OY = -7.5;
+const DURATION = 66.0;
+const SC = [ // scene windows (s), from voice silences
+  [0.00, 5.25], [5.25, 12.90], [12.90, 21.07], [21.07, 26.60], [26.60, 31.78],
+  [31.78, 41.43], [41.43, 48.45], [48.45, 58.39], [58.39, DURATION]];
+const LAY = {"s1_ring": [67, 580, 701, 1079], "s1_crownspec": [154, 731, 616, 1127], "s2_palace": [337, 92, 768, 577],
+  "s2_bust": [40, 868, 424, 1416], "s4_treasure": [74, 0, 768, 816], "s5_bladespec": [184, 479, 278, 572],
+  "s6_sword": [292, 287, 475, 1137], "s6_swordspec": [294, 293, 474, 1131], "s7_gold": [90, 752, 528, 1260],
+  "s8_beam": [148, 478, 620, 538], "s8_lpan": [43, 501, 342, 850], "s8_rpan": [428, 501, 730, 844],
+  "s8_knob": [353, 483, 416, 538], "s9_ringspec": [52, 90, 717, 906]};
+const RING1 = [383.7, 896.8, 296.0], PIV8 = [384, 506], RING9 = [382.4, 413.9, 271.3];
+const SWORD_X = 383.6, SWORD_TOP = 291, PEND_Y = -120;
+
+/* =================== easing =================== */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  const dx = t => (3 * ax * t + 2 * bx) * t + cx;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || !d) break; t -= e / d; }
+    let lo = 0, hi = 1;
+    for (let i = 0; Math.abs(sx(t) - x) > 1e-6 && i < 30; i++) { sx(t) < x ? lo = t : hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const eOut = bezier(0.16, 1, 0.3, 1);          // fast entry, magnetic snap
+const eIO = bezier(0.65, 0, 0.35, 1);          // camera / wipes
+const eSoft = bezier(0.33, 0, 0.2, 1);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lin = (t, s, d) => clamp((t - s) / d);
+const p = (t, s, d, e = eOut) => e(clamp((t - s) / d));
+const lerp = (a, b, k) => a + (b - a) * k;
+const TAU = Math.PI * 2;
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* =================== DOM helpers =================== */
+const stage = document.getElementById('stage');
+const el = (tag, cls, css, html) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  Object.assign(e.style, css || {}); if (html != null) e.innerHTML = html; return e; };
+const add = (e, parent) => (parent.appendChild(e), e);
+const px = v => v + 'px';
+const img = (parent, src, box, css = {}) => add(el('img', 'abs', Object.assign({ left: px(box[0]), top: px(box[1]),
+  width: px(box[2] - box[0]), height: px(box[3] - box[1]) }, css)), parent).setAttribute('src', src) || parent.lastChild;
+const plateImg = (parent, src) => img(parent, src, [0, 0, 768, 1376]);
+const textNodes = [];
+// text line: x anchor + vertical centre (cy), size in source px. returns {box, span}
+function T(parent, html, o) {
+  const size = o.size, w = 1400;
+  const left = o.align === 'center' ? o.x - w / 2 : o.align === 'left' ? o.x : o.x - w;
+  const lh = 1.6 * size;
+  const box = add(el('div', 'mask', { left: px(left), top: px(o.cy - lh / 2 - (o.pad || 0.35) * size),
+    width: px(w), height: px(lh + 2 * (o.pad || 0.35) * size), overflow: o.clip === false ? 'visible' : 'hidden' }), parent);
+  const t = add(el('div', 't ' + (o.cls || 'cream'), { left: 0, width: px(w), top: px((o.pad || 0.35) * size),
+    fontSize: px(size), fontWeight: o.w || 900, textAlign: o.align || 'center', letterSpacing: o.ls || '0' }), box);
+  const span = add(el('span', '', {}, html), t);
+  const rec = { box, t, span, o };
+  textNodes.push(rec);
+  return rec;
+}
+function fitAll() {   // shrink lines that exceed their max width
+  textNodes.forEach(r => { if (!r.o.maxW) return; const w = r.span.getBoundingClientRect().width / curScale();
+    if (w > r.o.maxW) r.t.style.fontSize = px(r.o.size * r.o.maxW / w); });
+}
+let fitScale = 1; const curScale = () => fitScale * K;
+
+function mkScene(i) {
+  const sc = add(el('div', 'scene'), stage);
+  const cam = add(el('div', 'cam'), sc);
+  const plate = add(el('div', 'plate'), cam);
+  plateImg(plate, `assets/s${i}_base.jpg`);
+  const txt = add(el('div', 'abs full'), plate);
+  return { sc, cam, plate, txt };
+}
+// camera: scale s around stage point (ox, oy), plus translation and rotation
+function camera(c, s, ox, oy, tx = 0, ty = 0, rot = 0) {
+  c.style.transform = `translate(${tx}px,${ty}px) translate(${ox}px,${oy}px) rotate(${rot}deg) scale(${s}) translate(${-ox}px,${-oy}px)`;
+}
+const SX = x => x * K, SY = y => y * K + OY;   // source px -> stage px
+function reveal(r, k, dy = 0.9) {   // slide up out of its mask
+  r.t.style.transform = `translateY(${lerp(dy * 100, 0, k)}%)`;
+  r.t.style.opacity = clamp(k * 1.4);
+}
+function fadeUp(r, k, d = 28) { r.box.style.opacity = k; r.t.style.transform = `translateY(${lerp(d, 0, k)}px)`; r.t.style.opacity = 1; }
+function sweepCss(box, src, ang, css = {}) {
+  return Object.assign({ left: px(box[0]), top: px(box[1]), width: px(box[2] - box[0]), height: px(box[3] - box[1]),
+    WebkitMaskImage: `url(${src})`, maskImage: `url(${src})`,
+    backgroundImage: `linear-gradient(${ang}deg, transparent 38%, rgba(255,247,222,.0) 42%, rgba(255,247,222,.95) 50%, rgba(255,247,222,0) 58%, transparent 62%)`,
+    backgroundSize: '100% 300%' }, css);
+}
+
+/* =================== Scene 1 — the crown (hook) =================== */
+const S1 = mkScene(1);
+{
+  const [x0, y0, x1, y1] = LAY.s1_ring;
+  S1.ring = img(S1.plate, 'assets/s1_ring.png', LAY.s1_ring);
+  S1.ringC = [RING1[0] - x0, RING1[1] - y0];
+  S1.spark = add(el('div', 'abs', { width: '26px', height: '26px', marginLeft: '-13px', marginTop: '-13px', borderRadius: '50%',
+    background: 'radial-gradient(circle, #fff 0%, rgba(255,246,220,.9) 25%, rgba(245,183,0,.35) 55%, transparent 72%)' }), S1.plate);
+  S1.sweep = add(el('div', 'sweep', sweepCss(LAY.s1_crownspec, 'assets/s1_crownspec.png', 160, { backgroundSize: '300% 100%' })), S1.plate);
+  S1.l1 = T(S1.txt, 'كَمْ مَرَّةٍ حَسَدْتَ نَاجِحاً...', { x: 384, cy: 168, size: 34, w: 600, align: 'center', maxW: 640 });
+  S1.l2 = T(S1.txt, 'عَلَى حَيَاتِهِ', { x: 384, cy: 300, size: 98, align: 'center', maxW: 660 });
+  S1.l3 = T(S1.txt, 'المِثَالِيَّة؟', { x: 384, cy: 445, size: 108, align: 'center', cls: 'gold', maxW: 660 });
+  S1.l3.t.classList.add('glow');
+  S1.ul = add(el('div', 'abs', { left: px(234), top: px(512), width: px(300), height: '5px', borderRadius: '3px',
+    background: 'linear-gradient(90deg, rgba(245,183,0,0), #F5B700 20%, #FFE48A 50%, #F5B700 80%, rgba(245,183,0,0))',
+    boxShadow: '0 0 14px rgba(245,183,0,.8)', transformOrigin: '100% 50%' }), S1.txt);
+}
+function r1(t) {
+  camera(S1.cam, lerp(1.0, 1.045, p(t, 0, 5.6, eSoft)), SX(384), SY(900));
+  // ring trim path from the lower-left end, clockwise over the top
+  const P = 284 * p(t, 0.15, 1.7, eIO);
+  const m = `conic-gradient(from 218deg at ${S1.ringC[0]}px ${S1.ringC[1]}px, #000 0deg, #000 ${P}deg, transparent ${P + 0.6}deg)`;
+  S1.ring.style.webkitMaskImage = m; S1.ring.style.maskImage = m;
+  const th = (218 + P) * Math.PI / 180;
+  S1.spark.style.left = px(RING1[0] + RING1[2] * Math.sin(th)); S1.spark.style.top = px(RING1[1] - RING1[2] * Math.cos(th));
+  S1.spark.style.opacity = (P > 1 && P < 283) ? 1 : clamp(1 - (t - 1.85) / 0.3);
+  // light sweep over the crown, twice
+  const sw = t < 3 ? lin(t, 1.0, 1.3) : lin(t, 3.9, 1.2);
+  S1.sweep.style.backgroundPosition = `${lerp(100, 0, eIO(sw))}% 0`;
+  S1.sweep.style.opacity = sw > 0 && sw < 1 ? 1 : 0;
+  // type
+  fadeUp(S1.l1, p(t, 0.15, 0.9), 22);
+  reveal(S1.l2, p(t, 3.45, 0.75));
+  reveal(S1.l3, p(t, 4.2, 0.8));
+  S1.ul.style.transform = `scaleX(${p(t, 4.6, 0.6, eIO)})`;
+}
+
+/* =================== Scene 2 — Damocles =================== */
+const S2 = mkScene(2);
+{
+  S2.rays = add(el('div', 'abs full', {}), S2.plate);
+  S2.beams = [[560, 26, 110, .55], [600, 31, 70, .45], [520, 22, 60, .35], [650, 35, 120, .40], [470, 18, 46, .30]].map(([x, a, w, o]) => {
+    const b = add(el('div', 'abs', { left: px(x - w / 2), top: px(520), width: px(w), height: px(560), transformOrigin: '50% 0',
+      background: `linear-gradient(180deg, rgba(245,183,0,${o}) 0%, rgba(245,183,0,${o * .45}) 45%, rgba(245,183,0,0) 100%)`,
+      filter: 'blur(14px)', mixBlendMode: 'screen' }), S2.rays);
+    return { b, a, o };
+  });
+  S2.palace = img(S2.plate, 'assets/s2_palace.png', LAY.s2_palace);
+  S2.bust = img(S2.plate, 'assets/s2_bust.png', LAY.s2_bust);
+  S2.bust.style.transformOrigin = `${230 - LAY.s2_bust[0]}px ${1376 - LAY.s2_bust[1]}px`;
+  S2.name = T(S2.txt, 'دِيمُوقْلِيس', { x: 718, cy: 712, size: 122, align: 'right', maxW: 650 });
+  S2.sub = T(S2.txt, 'انْبَهَرَ بِبَرِيقِ القَصْرِ وَالسُّلْطَة.', { x: 716, cy: 812, size: 38, w: 500, align: 'right', maxW: 640 });
+  S2.name.box.style.overflow = 'visible';
+}
+function r2(t) {
+  const k = clamp((t - 5.25) / 7.9);
+  camera(S2.cam, lerp(1.0, 1.04, eSoft(k)), SX(384), SY(700));
+  S2.palace.style.transform = `translateY(${lerp(-6, 6, eSoft(k))}px) scale(${lerp(1, 1.02, k)})`;
+  S2.bust.style.transform = `translateY(${lerp(14, -6, eSoft(k))}px) rotate(${lerp(0.6, -1.8, eSoft(k))}deg)`;
+  S2.beams.forEach(({ b, a, o }, i) => {
+    b.style.transform = `rotate(${a + 2.2 * Math.sin(t * 0.7 + i * 1.7)}deg)`;
+    b.style.opacity = 0.75 + 0.25 * Math.sin(t * 1.3 + i * 2.1);
+  });
+  S2.rays.style.opacity = p(t, 5.3, 1.2);
+  const kn = p(t, 7.85, 0.9);
+  S2.name.box.style.opacity = clamp(kn * 1.5);
+  S2.name.t.style.transform = `translateX(${lerp(-90, 0, kn)}px)`;
+  S2.name.t.style.clipPath = `inset(-30% ${lerp(100, -5, kn)}% -30% -5%)`;
+  fadeUp(S2.sub, p(t, 9.15, 0.9), 18);
+}
+
+/* =================== Scene 3 — the throne =================== */
+const S3 = mkScene(3);
+{
+  S3.cone = add(el('div', 'abs', { left: px(140), top: px(-20), width: px(500), height: px(1150), transformOrigin: '50% 0',
+    clipPath: 'polygon(41% 0, 59% 0, 100% 100%, 0 100%)',
+    background: 'linear-gradient(180deg, rgba(255,250,236,.42) 0%, rgba(255,250,236,.16) 55%, rgba(255,250,236,.04) 100%)',
+    filter: 'blur(16px)', mixBlendMode: 'screen' }), S3.plate);
+  S3.pool = add(el('div', 'abs', { left: px(170), top: px(1010), width: px(460), height: px(170), borderRadius: '50%',
+    background: 'radial-gradient(ellipse, rgba(255,246,225,.35), rgba(255,246,225,0) 70%)', mixBlendMode: 'screen' }), S3.plate);
+  S3.title = T(S3.txt, 'اجْلِسْ عَلَى العَرْش', { x: 384, cy: 198, size: 78, w: 800, align: 'center', maxW: 640 });
+  S3.title.t.classList.add('soft');
+  S3.pill = add(el('div', 'abs', { left: px(184), top: px(272), width: px(400), height: px(78), borderRadius: '999px',
+    background: 'linear-gradient(180deg, #FFD64A 0%, #F5B700 55%, #D89A00 100%)',
+    boxShadow: '0 10px 30px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.45), 0 0 26px rgba(245,183,0,.35)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--purple)', fontWeight: 800,
+    fontSize: '38px', direction: 'rtl', whiteSpace: 'nowrap', lineHeight: 1.6 }, 'لِيَوْمٍ وَاحِدٍ فَقَط!'), S3.txt);
+}
+function r3(t) {
+  const k = clamp((t - 12.9) / 8.4);
+  camera(S3.cam, lerp(1.0, 1.06, eSoft(k)), SX(423), SY(780));
+  const ign = p(t, 13.0, 1.4, eIO);
+  const flick = t < 14.4 ? 0.75 + 0.25 * Math.sin(t * 37) * Math.sin(t * 13) : 1;
+  S3.cone.style.opacity = ign * flick;
+  S3.cone.style.transform = `scaleX(${lerp(0.62, 1.08, p(t, 13.0, 7.5, eSoft))})`;
+  S3.pool.style.opacity = ign * flick;
+  S3.pool.style.transform = `scale(${lerp(0.7, 1.15, p(t, 13.0, 7.5, eSoft))})`;
+  reveal(S3.title, p(t, 16.85, 0.8));
+  const kp = p(t, 18.9, 0.55, bezier(0.34, 1.56, 0.64, 1));
+  S3.pill.style.transform = `scale(${kp})`;
+  S3.pill.style.opacity = clamp(kp * 3);
+}
+
+/* =================== Scene 4 — the illusion of luxury =================== */
+const S4 = mkScene(4);
+{
+  S4.tre = img(S4.plate, 'assets/s4_treasure.png', LAY.s4_treasure);
+  S4.tre.style.transformOrigin = '384px 420px';
+  S4.spk = [[536, 236, 1.0], [140, 430, 0.8], [440, 640, 0.9], [470, 744, 1.1], [300, 535, 0.7], [205, 222, 0.6], [433, 300, 0.8], [118, 650, 0.6]]
+    .map(([x, y, s], i) => add(el('div', 'abs', { left: px(x - 30), top: px(y - 30), width: '60px', height: '60px',
+      background: 'radial-gradient(circle, rgba(255,255,255,1) 0 6%, rgba(255,240,190,.6) 14%, transparent 40%),' +
+        'linear-gradient(90deg, transparent 47%, rgba(255,250,230,.95) 50%, transparent 53%),' +
+        'linear-gradient(0deg, transparent 47%, rgba(255,250,230,.95) 50%, transparent 53%)',
+      mixBlendMode: 'screen', borderRadius: '50%' }), S4.plate));
+  S4.spkS = [1.0, 0.8, 0.9, 1.1, 0.7, 0.6, 0.8, 0.6];
+  // "سعـــادةٌ": the line is drawn three times and split at its tatweel; the middle copy is a 2px slice
+  // of the tatweel stroke stretched to fill the gap, so the join keeps the font's own stroke.
+  S4.hsize = 100; const lh = 1.6 * S4.hsize, pad = 0.35 * S4.hsize;
+  S4.hbox = add(el('div', 'mask', { left: px(384 - 700), top: px(1070 - lh / 2 - pad), width: '1400px', height: px(lh + 2 * pad) }), S4.txt);
+  S4.kw = add(el('div', 'abs', { left: 0, top: 0, width: '1400px', height: '100%' }), S4.hbox);
+  S4.kc = [0, 1, 2].map(() => add(el('div', 't cream', { left: 0, width: '1400px', top: px(pad), fontSize: px(S4.hsize),
+    fontWeight: 900, textAlign: 'center' }, '<span>سَعـادَةٌ لَا تُوصَف</span>'), S4.kw));
+  S4.sub = T(S4.txt, 'وَسْطَ الذَّهَبِ وَالرَّفَاهِيَة...', { x: 384, cy: 1170, size: 40, w: 500, align: 'center', cls: 'gold', maxW: 600 });
+}
+function measureKsh() {
+  const m = () => { const sp = S4.kc[0].firstChild, node = sp.firstChild, i = node.data.indexOf('ـ');
+    const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1);
+    const rr = r.getBoundingClientRect(), tr = S4.kc[0].getBoundingClientRect();
+    return [((rr.left + rr.right) / 2 - tr.left) / curScale(), sp.getBoundingClientRect().width / curScale()]; };
+  let [xm, w] = m();
+  if (w > 560) { S4.kc.forEach(c => c.style.fontSize = px(S4.hsize * 560 / w)); [xm, w] = m(); }
+  S4.xm = xm; S4.kmax = Math.min(120, 690 - w);
+}
+function r4(t) {
+  camera(S4.cam, lerp(1.0, 1.035, p(t, 21.07, 5.6, eSoft)), SX(384), SY(600));
+  S4.tre.style.transform = `translateY(${7 * Math.sin(TAU * t / 3.4)}px) rotate(${0.7 * Math.sin(TAU * t / 4.6 + 1)}deg) scale(1.03)`;
+  S4.spk.forEach((s, i) => {
+    const ph = ((t * 0.55 + hash(i) * 3) % 1.6) / 1.6;
+    const v = Math.pow(Math.max(0, Math.sin(ph * Math.PI)), 6);
+    s.style.transform = `translateY(${7 * Math.sin(TAU * t / 3.4)}px) scale(${v * S4.spkS[i]}) rotate(${t * 40}deg)`;
+    s.style.opacity = v;
+  });
+  fadeUp(S4.sub, p(t, 22.4, 0.9), 18);
+  const kh = p(t, 24.65, 0.75);
+  S4.kw.style.transform = `translateY(${lerp(90, 0, kh)}%)`; S4.kw.style.opacity = clamp(kh * 1.4);
+  const D = S4.kmax * p(t, 24.95, 1.15, eIO), W = 1400, xm = S4.xm;
+  const [A, B, C] = S4.kc;
+  A.style.clipPath = `inset(-50% -20px -50% ${xm}px)`; A.style.transform = `translateX(${D / 2}px)`;
+  B.style.clipPath = `inset(-50% ${W - xm}px -50% -20px)`; B.style.transform = `translateX(${-D / 2}px)`;
+  C.style.clipPath = `inset(-50% ${W - xm - 1}px -50% ${xm - 1}px)`; C.style.transformOrigin = `${xm}px 50%`;
+  C.style.transform = `scaleX(${(D + 2) / 2})`;
+}
+
+/* =================== Scene 5 — the look up =================== */
+const S5 = mkScene(5);
+{
+  S5.sweep = add(el('div', 'sweep', sweepCss(LAY.s5_bladespec, 'assets/s5_bladespec.png', 135, { backgroundSize: '300% 300%' })), S5.plate);
+  S5.kick = T(S5.txt, 'فَجْأَةً... رَفَعَ رَأْسَهُ', { x: 722, cy: 470, size: 36, w: 700, align: 'right', cls: 'gold', maxW: 300 });
+  S5.a = T(S5.txt, 'فَتَجَمَّدَ', { x: 722, cy: 590, size: 112, align: 'right', maxW: 300 });
+  S5.b = T(S5.txt, 'الدَّمُ فِي', { x: 722, cy: 728, size: 112, align: 'right', maxW: 300 });
+  S5.c = T(S5.txt, 'عُرُوقِهِ!', { x: 722, cy: 866, size: 112, align: 'right', maxW: 300 });
+  S5.flash = add(el('div', 'fx', { background: 'radial-gradient(circle at 30% 38%, rgba(255,247,225,.95), rgba(245,183,0,.35) 45%, rgba(30,11,54,0) 80%)',
+    opacity: 0 }), S5.sc);
+}
+const shake = (t, t0, amp, dur = 0.35) => { const k = clamp((t - t0) / dur); if (k <= 0 || k >= 1) return [0, 0];
+  const a = amp * (1 - k) * (1 - k); return [a * Math.sin(t * 91), a * Math.cos(t * 77)]; };
+function r5(t) {
+  const push = lerp(1.0, 1.025, p(t, 26.6, 3.0, eSoft)) + 0.035 * p(t, 29.5, 0.6);
+  const [a1, b1] = shake(t, 27.18, 10), [a2, b2] = shake(t, 29.52, 14), [a3, b3] = shake(t, 30.36, 8), [a4, b4] = shake(t, 30.95, 8);
+  camera(S5.cam, push, SX(560), SY(560), a1 + a2 + a3 + a4, b1 + b2 + b3 + b4);
+  S5.flash.style.opacity = 0.55 * Math.max(0, 1 - Math.abs(t - 27.2) / 0.08) ** 0.5 * (t > 27.12 ? clamp(1 - (t - 27.2) / 0.4) : 0);
+  const sw = t < 29 ? lin(t, 27.35, 0.7) : lin(t, 29.6, 0.6);
+  S5.sweep.style.backgroundPosition = `${lerp(100, 0, sw)}% ${lerp(100, 0, sw)}%`;
+  S5.sweep.style.opacity = sw > 0 && sw < 1 ? 1 : 0;
+  const ks = p(t, 27.15, 0.22, bezier(0.2, 1, 0.3, 1));
+  S5.kick.box.style.opacity = clamp(ks * 2);
+  S5.kick.t.style.transform = `translateX(${lerp(60, 0, ks)}px)`;
+  [[S5.a, 29.5], [S5.b, 30.34], [S5.c, 30.93]].forEach(([r, s]) => {
+    const k = p(t, s, 0.28, bezier(0.2, 1, 0.3, 1));
+    r.box.style.opacity = clamp(k * 2.5);
+    r.t.style.transform = `scale(${lerp(1.25, 1, k)})`;
+    r.t.style.transformOrigin = '100% 50%';
+  });
+}
+
+/* =================== Scene 6 — the hanging sword =================== */
+const S6 = mkScene(6);
+{
+  S6.pend = add(el('div', 'abs full', { transformOrigin: `${SWORD_X}px ${PEND_Y}px` }), S6.plate);
+  S6.thread = add(el('div', 'abs', { left: px(SWORD_X - 0.6), top: px(PEND_Y), width: '1.2px', height: px(SWORD_TOP + 4 - PEND_Y),
+    background: 'linear-gradient(180deg, rgba(244,241,234,.0), rgba(244,241,234,.85) 30%, rgba(244,241,234,.95))',
+    boxShadow: '0 0 4px rgba(244,241,234,.55)' }), S6.pend);
+  S6.sword = img(S6.pend, 'assets/s6_sword.png', LAY.s6_sword);
+  S6.sweep = add(el('div', 'sweep', sweepCss(LAY.s6_swordspec, 'assets/s6_swordspec.png', 180)), S6.pend);
+  const R = { x: 458, align: 'left' }, Lf = { x: 310, align: 'right' };
+  S6.r1 = T(S6.txt, 'سَيْفٌ', { ...R, cy: 668, size: 88, maxW: 250 });
+  S6.r2 = T(S6.txt, 'حَادٌّ', { ...R, cy: 780, size: 88, cls: 'gold', maxW: 250 });
+  S6.l1 = T(S6.txt, 'بِشَعْرَةٍ', { ...Lf, cy: 668, size: 78, maxW: 250 });
+  S6.l2 = T(S6.txt, 'وَاحِدَةٍ!', { ...Lf, cy: 780, size: 78, cls: 'gold', maxW: 250 });
+  [S6.r2, S6.l2].forEach(r => r.t.classList.add('glow'));
+}
+function r6(t) {
+  const k0 = p(t, 31.6, 1.4, eIO);
+  camera(S6.cam, lerp(1.0, 1.04, p(t, 31.78, 9.8, eSoft)), SX(384), SY(700), 0, lerp(-70, 0, k0));
+  const ang = 1.1 * Math.sin(TAU * (t - 31.78) / 3.8 + 0.6);
+  S6.pend.style.transform = `rotate(${ang}deg)`;
+  const sw = t < 37 ? lin(t, 33.85, 1.0) : lin(t, 38.9, 1.0);
+  S6.sweep.style.backgroundPosition = `0 ${lerp(100, 0, eIO(sw))}%`;
+  S6.sweep.style.opacity = sw > 0 && sw < 1 ? 1 : 0;
+  // type drawn outward from the blade
+  const out = (r, s, fromLeft) => { const k = p(t, s, 0.75, eIO);
+    r.t.style.clipPath = fromLeft ? `inset(-40% ${lerp(100, -5, k)}% -40% -5%)` : `inset(-40% -5% -40% ${lerp(100, -5, k)}%)`;
+    r.t.style.transform = `translateX(${lerp(fromLeft ? -26 : 26, 0, k)}px)`; r.box.style.overflow = 'visible'; };
+  out(S6.r1, 32.75, true); out(S6.r2, 33.12, true);
+  out(S6.l1, 38.45, false); out(S6.l2, 39.8, false);
+}
+
+/* =================== Scene 7 — the gold loses its shine =================== */
+const S7 = mkScene(7);
+{
+  S7.gold = img(S7.plate, 'assets/s7_gold.png', LAY.s7_gold);
+  S7.dust = add(el('div', 'abs full'), S7.plate);
+  S7.motes = [...Array(26)].map((_, i) => add(el('div', 'abs', { width: px(3 + hash(i + 9) * 5), height: px(3 + hash(i + 9) * 5),
+    borderRadius: '50%', background: 'rgba(245,214,140,.75)', filter: 'blur(1px)' }), S7.dust));
+  S7.streaks = [...Array(5)].map((_, i) => add(el('div', 'abs', { left: 0, top: px(90 + i * 230 + hash(i) * 80), width: px(260 + hash(i + 3) * 200),
+    height: px(6 + hash(i + 5) * 8), borderRadius: '8px', background: 'linear-gradient(90deg, transparent, rgba(244,241,234,.22), transparent)',
+    filter: 'blur(4px)' }), S7.plate));
+  S7.head = T(S7.txt, 'فَقَدَ الذَّهَبُ بَرِيقَهُ', { x: 384, cy: 352, size: 72, align: 'center', cls: 'gold', maxW: 640 });
+  S7.headC = T(S7.txt, 'فَقَدَ الذَّهَبُ بَرِيقَهُ', { x: 384, cy: 352, size: 72, align: 'center', maxW: 640 });
+  S7.head.t.classList.add('glow');
+  S7.sub = T(S7.txt, 'وَتَوَسَّلَ لِيَتْرُكَ العَرْشَ فَوْراً.', { x: 384, cy: 452, size: 38, w: 500, align: 'center', cls: 'gold', maxW: 600 });
+}
+function r7(t) {
+  camera(S7.cam, lerp(1.0, 1.05, p(t, 41.43, 7.2, eSoft)), SX(330), SY(980), 0, 0, lerp(0, -0.8, p(t, 41.43, 7.2, eSoft)));
+  const dim = p(t, 43.0, 3.2, eSoft);
+  S7.gold.style.filter = `brightness(${lerp(1.0, 0.5, dim)}) saturate(${lerp(1.0, 0.3, dim)})`;
+  S7.gold.style.transform = `translateY(${lerp(0, 3, dim)}px)`;
+  S7.motes.forEach((m, i) => {
+    const life = 3.2 + hash(i) * 2, ph = ((t - 41.43 + hash(i + 1) * life) % life) / life;
+    m.style.left = px(180 + hash(i + 2) * 300 + 30 * Math.sin(t * 0.6 + i));
+    m.style.top = px(1060 - ph * 360);
+    m.style.opacity = Math.sin(ph * Math.PI) * 0.8;
+  });
+  S7.streaks.forEach((s, i) => {
+    const sp = 60 + hash(i + 7) * 90, w = 900;
+    s.style.transform = `translateX(${((768 + 300) - ((t * sp + hash(i) * w) % w * 1.5))}px)`;
+  });
+  const kh = p(t, 42.85, 0.8);
+  [S7.head, S7.headC].forEach(r => reveal(r, kh));
+  const fade = p(t, 43.55, 1.5, eSoft);   // gold → dull cream as "بريقه" lands
+  S7.head.box.style.opacity = 1 - fade;
+  S7.headC.box.style.opacity = fade;
+  S7.headC.t.style.opacity = 0.82 * clamp(kh * 1.4);
+  fadeUp(S7.sub, p(t, 44.55, 0.9), 16);
+  S7.sub.t.style.opacity = 0.72;
+  S7.sub.t.style.filter = 'saturate(.55)';
+}
+
+/* =================== Scene 8 — the principle =================== */
+const S8 = mkScene(8);
+{
+  const bx = LAY.s8_beam, lp = LAY.s8_lpan, rp = LAY.s8_rpan;
+  S8.lpan = img(S8.plate, 'assets/s8_lpan.png', lp);
+  S8.rpan = img(S8.plate, 'assets/s8_rpan.png', rp);
+  S8.beam = img(S8.plate, 'assets/s8_beam.png', bx);
+  S8.beam.style.transformOrigin = `${PIV8[0] - bx[0]}px ${PIV8[1] - bx[1]}px`;
+  S8.knob = img(S8.plate, 'assets/s8_knob.png', LAY.s8_knob);
+  S8.frame = ['top', 'bottom', 'left', 'right'].map(side => add(el('div', 'abs', Object.assign({ background: 'var(--purple)' },
+    side === 'top' ? { left: px(84), top: px(96), width: px(600), height: '3px', transformOrigin: '100% 50%' } :
+    side === 'bottom' ? { left: px(84), top: px(300), width: px(600), height: '3px', transformOrigin: '0 50%' } :
+    side === 'left' ? { left: px(84), top: px(96), width: '3px', height: px(207), transformOrigin: '50% 100%' } :
+                      { left: px(681), top: px(96), width: '3px', height: px(207), transformOrigin: '50% 0' })), S8.txt));
+  S8.h1 = T(S8.txt, 'مَبْدَأُ', { x: 384, cy: 158, size: 64, align: 'center', cls: 'ink', maxW: 560 });
+  S8.h2 = T(S8.txt, 'سَيْفِ دِيمُوقْلِيس', { x: 384, cy: 246, size: 76, align: 'center', cls: 'ink', maxW: 560 });
+  S8.b1 = T(S8.txt, 'كُلُّ نَجَاحٍ عَظِيمٍ...', { x: 384, cy: 1168, size: 62, align: 'center', cls: 'ink', maxW: 660 });
+  S8.b2 = T(S8.txt, 'يُرَافِقُهُ ضَغْطٌ <span class="gold" style="display:inline-block">بِحَجْمِهِ!</span>', { x: 384, cy: 1262, size: 62, align: 'center', cls: 'ink', maxW: 680 });
+  S8.rule = add(el('div', 'abs', { left: px(334), top: px(1213), width: px(100), height: '3px', background: 'var(--gold)' }), S8.txt);
+}
+function r8(t) {
+  camera(S8.cam, lerp(1.04, 1.0, p(t, 48.2, 2.0, eOut)), SX(384), SY(640));
+  const tt = t - 48.55;
+  const ang = tt > 0 ? 6.5 * Math.exp(-tt / 1.15) * Math.sin(TAU * tt / 1.45) : 0;
+  S8.beam.style.transform = `rotate(${ang}deg)`;
+  const a = ang * Math.PI / 180, L = 217;
+  S8.lpan.style.transform = `translate(${-L * (Math.cos(a) - 1)}px, ${-L * Math.sin(a)}px)`;
+  S8.rpan.style.transform = `translate(${L * (Math.cos(a) - 1)}px, ${L * Math.sin(a)}px)`;
+  const kf = p(t, 49.55, 0.9, eIO);
+  S8.frame.forEach((f, i) => { const k = p(t, 49.55 + i * 0.08, 0.8, eIO);
+    f.style.transform = i < 2 ? `scaleX(${k})` : `scaleY(${k})`; });
+  reveal(S8.h1, p(t, 49.75, 0.7));
+  reveal(S8.h2, p(t, 50.4, 0.75));
+  const k1 = p(t, 51.7, 0.8), k2 = p(t, 53.85, 0.8);
+  S8.b1.box.style.opacity = k1; S8.b1.t.style.transform = `translateX(${lerp(70, 0, k1)}px)`;
+  S8.b2.box.style.opacity = k2; S8.b2.t.style.transform = `translateX(${lerp(-70, 0, k2)}px)`;
+  S8.rule.style.transform = `scaleX(${p(t, 53.4, 0.6, eIO)})`;
+}
+
+/* =================== Scene 9 — the timeless message =================== */
+const S9 = mkScene(9);
+{
+  const bx = LAY.s9_ringspec;
+  S9.glow = add(el('div', 'abs', { left: px(-200), top: px(-80), width: px(1168), height: px(1100),
+    background: 'radial-gradient(circle at 50% 46%, rgba(245,183,0,.42) 0%, rgba(245,183,0,.14) 32%, rgba(245,183,0,0) 62%)',
+    mixBlendMode: 'screen' }), S9.plate);
+  S9.shine = add(el('div', 'sweep', { left: px(bx[0]), top: px(bx[1]), width: px(bx[2] - bx[0]), height: px(bx[3] - bx[1]),
+    WebkitMaskImage: 'url(assets/s9_ringspec.png)', maskImage: 'url(assets/s9_ringspec.png)' }), S9.plate);
+  S9.c = [RING9[0] - bx[0], RING9[1] - bx[1]];
+  S9.l1 = T(S9.txt, 'لَا تَحْسُدْ أَحَداً عَلَى تَاجِهِ', { x: 384, cy: 1152, size: 60, align: 'center', maxW: 680 });
+  S9.l1.t.classList.add('soft');
+  S9.div = add(el('div', 'abs', { left: px(214), top: px(1196), width: px(340), height: '4px', borderRadius: '2px',
+    background: 'linear-gradient(90deg, rgba(245,183,0,0), #F5B700 25%, #FFE48A 50%, #F5B700 75%, rgba(245,183,0,0))',
+    boxShadow: '0 0 12px rgba(245,183,0,.7)' }), S9.txt);
+  S9.l2 = T(S9.txt, 'قَبْلَ أَنْ تَرَى السَّيْفَ فَوْقَ رَأْسِهِ!', { x: 384, cy: 1246, size: 56, align: 'center', cls: 'gold', maxW: 690 });
+  S9.l2.t.classList.add('glow');
+}
+function r9(t) {
+  camera(S9.cam, lerp(1.06, 1.0, p(t, 58.2, 7.5, eSoft)), SX(384), SY(560));
+  const A = (t - 58.39) * 26;   // the shimmer circles the ring
+  S9.shine.style.backgroundImage = `conic-gradient(from ${A}deg at ${S9.c[0]}px ${S9.c[1]}px, rgba(255,244,205,0) 0deg, rgba(255,244,205,.95) 16deg, rgba(255,244,205,0) 42deg, rgba(255,244,205,0) 180deg, rgba(255,244,205,.55) 198deg, rgba(255,244,205,0) 222deg, rgba(255,244,205,0) 360deg)`;
+  S9.shine.style.opacity = p(t, 58.6, 1.0);
+  const g = p(t, 58.4, 7.0, eSoft);
+  S9.glow.style.opacity = lerp(0.2, 1, g);
+  S9.glow.style.transform = `scale(${lerp(0.75, 1.2, g)})`;
+  reveal(S9.l1, p(t, 58.65, 0.8));
+  S9.div.style.transform = `scaleX(${p(t, 60.2, 0.7, eIO)})`;
+  reveal(S9.l2, p(t, 60.62, 0.85));
+}
+
+/* =================== global FX =================== */
+const vign = add(el('div', 'fx', { background: 'radial-gradient(ellipse 75% 62% at 50% 46%, rgba(10,3,20,0) 55%, rgba(10,3,20,.55) 100%)' }), stage);
+const grain = add(el('div', 'fx', { mixBlendMode: 'overlay', opacity: 0.12, backgroundSize: '384px 384px' }), stage);
+const black = add(el('div', 'fx', { background: '#000', opacity: 0 }), stage);
+const grainTiles = [...Array(6)].map((_, k) => { const c = document.createElement('canvas'); c.width = c.height = 192;
+  const g = c.getContext('2d'), d = g.createImageData(192, 192); let s = 1234 + k * 977;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (rnd() + rnd() + rnd() - 1.5) * 120; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return `url(${c.toDataURL()})`; });
+
+const SCENES = [S1, S2, S3, S4, S5, S6, S7, S8, S9];
+const RENDER = [r1, r2, r3, r4, r5, r6, r7, r8, r9];
+
+function render(t) {
+  SCENES.forEach((S, i) => {
+    const [a, b] = SC[i];
+    const pre = i === 0 ? 0 : (i === 4 ? 0.12 : i === 7 || i === 8 ? 0.35 : 0.3);
+    const post = i === 8 ? 0 : (i === 3 ? 0.12 : i === 6 || i === 7 ? 0.4 : 0.3);
+    const vis = t >= a - pre && t <= b + post;
+    S.sc.style.display = vis ? 'block' : 'none';
+    if (!vis) return;
+    S.sc.style.zIndex = i;
+    // entrance
+    let op = 1, clip = 'none', sc = 1;
+    if (i === 0) op = lin(t, 0, 0.45);
+    else if (i === 7) { const k = p(t, a - 0.35, 0.75, eIO); clip = `circle(${lerp(0, 125, k)}% at 50% 33%)`; }
+    else if (i === 8) { const k = p(t, a - 0.35, 0.8, eIO); clip = `circle(${lerp(0, 125, k)}% at 50% 22%)`; }
+    else { const k = p(t, a - pre, 2 * pre, eSoft); op = k; sc = lerp(1.05, 1, p(t, a - pre, 1.0)); }
+    S.sc.style.opacity = op; S.sc.style.clipPath = clip;
+    S.sc.style.transform = sc !== 1 ? `scale(${sc})` : 'none';
+    S.txt.style.opacity = i === 8 ? 1 : 1 - lin(t, b - 0.25, 0.3);
+    RENDER[i](t);
+  });
+  const fi = Math.floor(t * 24);
+  grain.style.backgroundImage = grainTiles[fi % 6];
+  grain.style.backgroundPosition = `${Math.floor(hash(fi) * 384)}px ${Math.floor(hash(fi + 1) * 384)}px`;
+  black.style.opacity = lin(t, DURATION - 0.9, 0.9);
+}
+
+/* =================== playback =================== */
+let t0 = performance.now(), paused = false, pauseAt = 0;
+const params = new URLSearchParams(location.search);
+const LOOP = params.get('loop') !== '0';
+function frame(now) {
+  if (!paused) { let t = (now - t0) / 1000;
+    if (t >= DURATION) { if (LOOP) { t0 = now; t = 0; } else t = DURATION; } render(t); }
+  requestAnimationFrame(frame);
+}
+stage.addEventListener('click', () => { t0 = performance.now(); paused = false; });
+addEventListener('keydown', e => { if (e.code !== 'Space') return; e.preventDefault();
+  if (paused) { t0 = performance.now() - pauseAt * 1000; paused = false; } else { pauseAt = (performance.now() - t0) / 1000; paused = true; } });
+window.seek = s => { paused = true; render(s); };
+function fit() {
+  const s = params.has('raw') ? 1 : Math.min((innerWidth - 16) / SW, (innerHeight - 30) / SH);
+  fitScale = s;
+  stage.style.transform = `scale(${s})`;
+  const w = document.getElementById('wrap'); w.style.width = SW * s + 'px'; w.style.height = SH * s + 'px';
+  if (params.has('raw')) { document.body.style.display = 'block'; document.getElementById('hint').style.display = 'none'; }
+}
+addEventListener('resize', fit); fit();
+Promise.all([document.fonts.load('900 60px Alexandria', 'سيف'), document.fonts.load('500 60px Alexandria', 'سيف'),
+  ...[...document.images].map(i => i.decode().catch(() => {}))]).then(() => {
+  SCENES.forEach(S => { S.sc.style.display = 'block'; S.plate.appendChild(S.txt); }); fitAll(); measureKsh();
+  render(0);
+  window.ready = true;
+  if (params.has('t')) window.seek(parseFloat(params.get('t'))); else { t0 = performance.now(); requestAnimationFrame(frame); }
+});
+</script>
+</body>
+</html>
