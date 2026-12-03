@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عبور حنبعل لجبال الألب — Hannibal's Alpine Crossing</title>
+<style>
+/*__FONTS__*/
+:root{--ink:#121212;--fire:#F05A1A;--ivory:#F6F2EA;--barH:96px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#050505;overflow:hidden;font-family:'Tajawal','Cairo',sans-serif;color:var(--ivory)}
+#viewport{position:fixed;left:0;top:0;right:0;bottom:var(--barH);display:flex;align-items:center;justify-content:center}
+body.clean #viewport{bottom:0}
+#stageBox{position:relative;flex:none}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:var(--ink)}
+#rig{position:absolute;inset:-40px;padding:40px}
+#rigIn{position:absolute;inset:40px}
+#shots{position:absolute;inset:0;perspective:1600px}
+.shot{position:absolute;inset:0;overflow:hidden;visibility:hidden;backface-visibility:hidden;background:var(--ink)}
+.cam{position:absolute;inset:0;will-change:transform}
+.img{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.ov{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible;pointer-events:none}
+#particles{position:absolute;inset:0;pointer-events:none}
+.layer{position:absolute;inset:0;pointer-events:none}
+#flash{background:var(--ivory);opacity:0}
+#vignette{background:radial-gradient(ellipse 85% 70% at 50% 48%,transparent 55%,rgba(10,8,6,.55) 100%)}
+#scrimTop{background:linear-gradient(180deg,rgba(18,18,18,.55),rgba(18,18,18,0) 22%)}
+#scrimBot{background:linear-gradient(0deg,rgba(18,18,18,.6),rgba(18,18,18,0) 30%)}
+#grain{opacity:.16;mix-blend-mode:overlay;background-size:300px 300px}
+#fadeBlack{background:#000;opacity:0}
+.wbar{position:absolute;left:0;top:-700px;width:70px;height:3400px;background:var(--fire);transform:rotate(45deg);visibility:hidden}
+.wbar.k{background:var(--ink);width:26px}
+.shut{position:absolute;left:0;width:1080px;height:960px;background:var(--ink);visibility:hidden}
+#shutT{top:0;border-bottom:8px solid var(--fire)}#shutB{top:960px;border-top:8px solid var(--fire)}
+
+/* ---------- UI chrome ---------- */
+.mono{font-family:'JetBrains Mono',monospace}
+.grot{font-family:'Space Grotesk',sans-serif}
+#segs{position:absolute;top:118px;left:85px;width:910px;height:8px;display:flex;gap:10px;direction:ltr}
+#segs i{flex:1;background:rgba(246,242,234,.28);border-radius:4px;overflow:hidden;position:relative}
+#segs b{position:absolute;inset:0;background:var(--fire);transform-origin:0 50%;transform:scaleX(0)}
+#pill{position:absolute;top:150px;left:50%;transform:translateX(-50%);height:66px;padding:0 30px;border-radius:40px;background:rgba(18,18,18,.82);border:2px solid rgba(246,242,234,.18);display:flex;align-items:center;gap:16px;direction:ltr;overflow:hidden;white-space:nowrap}
+#pill .dot{width:16px;height:16px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 6px rgba(240,90,26,.25)}
+#pillTxt{position:relative;height:40px;overflow:hidden;font:800 28px/40px 'JetBrains Mono';letter-spacing:.08em;color:var(--ivory)}
+#pillTxt span{display:block}
+#sceneNo{position:absolute;top:166px;right:85px;font:700 26px 'Space Grotesk';color:rgba(246,242,234,.75);direction:ltr}
+
+/* ---------- headlines ---------- */
+.head{position:absolute;left:85px;width:910px;direction:rtl;text-align:right;visibility:hidden}
+.head.top{top:262px}.head.bottom{bottom:520px}.head.center{top:760px}
+.hl{display:block;margin-bottom:14px}
+.hl .box{display:inline-block;padding:4px 30px 22px;font:900 92px/1.22 'Cairo';background:var(--ink);color:var(--ivory);box-shadow:12px 12px 0 rgba(240,90,26,.95)}
+.head.light .box{background:var(--ivory);color:var(--ink);box-shadow:12px 12px 0 var(--ink)}
+.hl .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 4px 12px;margin-bottom:-12px}
+.hl .w{display:inline-block}
+.hl .k{color:var(--fire);position:relative}
+.hl .k u{position:absolute;left:0;right:0;bottom:-8px;height:9px;background:var(--fire);transform-origin:100% 50%;transform:scaleX(0);text-decoration:none;opacity:.9}
+.head.stamp .box{font:700 230px/1 'Space Grotesk';padding:20px 40px 10px;letter-spacing:-.04em;direction:ltr}
+.head.stamp .sub .box{font:900 70px/1.3 'Cairo';direction:rtl;padding:6px 30px 16px;background:var(--fire);color:var(--ink);box-shadow:12px 12px 0 var(--ink)}
+
+/* ---------- captions ---------- */
+#caps{position:absolute;left:85px;right:85px;bottom:290px;height:200px;direction:rtl}
+.cap{position:absolute;left:0;right:0;bottom:0;text-align:center;visibility:hidden}
+.cap .cb{display:inline-block;max-width:910px;padding:14px 34px 20px;border-radius:20px;background:rgba(18,18,18,.84);border-right:8px solid var(--fire);font:800 52px/1.45 'Tajawal';color:var(--ivory)}
+.cap .cw{display:inline-block;margin:0 6px}
+.cap .cw.k{color:var(--fire)}
+
+/* ---------- badges / cards ---------- */
+.badge{position:absolute;visibility:hidden;direction:ltr}
+.tag{display:inline-flex;align-items:center;gap:16px;padding:16px 28px;border-radius:14px;font:800 34px/1 'JetBrains Mono';letter-spacing:.06em;background:var(--fire);color:var(--ink);box-shadow:8px 8px 0 var(--ink);white-space:nowrap}
+.tag.dark{background:var(--ink);color:var(--ivory);box-shadow:8px 8px 0 var(--fire)}
+.tag.ivory{background:var(--ivory);color:var(--ink);box-shadow:8px 8px 0 var(--fire)}
+.tag svg{width:40px;height:40px;flex:none}
+.card{background:rgba(18,18,18,.9);border:3px solid rgba(246,242,234,.2);border-radius:22px;padding:26px 30px;color:var(--ivory)}
+.lbl{font:800 24px/1 'JetBrains Mono';letter-spacing:.14em;color:rgba(246,242,234,.7)}
+.big{font:700 150px/1 'Space Grotesk';letter-spacing:-.04em;color:var(--fire)}
+#c37wrap{perspective:1200px}
+#c37{position:relative;width:440px;padding:28px 34px 30px;border-radius:26px;background:var(--ink);border:3px solid var(--fire);transform-style:preserve-3d;
+ box-shadow:2px 2px 0 #7a2c0b,4px 4px 0 #7a2c0b,6px 6px 0 #7a2c0b,8px 8px 0 #7a2c0b,10px 10px 0 #7a2c0b,12px 12px 0 #7a2c0b,14px 14px 0 #7a2c0b,16px 16px 0 #7a2c0b,30px 40px 60px rgba(0,0,0,.5)}
+#c37 .big{font-size:210px}
+#c37 .row{display:flex;align-items:center;gap:18px}
+.icons{display:grid;gap:10px;direction:ltr}
+.icons i{display:block;width:34px;height:34px}
+.bar{height:26px;border-radius:13px;background:rgba(246,242,234,.15);overflow:hidden;margin-top:18px}
+.bar b{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--fire) 0 16px,#c94810 16px 32px);transform-origin:0 50%;transform:scaleX(0)}
+.chip{display:flex;align-items:center;gap:16px;padding:14px 22px;margin-bottom:14px;border-radius:14px;background:rgba(18,18,18,.88);border-left:8px solid var(--fire);font:800 28px/1 'JetBrains Mono';letter-spacing:.06em;visibility:hidden}
+.chip svg{width:44px;height:44px}
+#thermo{width:120px;height:520px;border-radius:60px;background:rgba(18,18,18,.88);border:4px solid var(--ivory);position:relative;overflow:hidden}
+#thermo b{position:absolute;left:18px;right:18px;bottom:18px;top:18px;border-radius:44px;background:linear-gradient(0deg,#ffb36b,var(--fire) 40%,#ff2d00);transform-origin:50% 100%;transform:scaleY(0)}
+#days{display:flex;gap:8px;margin-top:16px}
+#days i{width:22px;height:46px;border-radius:5px;background:rgba(246,242,234,.18)}
+#days i.on{background:var(--fire)}
+#quote{position:absolute;left:85px;width:910px;top:1180px;direction:rtl;text-align:center;visibility:hidden}
+#quote .ql{display:block;margin:0 0 18px}
+#quote .qb{display:inline-block;padding:6px 34px 18px;font:900 100px/1.25 'Cairo';background:var(--ivory);color:var(--ink);box-shadow:14px 14px 0 var(--fire)}
+#quote .ql.o .qb{background:var(--fire);color:var(--ink);box-shadow:14px 14px 0 var(--ivory)}
+#quote .qw{display:inline-block;margin:0 8px}
+#sig{margin-top:22px;font:800 40px 'Tajawal';color:var(--ivory)}
+#sig b{color:var(--fire)}
+
+/* ---------- director control bar ---------- */
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--barH);display:flex;align-items:center;gap:14px;padding:0 20px;background:#0d0d0d;border-top:1px solid #262626;font:600 14px 'JetBrains Mono',monospace;direction:ltr;user-select:none;z-index:10}
+body.clean #bar{display:none}
+#bar button,#bar select{background:#1c1c1c;color:var(--ivory);border:1px solid #333;border-radius:10px;height:44px;min-width:44px;padding:0 12px;font:inherit;cursor:pointer}
+#bar button:hover{border-color:var(--fire)}
+#bar button.on{background:var(--fire);color:var(--ink);border-color:var(--fire)}
+#bPlay{width:64px;font-size:20px!important}
+#scrub{flex:1;height:44px;position:relative;cursor:pointer;min-width:160px}
+#track{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:#2b2b2b}
+#fill{position:absolute;left:0;top:0;bottom:0;background:var(--fire);border-radius:3px}
+#knob{position:absolute;top:-7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--ivory);box-shadow:0 0 0 4px rgba(240,90,26,.5)}
+#marks i{position:absolute;top:-6px;width:2px;height:18px;background:#555}
+#time{min-width:170px;color:#ddd}
+#jumps{display:flex;gap:6px}
+#jumps button{min-width:36px!important;padding:0!important}
+#start{position:fixed;inset:0 0 var(--barH) 0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:26px;background:rgba(5,5,5,.55);z-index:5;cursor:pointer}
+#start .pb{width:150px;height:150px;border-radius:50%;background:var(--fire);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 18px rgba(240,90,26,.22)}
+#start .pb:after{content:'';margin-left:14px;border-left:52px solid var(--ink);border-top:32px solid transparent;border-bottom:32px solid transparent}
+#start p{font:900 34px 'Cairo';color:var(--ivory);direction:rtl}
+#start small{font:600 14px 'JetBrains Mono';color:#aaa}
+body.render #start,body.render #bar{display:none}
+@media (max-width:820px){#jumps,#bSpd,#bSfx{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stageBox"><div id="stage">
+  <div id="rig"><div id="rigIn">
+    <div id="shots"></div>
+    <canvas id="particles" width="1080" height="1920"></canvas>
+  </div></div>
+  <div class="wbar" id="wbA"></div><div class="wbar k" id="wbB"></div>
+  <div class="shut" id="shutT"></div><div class="shut" id="shutB"></div>
+  <div class="layer" id="scrimTop"></div><div class="layer" id="scrimBot"></div>
+  <div class="layer" id="vignette"></div>
+
+  <!-- UI chrome -->
+  <div id="segs"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div id="pill"><span class="dot"></span><div id="pillTxt"><span>HISTORY // 218 BC</span></div></div>
+  <div id="sceneNo">01/08</div>
+
+  <!-- data badges & cards -->
+  <div class="badge" id="bSea" style="left:85px;top:1010px"><div class="tag dark"><svg viewBox="0 0 40 40"><path d="M4 26q4-4 8 0t8 0 8 0 8 0M4 33q4-4 8 0t8 0 8 0 8 0" fill="none" stroke="#F05A1A" stroke-width="3.5"/><path d="M12 4l16 16M28 4L12 20" stroke="#F6F2EA" stroke-width="4"/></svg>SEA ROUTE · BLOCKED</div></div>
+  <div class="badge" id="bImp" style="left:85px;top:1010px"><div class="tag"><svg viewBox="0 0 40 40"><path d="M20 3L38 36H2Z" fill="#121212"/><path d="M20 14v11M20 29v3" stroke="#F05A1A" stroke-width="4" stroke-linecap="round"/></svg>IMPOSSIBLE ROUTE</div></div>
+  <div class="badge" id="bArmy" style="left:85px;top:590px"><div class="card"><div class="lbl">CARTHAGINIAN ARMY</div><div class="icons" id="armyIcons" style="grid-template-columns:repeat(10,34px);margin:18px 0 14px"></div><div class="lbl" style="color:#F05A1A">TENS OF THOUSANDS ▲</div></div></div>
+  <div class="badge" id="b37" style="left:85px;top:600px"><div id="c37wrap"><div id="c37"><div class="lbl">◉ ELEPHANT CORPS</div><div class="row"><div class="big" id="n37">0</div><svg viewBox="0 0 64 64" width="110" height="110"><path d="M10 40c0-14 10-24 24-24 9 0 16 5 19 12 2 5 2 10 0 16v10h-6v-8h-4v8h-6v-8H25v8h-6v-8h-4v8H9V44c0-2 0-3 1-4z" fill="#F6F2EA"/><path d="M53 30c4 2 5 8 3 14l-2 6" stroke="#F6F2EA" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="44" cy="27" r="2.6" fill="#121212"/></svg></div><div class="lbl" style="color:#F6F2EA;font-size:34px">WAR ELEPHANTS</div></div></div></div>
+  <div class="badge" id="bHaz" style="right:85px;top:590px;width:470px"></div>
+  <div class="badge" id="bCas" style="left:85px;top:640px;width:560px"><div class="card"><div class="lbl">⚠ CASUALTIES</div><div class="big"><span id="nCas">0</span>%</div><div class="bar"><b id="barCas"></b></div><div class="icons" id="casIcons" style="grid-template-columns:repeat(10,34px);margin-top:20px"></div></div></div>
+  <div class="badge" id="bBlk" style="left:85px;top:1150px"><div class="tag dark"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#F05A1A" stroke-width="4"/><path d="M9 31L31 9" stroke="#F05A1A" stroke-width="4"/></svg>ROUTE BLOCKED</div></div>
+  <div class="badge" id="bHeat" style="right:85px;top:760px;text-align:center"><div id="thermo"><b id="thermoFill"></b></div><div class="tag" style="margin-top:22px;font-size:28px;padding:12px 18px">HEAT ▲</div></div>
+  <div class="badge" id="bFire" style="left:85px;top:1110px"><div class="tag"><svg viewBox="0 0 40 40"><path d="M20 3c3 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 5-14 2 4 4 5 5 5 0-5-1-9 2-13z" fill="#121212"/></svg>FIRE</div> <div class="tag ivory" id="tVin" style="margin-left:14px">+ VINEGAR ✓</div></div>
+  <div class="badge" id="bPath" style="left:85px;top:1230px"><div class="tag dark">PATH OPEN →</div></div>
+  <div class="badge" id="bDay" style="left:85px;top:640px"><div class="card"><div class="lbl">ALPINE CROSSING</div><div class="big">DAY <span id="nDay">01</span></div><div id="days"></div></div></div>
+  <div class="badge" id="bSum" style="left:85px;top:262px"><div class="tag"><svg viewBox="0 0 40 40"><path d="M4 36L17 12l7 12 4-6 8 18z" fill="#121212"/><path d="M17 12V2l9 4-9 4" fill="#F6F2EA" stroke="#121212" stroke-width="2"/></svg>SUMMIT REACHED // DAY 15</div></div>
+  <div class="badge" id="bBreach" style="left:85px;top:1150px"><div class="tag" id="tBreach"><svg viewBox="0 0 40 40"><path d="M20 3L38 36H2Z" fill="#121212"/><path d="M20 14v11M20 29v3" stroke="#F05A1A" stroke-width="4" stroke-linecap="round"/></svg>BREACH DETECTED</div></div>
+  <div class="badge" id="bEnv" style="left:85px;top:1190px"><div class="tag dark">DOUBLE ENVELOPMENT</div><div class="lbl" style="margin:18px 0 0 6px;color:#F6F2EA">CANNAE · 216 BC</div></div>
+
+  <div id="heads"></div>
+  <div id="caps"></div>
+  <div id="quote"></div>
+  <div class="layer" id="flash"></div>
+  <div class="layer" id="grain"></div>
+  <div class="layer" id="fadeBlack"></div>
+</div></div></div>
+
+<div id="start"><div class="pb"></div><p>عبور حنبعل لجبال الألب</p><small>SPACE play/pause · R restart · H hide controls · ←/→ seek · 1–8 scenes</small></div>
+<div id="bar">
+  <button id="bPlay" title="Play / Pause (Space)">▶</button>
+  <button id="bRe" title="Restart (R)">↺</button>
+  <div id="scrub"><div id="track"><div id="fill"></div><div id="marks"></div><div id="knob"></div></div></div>
+  <span id="time">00:00.0 / 01:43.0</span>
+  <div id="jumps"></div>
+  <select id="bSpd" title="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option></select>
+  <button id="bSfx" title="UI sound effects (off by default — voice only)">SFX</button>
+  <button id="bHide" title="Hide controls (H)">H</button>
+</div>
+<audio id="vo" src="__AUDIO__" preload="auto"></audio>
+
+<script>/*__GSAP__*/</script>
+<script>
+/* =====================================================================
+   HANNIBAL'S ALPINE CROSSING — motion graphics master timeline
+   Canvas 1080x1920 · voice-locked (VO 99.1s) · total 103s
+   One paused GSAP timeline; the clock (audio while playing) drives it.
+   ===================================================================== */
+const PANELS = /*__PANELS__*/{};
+const CAPTIONS = /*__CAPTIONS__*/[];
+const DUR = 103.0;
+const RENDER = new URLSearchParams(location.search).has('render');
+if (RENDER) document.body.classList.add('render', 'clean');
+gsap.defaults({ immediateRender: false });
+const tl = gsap.timeline({ paused: true });
+const $ = s => document.querySelector(s);
+const C = { ink: '#121212', fire: '#F05A1A', ivory: '#F6F2EA' };
+
+/* deterministic random */
+function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+/* -------------------------------------------------------------------
+   SCENES (for UI pill, progress segments, jump buttons)
+   ------------------------------------------------------------------- */
+const SCENES = [
+  { t: 0.0,  pill: 'HISTORY // 218 BC' },
+  { t: 27.0, pill: 'ALPS // THE ARMY' },
+  { t: 40.6, pill: 'ALPS // HAZARD LOG' },
+  { t: 50.2, pill: 'ALPS // THE BOULDER' },
+  { t: 69.7, pill: 'ALPS // SUMMIT' },
+  { t: 79.7, pill: 'ROME // SENATE' },
+  { t: 84.7, pill: 'CANNAE // 216 BC' },
+  { t: 91.4, pill: 'HANNIBAL ARCHIVE' },
+];
+
+/* -------------------------------------------------------------------
+   SHOT LIST — 33 beats from the 32 panels (panel L1 reused as a
+   tight match-zoom). p: panel, fx/fy: cover focus, kb: Ken Burns
+   [s0,s1,x0,x1,y0,y1], o: transform-origin, tr: transition in.
+   ------------------------------------------------------------------- */
+const SHOTS = [
+  /* SCENE 1 — the siege & the mad decision (0–27s) */
+  { p: 'scene1-TL', t: 0.00,  kb: [1.20, 1.05, 0, 0, 60, 0],     o: '50% 70%', tr: 'open' },
+  { p: 'scene1-TR', t: 3.60,  kb: [1.04, 1.14, 0, -20, 0, 30],   o: '50% 30%', tr: 'whip' },
+  { p: 'scene1-TL', t: 11.10, kb: [1.75, 1.95, 0, 0, 330, 360],  o: '52% 17%', tr: 'zoom', ov: 'siege' },
+  { p: 'scene1-BL', t: 15.00, kb: [1.10, 1.03, 0, 0, 0, -40],    o: '40% 75%', tr: 'flash', fl: C.fire, ov: 'route' },
+  { p: 'scene1-BR', t: 23.40, kb: [1.03, 1.12, 0, 0, 0, 20],     o: '50% 20%', tr: 'flash', fl: C.ivory },
+  /* SCENE 2 — the impossible army (27–40.6s) */
+  { p: 'scene2-TL', t: 27.00, kb: [1.04, 1.12, 0, 0, -60, 40],   o: '50% 60%', tr: 'diag' },
+  { p: 'scene2-TR', t: 30.40, kb: [1.12, 1.04, 0, 0, 0, 0],      o: '50% 70%', tr: 'flash', fl: C.fire },
+  { p: 'scene2-BL', t: 34.60, kb: [1.04, 1.12, 0, -30, 0, 0],    o: '60% 20%', tr: 'whip', dir: -1 },
+  { p: 'scene2-BR', t: 37.00, kb: [1.06, 1.16, 40, -40, 40, -60], o: '50% 50%', fx: '60%', tr: 'diag', ov: 'profile' },
+  /* SCENE 3 — nature's hell & ambushes (40.6–50.2s) */
+  { p: 'scene3-TL', t: 40.60, kb: [1.04, 1.12, 0, 0, 0, 0],      o: '55% 40%', tr: 'shutter' },
+  { p: 'scene3-TR', t: 43.20, kb: [1.06, 1.16, 0, 0, -40, 40],   o: '60% 30%', tr: 'cut' },
+  { p: 'scene3-BL', t: 45.00, kb: [1.04, 1.12, 0, 0, 0, 0],      o: '40% 40%', fx: '40%', tr: 'flash', fl: C.fire },
+  { p: 'scene3-BR', t: 47.10, kb: [1.05, 1.22, 0, 0, 0, 0],      o: '62% 30%', tr: 'zoom' },
+  /* SCENE 4 — the boulder: fire & vinegar (50.2–69.7s) */
+  { p: 'scene4-TL', t: 50.20, kb: [1.14, 1.04, 0, 0, 0, 0],      o: '60% 45%', tr: 'iris' },
+  { p: 'scene4-TR', t: 54.80, kb: [1.04, 1.12, 0, 0, 0, 0],      o: '30% 25%', tr: 'cut' },
+  { p: 'scene4-BL', t: 59.00, kb: [1.04, 1.14, 0, 0, 0, -30],    o: '50% 50%', fx: '45%', tr: 'flash', fl: C.fire },
+  { p: 'scene4-BR', t: 62.70, kb: [1.04, 1.18, 0, 0, 0, 0],      o: '30% 45%', fx: '40%', tr: 'flash', fl: C.ivory, ov: 'cracks' },
+  /* SCENE 5 — the summit (69.7–79.7s) */
+  { p: 'scene5-BR', t: 69.70, kb: [1.03, 1.10, 0, 0, 0, 0],      o: '50% 40%', tr: 'rack' },
+  { p: 'scene5-BL', t: 72.20, kb: [1.04, 1.10, 0, 0, 0, -20],    o: '40% 40%', tr: 'cut' },
+  { p: 'scene5-TL', t: 73.70, kb: [1.08, 1.03, 0, 0, 120, 0],    o: '50% 30%', tr: 'whip', vert: 1 },
+  { p: 'scene5-TR', t: 75.70, kb: [1.04, 1.16, 0, 60, 0, 60],    o: '35% 30%', tr: 'rack', ov: 'pin' },
+  /* SCENE 6 — Rome in shock (79.7–84.7s) */
+  { p: 'scene6-TL', t: 79.70, kb: [1.04, 1.08, 0, 0, 0, 0],      o: '50% 35%', tr: 'flash', fl: C.ivory },
+  { p: 'scene6-TR', t: 80.90, kb: [1.10, 1.03, 0, 0, 0, 0],      o: '40% 25%', tr: 'flash', fl: C.fire },
+  { p: 'scene6-BL', t: 82.00, kb: [1.03, 1.09, 0, 0, 0, 0],      o: '50% 50%', tr: 'cut', ov: 'shield' },
+  { p: 'scene6-BR', t: 83.25, kb: [1.04, 1.12, 0, 0, 0, 0],      o: '40% 70%', tr: 'flash', fl: C.fire },
+  /* SCENE 7 — Cannae: the pincer (84.7–91.4s) */
+  { p: 'scene7-TL', t: 84.70, kb: [1.03, 1.12, 0, 0, 0, 0],      o: '55% 40%', tr: 'diag' },
+  { p: 'scene7-TR', t: 86.40, kb: [1.04, 1.10, 0, 0, 0, 0],      o: '50% 50%', tr: 'flip', ov: 'pincer' },
+  { p: 'scene7-BL', t: 88.90, kb: [1.04, 1.10, 0, 0, 0, 0],      o: '50% 30%', tr: 'whip' },
+  { p: 'scene7-BR', t: 90.20, kb: [1.03, 1.08, 0, 0, 0, 0],      o: '50% 50%', tr: 'cut' },
+  /* SCENE 8 — "we will find a way, or make one" (91.4–103s) */
+  { p: 'scene8-TR', t: 91.40, kb: [1.22, 1.04, 0, 0, 0, 0],      o: '40% 40%', tr: 'iris' },
+  { p: 'scene8-BL', t: 94.70, kb: [1.04, 1.14, 0, 0, 0, 0],      o: '60% 45%', tr: 'whip', ov: 'arrow' },
+  { p: 'scene8-TL', t: 96.90, kb: [1.20, 1.04, 0, 0, 0, 0],      o: '45% 55%', tr: 'flash', fl: C.fire, ov: 'split' },
+  { p: 'scene8-BR', t: 98.60, kb: [1.16, 1.03, 0, 0, -60, 0],    o: '50% 40%', tr: 'rack', ov: 'halo' },
+];
+SHOTS.forEach((s, i) => s.e = (SHOTS[i + 1] ? SHOTS[i + 1].t : DUR));
+
+/* -------------------------------------------------------------------
+   SHOT-ATTACHED SVG OVERLAYS (live inside the shot camera so they
+   move with the Ken Burns and 3D tilt). Coordinates = 1080x1920 frame.
+   ------------------------------------------------------------------- */
+const OV = {
+  siege: `<g fill="none" stroke="${C.fire}">
+      <circle class="sg1" cx="540" cy="330" r="330" stroke-width="5" stroke-dasharray="26 18"/>
+      <circle class="sg2" cx="540" cy="330" r="430" stroke-width="3" stroke-dasharray="6 14" stroke="${C.ivory}"/>
+      <g class="sgt" stroke-width="6">${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `<line x1="${540 + Math.cos(a) * 480}" y1="${330 + Math.sin(a) * 480}" x2="${540 + Math.cos(a) * 510}" y2="${330 + Math.sin(a) * 510}"/>`; }).join('')}</g></g>`,
+  route: `<path class="draw" d="M210 1840 C 230 1640, 470 1660, 520 1520 S 760 1340, 820 1180" fill="none" stroke="${C.fire}" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 30"/>
+      <g transform="translate(820 1180)"><g class="pinEnd"><circle r="34" fill="${C.fire}" stroke="${C.ink}" stroke-width="6"/><circle r="10" fill="${C.ink}"/></g></g>
+      <g transform="translate(210 1840)"><g class="pinStart"><circle r="20" fill="${C.ink}" stroke="${C.ivory}" stroke-width="5"/></g></g>`,
+  profile: `<path class="draw" d="M0 1500 L120 1430 L210 1460 L330 1300 L420 1350 L560 1120 L650 1180 L790 900 L880 980 L1080 760" fill="none" stroke="${C.ivory}" stroke-width="8" stroke-linejoin="round"/>
+      <circle class="climber" cx="0" cy="1500" r="18" fill="${C.fire}" stroke="${C.ink}" stroke-width="5"/>`,
+  cracks: `<g class="crk" fill="none" stroke="${C.ivory}" stroke-width="7" stroke-linecap="round">
+      <path d="M330 820 L250 600 L290 470 L210 280"/><path d="M330 820 L480 700 L560 520"/><path d="M330 820 L170 930 L60 900"/>
+      <path d="M330 820 L400 1040 L330 1250 L380 1420"/><path d="M330 820 L560 900 L700 860"/></g>
+      <g class="crk2" fill="none" stroke="${C.fire}" stroke-width="4" stroke-linecap="round">
+      <path d="M250 600 L130 520"/><path d="M480 700 L610 760"/><path d="M400 1040 L540 1110"/><path d="M290 470 L380 380"/></g>`,
+  pin: `<path class="draw" d="M690 760 Q 560 520 400 520" fill="none" stroke="${C.ivory}" stroke-width="7" stroke-dasharray="18 14"/>
+      <g transform="translate(400 520)"><g class="pinDrop"><path d="M0 0 C -40 -50 -46 -70 -46 -92 A46 46 0 1 1 46 -92 C 46 -70 40 -50 0 0Z" fill="${C.fire}" stroke="${C.ink}" stroke-width="6"/><circle cy="-92" r="16" fill="${C.ink}"/>
+      <g transform="translate(-170 40)"><rect width="340" height="62" rx="12" fill="${C.ink}"/><text x="170" y="42" text-anchor="middle" font-family="JetBrains Mono" font-weight="800" font-size="28" fill="${C.ivory}" letter-spacing="2">PO VALLEY · ITALIA</text></g></g></g>`,
+  shield: `<g fill="none" stroke="${C.fire}" stroke-width="8" stroke-linecap="round" class="crk"><path d="M560 380 L520 620 L600 820 L540 1060 L620 1300 L560 1560"/><path d="M520 620 L380 700"/><path d="M600 820 L760 880"/><path d="M540 1060 L400 1150"/></g>`,
+  pincer: `<g fill="none" stroke="${C.ink}" stroke-width="14" stroke-linecap="round">
+      <path class="arm1" d="M760 230 C 1000 330, 1040 600, 760 760"/><path class="arm2" d="M790 1640 C 1030 1520, 1060 1180, 780 1000"/></g>
+      <g fill="${C.ink}"><path class="hd1" d="M740 790 l60 -10 -30 -50z"/><path class="hd2" d="M760 970 l60 10 -30 50z"/></g>
+      <rect class="trap" x="465" y="610" width="290" height="570" rx="10" fill="none" stroke="${C.fire}" stroke-width="10" stroke-dasharray="40 20"/>`,
+  arrow: `<path class="draw" d="M640 1020 L 760 860 L 900 640 L 1040 420" fill="none" stroke="${C.fire}" stroke-width="16" stroke-linecap="round" stroke-dasharray="40 26"/>
+      <g class="chev" fill="none" stroke="${C.ivory}" stroke-width="10" stroke-linecap="round"><path d="M820 520 l60 -10 10 60"/><path d="M900 400 l60 -10 10 60"/></g>`,
+  split: `<defs><linearGradient id="lg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${C.ivory}"/><stop offset="1" stop-color="${C.fire}"/></linearGradient></defs>
+      <path class="draw" d="M190 1920 L 330 1500 L 300 1300 L 450 900 L 420 700 L 560 300 L 600 0" fill="none" stroke="url(#lg)" stroke-width="26" stroke-linecap="round" opacity=".85" style="mix-blend-mode:screen"/>`,
+  halo: `<g class="haloR" style="transform-origin:540px 760px"><circle cx="540" cy="760" r="560" fill="none" stroke="${C.fire}" stroke-width="6" stroke-dasharray="4 22"/><circle cx="540" cy="760" r="610" fill="none" stroke="${C.ivory}" stroke-width="3" stroke-dasharray="90 40" opacity=".7"/></g>`,
+};
+
+/* -------------------------------------------------------------------
+   BUILD SHOTS + TRANSITIONS
+   ------------------------------------------------------------------- */
+const shotsEl = $('#shots');
+SHOTS.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'shot'; el.style.zIndex = i + 1;
+  el.innerHTML = `<div class="cam" style="transform-origin:${s.o}"><div class="img" style="background-image:url(${PANELS[s.p]});background-position:${s.fx || '50%'} ${s.fy || '50%'}"></div>${s.ov ? `<svg class="ov" viewBox="0 0 1080 1920">${OV[s.ov]}</svg>` : ''}</div>`;
+  shotsEl.appendChild(el);
+  s.el = el; s.cam = el.firstChild;
+});
+
+const TD = { cut: 0, flash: 0, open: 0, whip: 0.5, zoom: 0.5, diag: 0.6, rack: 0.8, iris: 0.7, flip: 0.6, shutter: 0.6 };
+function transIn(s, prev) {
+  const t = s.t, d = TD[s.tr], el = s.el, a = t - d / 2;
+  switch (s.tr) {
+    case 'open':
+      tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' }, 0); break;
+    case 'flash':
+      tl.fromTo('#flash', { opacity: 0.9, backgroundColor: s.fl }, { opacity: 0, duration: 0.32, ease: 'power2.out' }, t); break;
+    case 'whip': {
+      const prop = s.vert ? 'yPercent' : 'xPercent', dir = s.dir || 1;
+      tl.fromTo(el, { [prop]: 100 * dir, filter: 'blur(14px)' }, { [prop]: 0, filter: 'blur(0px)', duration: d, ease: 'expo.inOut' }, a);
+      tl.fromTo(prev.el, { [prop]: 0, filter: 'blur(0px)' }, { [prop]: -60 * dir, filter: 'blur(14px)', duration: d, ease: 'expo.inOut' }, a);
+      break; }
+    case 'zoom':
+      tl.fromTo(prev.el, { scale: 1, opacity: 1 }, { scale: 2.6, opacity: 0, duration: d, ease: 'power3.in' }, a);
+      tl.fromTo(el, { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: d, ease: 'power3.out' }, t - 0.1);
+      tl.set(prev.el, { zIndex: 999 }, a); tl.set(prev.el, { zIndex: SHOTS.indexOf(prev) + 1 }, a + d + 0.05);
+      break;
+    case 'diag': {
+      // 45° split-bar wipe: polygon edge sweeps bottom-left → top-right with an orange + ink bar riding it
+      tl.fromTo(el, { clipPath: 'polygon(-200% 0%, 0% 0%, -177.8% 100%, -200% 100%)' },
+                    { clipPath: 'polygon(-200% 0%, 277.8% 0%, 100% 100%, -200% 100%)', duration: d, ease: 'power3.inOut' }, a);
+      tl.set(['#wbA', '#wbB'], { visibility: 'visible' }, a); tl.set(['#wbA', '#wbB'], { visibility: 'hidden' }, a + d);
+      tl.fromTo('#wbA', { x: -960 - 35 }, { x: 2040 - 35, duration: d, ease: 'power3.inOut' }, a);
+      tl.fromTo('#wbB', { x: -1060 - 13 }, { x: 1940 - 13, duration: d, ease: 'power3.inOut' }, a + 0.05);
+      tl.set(el, { clipPath: 'none' }, a + d + 0.01);
+      break; }
+    case 'rack':
+      tl.fromTo(el, { opacity: 0, filter: 'blur(28px) brightness(1.5)' }, { opacity: 1, filter: 'blur(0px) brightness(1)', duration: d, ease: 'power2.out' }, a);
+      tl.fromTo(prev.el, { filter: 'blur(0px) brightness(1)' }, { filter: 'blur(24px) brightness(1.4)', duration: d * 0.7, ease: 'power2.in' }, a);
+      break;
+    case 'iris':
+      tl.fromTo(el, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(120% at 50% 50%)', duration: d, ease: 'expo.inOut' }, a);
+      tl.set(el, { clipPath: 'none' }, a + d + 0.01);
+      break;
+    case 'flip':
+      tl.fromTo(prev.el, { rotationY: 0 }, { rotationY: -90, duration: d / 2, ease: 'power2.in' }, a);
+      tl.fromTo(el, { rotationY: 90 }, { rotationY: 0, duration: d / 2, ease: 'power2.out' }, t);
+      tl.set(el, { visibility: 'hidden' }, a); // shown when prev finishes its half
+      break;
+    case 'shutter':
+      tl.set(['#shutT', '#shutB'], { visibility: 'visible' }, a);
+      tl.fromTo('#shutT', { yPercent: -100 }, { yPercent: 0, duration: d / 2, ease: 'power3.in' }, a);
+      tl.fromTo('#shutB', { yPercent: 100 }, { yPercent: 0, duration: d / 2, ease: 'power3.in' }, a);
+      tl.to('#shutT', { yPercent: -100, duration: d / 2, ease: 'power3.out' }, t + 0.05);
+      tl.to('#shutB', { yPercent: 100, duration: d / 2, ease: 'power3.out' }, t + 0.05);
+      tl.set(['#shutT', '#shutB'], { visibility: 'hidden' }, t + 0.05 + d / 2);
+      break;
+  }
+}
+
+SHOTS.forEach((s, i) => {
+  const prev = SHOTS[i - 1], next = SHOTS[i + 1];
+  const tin = s.t - TD[s.tr] / 2, tout = next ? next.t + TD[next.tr] / 2 + 0.05 : DUR + 1;
+  tl.set(s.el, { visibility: 'visible' }, Math.max(0, tin));
+  if (next) tl.set(s.el, { visibility: 'hidden' }, tout);
+  if (s.tr === 'flip') tl.set(s.el, { visibility: 'visible' }, s.t);
+  // continuous Ken Burns — the frame is never still
+  const [s0, s1, x0, x1, y0, y1] = s.kb;
+  tl.fromTo(s.cam, { scale: s0, x: x0, y: y0 }, { scale: s1, x: x1, y: y1, duration: tout - Math.max(0, tin), ease: 'sine.inOut' }, Math.max(0, tin));
+  if (prev) transIn(s, prev); else transIn(s, null);
+});
+
+/* -------------------------------------------------------------------
+   HEADLINES — kinetic Arabic, animated by WHOLE WORDS (never letters)
+   "*word*" = burnt-orange keyword with animated underline · "|" = new line
+   ------------------------------------------------------------------- */
+const HEADS = [
+  /* S1 */ [0.30, 3.45, 'bottom', 'stamp', '218|قبل الميلاد'],
+           [3.80, 10.9, 'bottom', 'dark', 'روما *تُغلق*|البحر'],
+           [11.35, 14.85, 'bottom', 'dark', 'حصارٌ|*إلى الأبد*؟'],
+           [16.10, 23.20, 'top', 'dark', 'قرارٌ وصفه|الجميع *بالجنون!*'],
+           [23.50, 26.90, 'bottom', 'light', 'عبر جبال|*الألب* المتجمدة!'],
+  /* S2 */ [27.15, 30.30, 'top', 'dark', 'عشرات *الآلاف*|من الجنود'],
+           [30.55, 34.50, 'top', 'light', '*37* فيلاً حربياً|فوق الثلوج!'],
+           [34.75, 36.90, 'top', 'dark', 'قممٌ لم تطأها|قدم *جيش*'],
+           [37.15, 40.40, 'top', 'dark', 'صعودٌ نحو|*المستحيل*'],
+  /* S3 */ [40.75, 43.10, 'top', 'light', 'عواصف|*قاتلة*'],
+           [43.30, 44.95, 'top', 'dark', 'انهيارات|*صخرية*'],
+           [45.05, 47.00, 'top', 'dark', '*كمائن*|القبائل'],
+           [47.20, 50.10, 'bottom', 'dark', 'حصدت *نصف*|الجيش'],
+  /* S4 */ [50.35, 54.70, 'top', 'dark', 'صخرةٌ عملاقة|*تسدّ* الطريق'],
+           [54.90, 58.90, 'top', 'light', '*لم* يتراجع!'],
+           [59.10, 62.60, 'top', 'dark', '*النار*…|حتى توهّجت'],
+           [62.80, 69.50, 'top', 'dark', 'أذاب الصخر|بالنار *والخلّ!*'],
+  /* S5 */ [69.85, 73.60, 'top', 'dark', '*15* يوماً من|الجحيم الأبيض'],
+           [73.85, 75.60, 'bottom', 'dark', 'على *القمة*'],
+           [75.85, 79.50, 'bottom', 'dark', 'نحو سهول|*إيطاليا*'],
+  /* S6 */ [79.85, 84.60, 'top', 'dark', 'صُدمت روما|*بالمستحيل!*'],
+  /* S7 */ [84.85, 88.80, 'top', 'dark', 'كماشة *كاناي*|التاريخية'],
+           [89.00, 91.30, 'top', 'light', 'أذهلت|*العالم*'],
+  /* S8 */ [91.55, 94.55, 'top', 'dark', 'مقولته|*الخالدة*'],
+];
+const headsEl = $('#heads');
+HEADS.forEach(([t0, t1, pos, theme, txt]) => {
+  const h = document.createElement('div');
+  h.className = `head ${pos} ${theme}`;
+  h.innerHTML = txt.split('|').map((line, li) => `<span class="hl ${theme === 'stamp' && li ? 'sub' : ''}"><span class="box">${
+    line.split(' ').map(w => { const k = /^\*.*\*/.test(w); const clean = w.replace(/\*/g, ''); return `<span class="m"><span class="w ${k ? 'k' : ''}">${clean}${k ? '<u></u>' : ''}</span></span>`; }).join(' ')
+  }</span></span>`).join('');
+  headsEl.appendChild(h);
+  const boxes = h.querySelectorAll('.box'), words = h.querySelectorAll('.w'), unders = h.querySelectorAll('u');
+  tl.set(h, { visibility: 'visible' }, t0);
+  tl.fromTo(boxes, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.45, stagger: 0.1, ease: 'expo.out' }, t0);
+  tl.fromTo(words, { yPercent: 115 }, { yPercent: 0, duration: 0.55, stagger: 0.08, ease: 'power4.out' }, t0 + 0.08);
+  if (unders.length) tl.fromTo(unders, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'expo.out' }, t0 + 0.45);
+  if (theme === 'stamp') tl.fromTo(h, { scale: 1.25 }, { scale: 1, duration: 0.5, ease: 'back.out(1.6)' }, t0);
+  tl.fromTo(h, { opacity: 1, y: 0 }, { opacity: 0, y: -30, duration: 0.25, ease: 'power2.in' }, t1 - 0.25);
+  tl.set(h, { visibility: 'hidden' }, t1 + 0.01);
+});
+
+/* -------------------------------------------------------------------
+   CAPTIONS — voice-locked, word-by-word (word starts from Whisper)
+   ------------------------------------------------------------------- */
+const capsEl = $('#caps');
+CAPTIONS.forEach((c, i) => {
+  if (c.t0 >= 94.7) return;                       // the closing quote takes over
+  const next = CAPTIONS[i + 1];
+  const end = Math.min(c.t1 + 0.55, next ? next.t0 - 0.02 : c.t1 + 0.6);
+  const el = document.createElement('div');
+  el.className = 'cap';
+  el.innerHTML = `<span class="cb">${c.w.map(([, w, k]) => `<span class="cw ${k ? 'k' : ''}">${w}</span>`).join(' ')}</span>`;
+  capsEl.appendChild(el);
+  const ws = el.querySelectorAll('.cw');
+  tl.set(el, { visibility: 'visible' }, c.t0 - 0.08);
+  tl.fromTo(el.firstChild, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power3.out' }, c.t0 - 0.08);
+  c.w.forEach(([ts], j) => tl.fromTo(ws[j], { opacity: 0.18, y: 18 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power3.out' }, ts));
+  tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: 'power1.in' }, end - 0.15);
+  tl.set(el, { visibility: 'hidden' }, end);
+});
+
+/* -------------------------------------------------------------------
+   UI CHROME — progress segments, archive pill, scene counter
+   ------------------------------------------------------------------- */
+const segs = document.querySelectorAll('#segs b');
+SCENES.forEach((sc, i) => {
+  const end = SCENES[i + 1] ? SCENES[i + 1].t : DUR;
+  tl.fromTo(segs[i], { scaleX: 0 }, { scaleX: 1, duration: end - sc.t, ease: 'none' }, sc.t);
+});
+function badgeIn(sel, t0, t1, from = { y: 40, scale: 0.9 }, ease = 'back.out(1.7)') {
+  const { rotation0 = 0, ...f } = from;
+  tl.set(sel, { visibility: 'visible' }, t0);
+  tl.fromTo(sel, { opacity: 0, ...f }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: rotation0, duration: 0.5, ease }, t0);
+  if (t1) { tl.to(sel, { opacity: 0, y: -24, duration: 0.25, ease: 'power2.in' }, t1 - 0.25); tl.set(sel, { visibility: 'hidden' }, t1); }
+}
+tl.fromTo(['#segs', '#pill', '#sceneNo'], { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, 0.15);
+
+/* -------------------------------------------------------------------
+   === SCENE 01: SIEGE + DECISION (0.0s – 27.0s) ===
+   ------------------------------------------------------------------- */
+badgeIn('#bSea', 4.5, 10.9, { x: -80 });
+// siege ring closes in on Hannibal's eyes
+tl.fromTo(SHOTS[2].el.querySelector('.sg1'), { attr: { r: 700 } }, { attr: { r: 300 }, duration: 3.2, ease: 'power2.out' }, 11.2);
+tl.fromTo(SHOTS[2].el.querySelector('.sg2'), { attr: { r: 820 } }, { attr: { r: 400 }, duration: 3.4, ease: 'power2.out' }, 11.2);
+tl.fromTo(SHOTS[2].el.querySelector('.sgt'), { rotation: 0, svgOrigin: '540 330' }, { rotation: 60, svgOrigin: '540 330', duration: 4, ease: 'none' }, 11.1);
+badgeIn('#bImp', 16.35, 23.2, { scale: 2.2, rotation: -10, rotation0: -4 }, 'back.out(2)');
+// invasion route drawn north across the map (19.94 "أن يغزو روما من حيث لا تتوقع")
+(() => { const o = SHOTS[3].el; const p = o.querySelector('.draw'); const L = p.getTotalLength();
+  tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 2.6, ease: 'power2.inOut' }, 19.95);
+  tl.fromTo(o.querySelector('.pinStart'), { scale: 0, svgOrigin: '0 0' }, { scale: 1, svgOrigin: '0 0', duration: 0.4, ease: 'back.out(2)' }, 19.9);
+  tl.fromTo(o.querySelector('.pinEnd'), { scale: 0, svgOrigin: '0 0' }, { scale: 1, svgOrigin: '0 0', duration: 0.5, ease: 'back.out(2.5)' }, 22.4);
+  tl.set(p, { strokeDashoffset: L }, 0); })();
+// freeze-frame punch on the elephant
+tl.fromTo(SHOTS[4].el, { filter: 'contrast(1.35) saturate(1.3)' }, { filter: 'contrast(1) saturate(1)', duration: 0.6, ease: 'power2.out' }, 23.4);
+
+/* === SCENE 02: THE IMPOSSIBLE ARMY (27.0s – 40.6s) === */
+(() => { const box = $('#armyIcons'); box.innerHTML = Array.from({ length: 40 }, () => `<i><svg viewBox="0 0 34 34"><path d="M17 3a7 7 0 0 1 7 7v3H10v-3a7 7 0 0 1 7-7zM9 15h16l-2 16H11z" fill="${C.ivory}"/><path d="M28 2v30" stroke="${C.fire}" stroke-width="3"/></svg></i>`).join('');
+  badgeIn('#bArmy', 27.3, 30.3, { x: -60 });
+  tl.fromTo(box.children, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, stagger: 0.035, ease: 'back.out(2.5)' }, 27.6); })();
+badgeIn('#b37', 30.6, 34.5, { x: 0, y: 0, scale: 1 });
+tl.fromTo('#c37', { rotationY: -75, rotationX: 25, z: -300 }, { rotationY: -16, rotationX: 10, z: 0, duration: 0.9, ease: 'expo.out' }, 30.6);
+tl.to('#c37', { rotationY: 12, rotationX: 4, duration: 3.0, ease: 'sine.inOut' }, 31.5);
+tl.fromTo('#n37', { scale: 1.6 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }, 32.6);
+// elevation profile + climber (37.0s)
+(() => { const o = SHOTS[8].el; const p = o.querySelector('.draw'); const L = p.getTotalLength(); const dot = o.querySelector('.climber');
+  tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 3.0, ease: 'power1.inOut' }, 37.2);
+  const prog = { v: 0 };
+  tl.fromTo(prog, { v: 0 }, { v: 1, duration: 3.0, ease: 'power1.inOut', onUpdate: () => { const pt = p.getPointAtLength(prog.v * L); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y); } }, 37.2);
+  tl.set(p, { strokeDashoffset: L }, 0); })();
+
+/* === SCENE 03: NATURE'S HELL & AMBUSHES (40.6s – 50.2s) === */
+(() => { const haz = $('#bHaz');
+  const ico = {
+    storm: `<svg viewBox="0 0 44 44"><g stroke="${C.ivory}" stroke-width="3.5" stroke-linecap="round"><path d="M22 4v36M6 13l32 18M6 31l32-18"/></g></svg>`,
+    rock: `<svg viewBox="0 0 44 44"><path d="M6 36l6-18 12-10 14 12 2 16z" fill="${C.ivory}"/><path d="M30 4l-4 8" stroke="${C.fire}" stroke-width="4"/></svg>`,
+    spear: `<svg viewBox="0 0 44 44"><path d="M6 38L34 10" stroke="${C.ivory}" stroke-width="4"/><path d="M34 10l6-6-2 10z" fill="${C.fire}"/><path d="M38 38L10 10" stroke="${C.ivory}" stroke-width="4"/><path d="M10 10L4 4l10 2z" fill="${C.fire}"/></svg>` };
+  haz.innerHTML = `<div class="lbl" style="margin:0 0 14px 4px">⚠ HAZARD LOG</div>` +
+    [['storm', 'BLIZZARD'], ['rock', 'ROCKFALL'], ['spear', 'AMBUSH']].map(([k, l]) => `<div class="chip">${ico[k]}${l}<span style="margin-left:auto;color:${C.fire}">●</span></div>`).join('');
+  badgeIn('#bHaz', 40.8, 47.0, { x: 60 });
+  haz.querySelectorAll('.chip').forEach((c, i) => { const t = [40.9, 43.3, 45.05][i];
+    tl.set(c, { visibility: 'visible' }, t);
+    tl.fromTo(c, { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'expo.out' }, t); }); })();
+(() => { const box = $('#casIcons'); box.innerHTML = Array.from({ length: 10 }, () => `<i><svg viewBox="0 0 34 34"><circle cx="17" cy="9" r="7" fill="currentColor"/><path d="M5 33c0-9 5-14 12-14s12 5 12 14z" fill="currentColor"/></svg></i>`).join('');
+  [...box.children].forEach(i => i.style.color = C.ivory);
+  badgeIn('#bCas', 47.15, 50.1, { x: -60 });
+  tl.fromTo('#barCas', { scaleX: 0 }, { scaleX: 0.5, duration: 1.6, ease: 'expo.inOut' }, 47.5);
+  tl.fromTo([...box.children].slice(5), { color: C.ivory, opacity: 1 }, { color: C.fire, opacity: 0.35, duration: 0.25, stagger: 0.18, ease: 'power1.out' }, 47.8); })();
+
+/* === SCENE 04: THE BOULDER — FIRE & VINEGAR (50.2s – 69.7s) === */
+badgeIn('#bBlk', 51.0, 54.7, { scale: 1.8, rotation: 8, rotation0: -3 }, 'back.out(2.2)');
+badgeIn('#bHeat', 59.2, 62.6, { x: 80 });
+tl.fromTo('#thermoFill', { scaleY: 0 }, { scaleY: 1, duration: 2.8, ease: 'power2.in' }, 59.4);
+badgeIn('#bFire', 62.85, 69.5, { x: -60 });
+tl.fromTo('#tVin', { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' }, 63.6);
+(() => { const o = SHOTS[16].el;
+  o.querySelectorAll('.crk path, .crk2 path').forEach((p, i) => { const L = p.getTotalLength();
+    tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.5, ease: 'power3.out' }, 65.36 + i * 0.05);
+    tl.set(p, { strokeDashoffset: L }, 0); }); })();
+tl.fromTo('#flash', { opacity: 0.85, backgroundColor: C.ivory }, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 65.36);
+badgeIn('#bPath', 66.6, 69.5, { x: -80 });
+
+/* === SCENE 05: THE SUMMIT (69.7s – 79.7s) === */
+$('#days').innerHTML = Array.from({ length: 15 }, () => '<i></i>').join('');
+badgeIn('#bDay', 69.9, 73.6, { x: -60 });
+badgeIn('#bSum', 73.9, 79.5, { scale: 1.6 }, 'back.out(2)');
+(() => { const o = SHOTS[20].el; const p = o.querySelector('.draw'); const L = p.getTotalLength();
+  tl.fromTo(p, { strokeDashoffset: L, strokeDasharray: `18 14` }, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, 76.1);
+  tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 76.1);
+  tl.fromTo(o.querySelector('.pinDrop'), { y: -500, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'bounce.out' }, 77.0); })();
+
+/* === SCENE 06: ROME IN SHOCK (79.7s – 84.7s) === */
+badgeIn('#bBreach', 80.95, 84.6, { scale: 2, rotation: -8, rotation0: -3 }, 'back.out(2.5)');
+tl.fromTo('#tBreach', { backgroundColor: C.fire }, { backgroundColor: '#ff2a00', duration: 0.18, repeat: 15, yoyo: true, ease: 'none' }, 81.3);
+(() => { const o = SHOTS[23].el;
+  o.querySelectorAll('.crk path').forEach((p, i) => { const L = p.getTotalLength();
+    tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.4, ease: 'power3.out' }, 82.15 + i * 0.07);
+    tl.set(p, { strokeDashoffset: L }, 0); }); })();
+
+/* === SCENE 07: CANNAE — DOUBLE ENVELOPMENT (84.7s – 91.4s) === */
+tl.fromTo(SHOTS[26].cam, { rotationX: 0 }, { rotationX: 18, duration: 2.4, ease: 'power2.inOut' }, 86.5);   // 3D tactical tilt
+(() => { const o = SHOTS[26].el;
+  ['.arm1', '.arm2'].forEach((sel, i) => { const p = o.querySelector(sel); const L = p.getTotalLength();
+    tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, 86.9 + i * 0.1);
+    tl.set(p, { strokeDashoffset: L }, 0); });
+  tl.fromTo(o.querySelectorAll('.hd1,.hd2'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 87.95);
+  tl.fromTo(o.querySelector('.trap'), { opacity: 0, scale: 1.3, svgOrigin: '610 895' }, { opacity: 1, scale: 1, svgOrigin: '610 895', duration: 0.5, ease: 'back.out(2)' }, 88.1);
+  tl.fromTo(o.querySelector('.trap'), { strokeDashoffset: 0 }, { strokeDashoffset: -240, duration: 1.2, ease: 'none' }, 88.1); })();
+badgeIn('#bEnv', 86.55, 91.3, { x: -80 });
+
+/* === SCENE 08: THE IMMORTAL WORDS (91.4s – 103.0s) === */
+(() => { const o = SHOTS[30].el; const p = o.querySelector('.draw'); const L = p.getTotalLength();
+  tl.fromTo(p, { strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 2.2, ease: 'none' }, 94.7);
+  tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 94.8);
+  tl.fromTo(o.querySelectorAll('.chev path'), { opacity: 0, x: -20, y: 20 }, { opacity: 1, x: 0, y: 0, duration: 0.35, stagger: 0.15, ease: 'back.out(2)' }, 95.4); })();
+(() => { const o = SHOTS[31].el; const p = o.querySelector('.draw'); const L = p.getTotalLength();
+  tl.fromTo(p, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.0, ease: 'expo.out' }, 97.3);
+  tl.set(p, { strokeDashoffset: L }, 0); })();
+tl.fromTo(SHOTS[32].el.querySelector('.haloR'), { rotation: 0 }, { rotation: 40, duration: 4.6, ease: 'none' }, 98.4);
+// closing quote: "إما أن نجد طريقاً، أو نصنع واحداً!" — word-locked to the voice
+(() => { const q = $('#quote');
+  const L1 = CAPTIONS[CAPTIONS.length - 1].w;   // the final phrase, Whisper-timed
+  const split = L1.findIndex(w => w[1].startsWith('أو'));
+  const line = (ws, cls) => `<span class="ql ${cls}"><span class="qb">${ws.map(w => `<span class="qw">${w[1]}</span>`).join(' ')}</span></span>`;
+  q.innerHTML = line(L1.slice(0, split), '') + line(L1.slice(split), 'o') + `<div id="sig">— <b>حنبعل</b> برقا · 218 ق.م</div>`;
+  const qws = q.querySelectorAll('.qw'), qbs = q.querySelectorAll('.qb');
+  tl.set(q, { visibility: 'visible' }, 94.7);
+  tl.fromTo(qbs[0], { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'expo.out' }, 94.72);
+  tl.fromTo(qbs[1], { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'expo.out' }, L1[split][0] - 0.1);
+  L1.forEach(([ts], j) => tl.fromTo(qws[j], { opacity: 0, y: 40, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'back.out(2)' }, ts));
+  tl.fromTo('#sig', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 99.0);
+  tl.fromTo(q, { y: 0, scale: 1 }, { y: 200, scale: 0.86, transformOrigin: '50% 0%', duration: 0.9, ease: 'expo.inOut' }, 98.45);   // drop under the portrait's face
+})();
+tl.fromTo('#fadeBlack', { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.in' }, DUR - 0.7);
+
+/* -------------------------------------------------------------------
+   PILL TEXT + SCENE NUMBER (rolling swap)
+   ------------------------------------------------------------------- */
+const pillTxt = $('#pillTxt');
+pillTxt.innerHTML = SCENES.map(s => `<span>${s.pill}</span>`).join('') + '<span>HANNIBAL ARCHIVE // END</span>';
+SCENES.forEach((s, i) => { if (i) tl.fromTo(pillTxt.children, { y: -(i - 1) * 40 }, { y: -i * 40, duration: 0.5, ease: 'expo.inOut' }, s.t); });
+tl.fromTo(pillTxt.children, { y: -7 * 40 }, { y: -8 * 40, duration: 0.5, ease: 'expo.inOut' }, 98.8);
+tl.fromTo('#pill', { backgroundColor: 'rgba(18,18,18,.82)' }, { backgroundColor: 'rgba(240,90,26,.95)', duration: 0.4 }, 98.8);
+
+/* -------------------------------------------------------------------
+   AMBIENT LAYER (computed from t → deterministic for frame rendering):
+   counters, particles, camera shake, film grain
+   ------------------------------------------------------------------- */
+const COUNTERS = [
+  { el: $('#n37'), t0: 31.0, t1: 32.6, a: 0, b: 37, f: v => Math.round(v) },
+  { el: $('#nCas'), t0: 47.5, t1: 49.1, a: 0, b: 50, f: v => Math.round(v) },
+  { el: $('#nDay'), t0: 70.1, t1: 72.8, a: 1, b: 15, f: v => String(Math.round(v)).padStart(2, '0') },
+];
+const dayCells = document.querySelectorAll('#days i');
+const sceneNo = $('#sceneNo');
+const SHAKES = [ // [t, dur, amplitude px]
+  [0.0, 0.1, 0], [15.0, 0.35, 10], [16.3, 0.5, 16], [23.4, 0.35, 8], [30.45, 0.7, 24], [35.0, 2.0, 3],
+  [40.6, 2.6, 4], [43.2, 1.8, 12], [45.0, 2.0, 5], [51.0, 0.4, 8], [65.36, 0.8, 22], [80.9, 1.0, 9],
+  [83.25, 1.4, 12], [84.7, 1.7, 14], [97.0, 0.5, 10] ];
+const PFX = { // particle regimes: [t0, t1, amount 0..1]
+  snow:   [[27, 30.4, .35], [34.6, 40.6, .6], [40.6, 43.2, 1], [47.1, 54.8, .35], [69.7, 79.7, .25]],
+  streak: [[34.6, 37.0, .8], [40.6, 43.2, .9]],
+  ember:  [[15, 23.4, .35], [45, 47.1, .7], [54.8, 69.7, .8], [83.25, 84.7, .4]],
+  dust:   [[84.7, 91.4, .8]],
+};
+const amount = (k, t) => PFX[k].reduce((m, [a, b, v]) => Math.max(m, v * Math.min(1, Math.max(0, Math.min((t - a) / 0.4, (b - t) / 0.4)))), 0);
+const R = rng(7), P = Array.from({ length: 260 }, () => ({ x: R() * 1080, y: R() * 2000, s: 1 + R() * 4, v: 60 + R() * 220, ph: R() * 6.28, f: 0.5 + R() * 1.5 }));
+const ctx = $('#particles').getContext('2d');
+function particles(t) {
+  ctx.clearRect(0, 0, 1080, 1920);
+  const snow = amount('snow', t), streak = amount('streak', t), ember = amount('ember', t), dust = amount('dust', t);
+  if (snow) { ctx.fillStyle = C.ivory; const n = Math.floor(P.length * snow);
+    for (let i = 0; i < n; i++) { const p = P[i]; const y = (p.y + p.v * t) % 2000 - 40, x = ((p.x - 90 * t + Math.sin(t * p.f + p.ph) * 30) % 1180 + 1180) % 1180 - 50;
+      ctx.globalAlpha = 0.35 + p.s / 8; ctx.beginPath(); ctx.arc(x, y, p.s, 0, 6.283); ctx.fill(); } }
+  if (streak) { ctx.strokeStyle = C.ivory; ctx.lineWidth = 3; const n = Math.floor(70 * streak);
+    for (let i = 0; i < n; i++) { const p = P[i]; const y = (p.y + p.v * 4 * t) % 2000 - 40, x = ((p.x - p.v * 5 * t) % 1180 + 1180) % 1180 - 50;
+      ctx.globalAlpha = 0.25 + p.s / 14; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 90, y - 40); ctx.stroke(); } }
+  if (ember) { const n = Math.floor(120 * ember);
+    for (let i = 0; i < n; i++) { const p = P[i + 100]; const y = 1980 - ((p.y + p.v * 0.8 * t) % 2000), x = p.x + Math.sin(t * p.f * 2 + p.ph) * 40;
+      const fl = 0.5 + 0.5 * Math.sin(t * 9 * p.f + p.ph);
+      ctx.globalAlpha = 0.18 * fl; ctx.fillStyle = C.fire; ctx.beginPath(); ctx.arc(x, y, p.s * 3.2, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 0.9 * fl; ctx.fillStyle = '#ffb36b'; ctx.beginPath(); ctx.arc(x, y, p.s * 0.8, 0, 6.283); ctx.fill(); } }
+  if (dust) { ctx.fillStyle = C.fire; const n = Math.floor(90 * dust);
+    for (let i = 0; i < n; i++) { const p = P[i + 40]; const x = ((p.x + p.v * 3 * t) % 1300) - 110, y = p.y % 1920;
+      ctx.globalAlpha = 0.25 + p.s / 16; ctx.fillRect(x, y, 30 + p.s * 14, p.s * 0.9); } }
+  ctx.globalAlpha = 1;
+}
+const rig = $('#rigIn'), grain = $('#grain');
+(() => { const c = document.createElement('canvas'); c.width = c.height = 300; const g = c.getContext('2d'); const d = g.createImageData(300, 300); const r = rng(42);
+  for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); grain.style.backgroundImage = `url(${c.toDataURL()})`; })();
+function ambient(t) {
+  for (const c of COUNTERS) { const k = Math.min(1, Math.max(0, (t - c.t0) / (c.t1 - c.t0))); const e = 1 - Math.pow(1 - k, 3); c.el.textContent = c.f(c.a + (c.b - c.a) * e); }
+  const day = Math.round(1 + 14 * Math.min(1, Math.max(0, (t - 70.1) / 2.7)));
+  dayCells.forEach((d, i) => d.classList.toggle('on', i < day));
+  let sc = 0; SCENES.forEach((s, i) => { if (t >= s.t) sc = i; });
+  sceneNo.textContent = `0${sc + 1}/08`;
+  let amp = 0; for (const [a, d, A] of SHAKES) if (t >= a && t < a + d) amp = Math.max(amp, A * (1 - (t - a) / d));
+  rig.style.transform = amp ? `translate(${(Math.sin(t * 91) + Math.sin(t * 57)) * amp * 0.5}px,${(Math.cos(t * 83) + Math.sin(t * 43)) * amp * 0.5}px) rotate(${Math.sin(t * 71) * amp * 0.02}deg)` : '';
+  const gk = Math.floor(t * 15); grain.style.backgroundPosition = `${(gk * 137) % 300}px ${(gk * 211) % 300}px`;
+  particles(t);
+}
+
+/* -------------------------------------------------------------------
+   SEEK (single source of truth) + init
+   ------------------------------------------------------------------- */
+function seek(t) { t = Math.max(0, Math.min(DUR, t)); tl.time(t, true); ambient(t); }
+window.seek = seek;
+tl.progress(1, true).progress(0, true);   // record every start state, then rewind
+seek(0);
+
+/* -------------------------------------------------------------------
+   PLAYBACK — the voiceover is the master clock while it plays
+   ------------------------------------------------------------------- */
+const vo = $('#vo');
+let T = 0, playing = false, rate = 1, last = performance.now(), sfxOn = false, prevT = 0;
+const bPlay = $('#bPlay');
+function setPlay(p) {
+  playing = p; bPlay.textContent = p ? '❚❚' : '▶';
+  if (p) { if (T >= DUR) T = 0; if (T < (vo.duration || 99)) { vo.currentTime = T; vo.playbackRate = rate; vo.play().catch(() => {}); } $('#start').style.display = 'none'; }
+  else vo.pause();
+}
+function jump(t) { T = Math.max(0, Math.min(DUR, t)); if (playing && T < (vo.duration || 99)) vo.currentTime = T; else if (playing) vo.pause(); prevT = T; }
+/* optional tactile UI sounds (Web Audio, no music) */
+let AC; const SFX_T = SHOTS.filter(s => s.tr !== 'cut' && s.tr !== 'open').map(s => [s.t - 0.15, s.tr === 'flash' ? 'click' : 'whoosh']);
+function sfx(kind) {
+  AC = AC || new AudioContext(); const now = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+  if (kind === 'click') { const o = AC.createOscillator(); o.frequency.setValueAtTime(1800, now); o.frequency.exponentialRampToValueAtTime(400, now + 0.05); g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07); o.connect(g); o.start(now); o.stop(now + 0.08); return; }
+  const len = AC.sampleRate * 0.4, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, now); f.frequency.exponentialRampToValueAtTime(3000, now + 0.35);
+  g.gain.value = 0.07; src.buffer = buf; src.connect(f); f.connect(g); src.start(now);
+}
+function loop(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (playing) {
+    T += dt * rate;
+    if (!vo.paused && !vo.ended && Math.abs(vo.currentTime - T) > 0.12) T = vo.currentTime;   // audio is master
+    if (sfxOn) for (const [st, k] of SFX_T) if (prevT < st && T >= st) sfx(k);
+    if (T >= DUR) { T = DUR; setPlay(false); }
+  }
+  prevT = T;
+  seek(T); ui();
+  requestAnimationFrame(loop);
+}
+const fmt = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+function ui() { const k = T / DUR * 100; $('#fill').style.width = k + '%'; $('#knob').style.left = k + '%'; $('#time').textContent = `${fmt(T)} / ${fmt(DUR)}`; }
+
+/* -------------------------------------------------------------------
+   LAYOUT + CONTROLS
+   ------------------------------------------------------------------- */
+function fit() {
+  const box = $('#stageBox'), st = $('#stage');
+  if (RENDER) { box.style.width = '1080px'; box.style.height = '1920px'; st.style.transform = 'none'; return; }
+  const vp = $('#viewport').getBoundingClientRect(); const k = Math.min(vp.width / 1080, vp.height / 1920);
+  box.style.width = 1080 * k + 'px'; box.style.height = 1920 * k + 'px'; st.style.transform = `scale(${k})`;
+}
+addEventListener('resize', fit); fit();
+if (RENDER) { document.querySelector('#viewport').style.inset = '0'; }
+else {
+  SCENES.forEach((s, i) => { const m = document.createElement('i'); m.style.left = s.t / DUR * 100 + '%'; $('#marks').appendChild(m);
+    const b = document.createElement('button'); b.textContent = i + 1; b.title = s.pill; b.onclick = () => jump(s.t); $('#jumps').appendChild(b); });
+  bPlay.onclick = () => setPlay(!playing);
+  $('#start').onclick = () => setPlay(true);
+  $('#bRe').onclick = () => { jump(0); setPlay(true); };
+  $('#bSpd').onchange = e => { rate = +e.target.value; vo.playbackRate = rate; };
+  $('#bSfx').onclick = e => { sfxOn = !sfxOn; e.target.classList.toggle('on', sfxOn); };
+  const toggleBar = () => { document.body.classList.toggle('clean'); fit(); };
+  $('#bHide').onclick = toggleBar;
+  const scrub = $('#scrub'); let drag = false;
+  const at = e => { const r = scrub.getBoundingClientRect(); jump((e.clientX - r.left) / r.width * DUR); };
+  scrub.addEventListener('pointerdown', e => { drag = true; scrub.setPointerCapture(e.pointerId); at(e); });
+  scrub.addEventListener('pointermove', e => drag && at(e));
+  scrub.addEventListener('pointerup', () => drag = false);
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+    else if (e.key === 'r' || e.key === 'R') { jump(0); setPlay(true); }
+    else if (e.key === 'h' || e.key === 'H') toggleBar();
+    else if (e.key === 'ArrowRight') jump(T + 2);
+    else if (e.key === 'ArrowLeft') jump(T - 2);
+    else if (/^[1-8]$/.test(e.key)) jump(SCENES[+e.key - 1].t);
+  });
+  requestAnimationFrame(loop);
+}
+/* ready flag for the frame renderer: fonts + every panel decoded */
+Promise.all([document.fonts.ready, ...['900 92px Cairo','800 52px Tajawal','700 150px "Space Grotesk"','800 28px "JetBrains Mono"'].map(f => document.fonts.load(f, 'عA1')), ...Object.values(PANELS).map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); })])
+  .then(() => { seek(0); window.ready = true; });
+</script>
+</body>
+</html>
