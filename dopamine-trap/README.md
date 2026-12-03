@@ -5,7 +5,7 @@ A vertical 9:16 (1080×1920) motion-graphics video for TikTok, Reels and Shorts.
 | File | What it is |
 | --- | --- |
 | `dist/cheap-dopamine-trap.html` | A single, fully offline player (images, voice, fonts and GSAP are inlined). Open it in any browser. |
-| `cheap-dopamine-trap.mp4` | The rendered video: 1080×1920, 30 fps, 72 s, H.264 + AAC, with the voice and subtle UI SFX. |
+| `cheap-dopamine-trap.mp4` | The rendered video: 1080×1920, 30 fps, 72 s, H.264 + AAC 48 kHz (37 MB, about −15.6 LUFS), with the voice and subtle UI SFX. |
 | `index.html` | The source player. It loads `assets/` and `vendor/` by relative path. |
 | `assets/panels/` | 32 full-bleed panels cut from the 8 storyboard grids (borders removed). |
 | `assets/audio/voiceover.mp3` | The voiceover (71.36 s). |
@@ -53,6 +53,9 @@ python3 tools/slice_panels.py <uploads_dir> assets/panels   # cut the grids
 python3 tools/build.py                                      # -> dist/cheap-dopamine-trap.html
 node tools/render.js frames /tmp/frames 30 4                # every frame + cues.json
 python3 tools/sfx_mix.py /tmp/frames/cues.json voice.wav mix.wav 72
-ffmpeg -framerate 30 -i /tmp/frames/f%05d.jpg -i mix.wav -af loudnorm=I=-14:TP=-1.5 \
-  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart cheap-dopamine-trap.mp4
+# measure first: ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1.5:print_format=json -f null -
+ffmpeg -framerate 30 -i /tmp/frames/f%05d.jpg -i mix.wav \
+  -af loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true \
+  -c:v libx264 -crf 23 -preset slow -maxrate 8M -bufsize 16M -pix_fmt yuv420p \
+  -c:a aac -b:a 192k -movflags +faststart -shortest cheap-dopamine-trap.mp4
 ```
