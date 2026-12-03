@@ -5,7 +5,7 @@ A 9:16 (1080×1920) motion-graphics short built with HTML, CSS, SVG and GSAP 3. 
 | File | What it is |
 | --- | --- |
 | `index.html` | Standalone player (~14 MB). Panels, voiceover, fonts and GSAP are all embedded, so it works offline. |
-| `hannibal_alps_9x16.mp4` | The rendered video: 30 fps, H.264 + AAC, 103 s long. |
+| `hannibal_alps_9x16.mp4` | The rendered video: 30 fps, H.264 + AAC, 103 s long, about 89 MB (2-pass, ~6.9 Mbps). `render.js` also writes a CRF-19 master of about 390 MB, which git ignores. |
 | `src/template.html` | The source to edit: the shot list, transitions, headlines, badges and the master timeline. |
 | `build.py` | Crops and upscales the panels, then inlines everything into `index.html`. |
 | `render.js` | Renders frames headless through the page's `seek(t)` and muxes them with the voiceover. |

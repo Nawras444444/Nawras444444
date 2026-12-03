@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-03T17:48:32.945Z",
+        "reason": "user brief: production-brief.md explicitly specifies Space Grotesk for English UI badges"
+      }
+    ]
+  }
+}
