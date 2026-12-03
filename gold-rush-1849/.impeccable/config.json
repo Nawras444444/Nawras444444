@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-03T19:11:46.179Z",
         "reason": "Claude: gold glows are literal motion-graphics light effects (shutter blades, iris ring, REC dot) in a metallic-gold video, not UI decoration"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "gold-rush-1849/index.html"
+        ],
+        "createdAt": "2026-12-03T19:26:58.409Z",
+        "reason": "Claude: #stage is the full-bleed 1080x1920 video canvas; text children are absolutely positioned inside the TikTok safe-zone insets, not flush content"
       }
     ]
   }
