@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "choice-paralysis/src/index.html"
+        ],
+        "createdAt": "2026-12-03T15:14:36.274Z",
+        "reason": "spec doc supplied by user explicitly requires glowing amber-gold accents (#FFB84D 'المتوهج') and golden glow frames"
+      }
+    ]
+  }
+}
