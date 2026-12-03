@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "dopamine-trap/index.html"
+        ],
+        "createdAt": "2026-12-03T22:34:01.536Z",
+        "reason": "brief (attached production file) specifies a Neural & Neon palette with glowing electric-violet/cyber-mint accents for a TikTok motion piece"
+      }
+    ]
+  }
+}
