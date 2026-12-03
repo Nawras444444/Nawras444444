@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "gold-rush-1849/index.html"
+        ],
+        "createdAt": "2026-12-03T19:11:46.179Z",
+        "reason": "Claude: gold glows are literal motion-graphics light effects (shutter blades, iris ring, REC dot) in a metallic-gold video, not UI decoration"
+      }
+    ]
+  }
+}
