@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-03T22:34:01.536Z",
         "reason": "brief (attached production file) specifies a Neural & Neon palette with glowing electric-violet/cyber-mint accents for a TikTok motion piece"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "files": [
+          "dopamine-trap/index.html"
+        ],
+        "createdAt": "2026-12-03T22:44:11.663Z",
+        "reason": "brief's production file specifies Space Grotesk + JetBrains Mono for English UI badges"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "dopamine-trap/index.html"
+        ],
+        "createdAt": "2026-12-03T22:44:11.666Z",
+        "reason": "remaining radial gradients are the cinematic light-leak transition, gate wash and vignette of the brief's Neural & Neon identity; page backdrop now solid"
       }
     ]
   }
