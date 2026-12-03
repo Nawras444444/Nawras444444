@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "color-boxes-3d/index.html"
+        ],
+        "createdAt": "2026-12-03T01:16:06.729Z",
+        "reason": "User's prompt explicitly specifies 24px radius plus border-bottom: 10px solid darker shade for 3D tile depth"
+      }
+    ]
+  }
+}
