@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "love-brain/index.html"
+        ],
+        "createdAt": "2026-12-04T18:13:03.002Z",
+        "reason": "user spec section 1.2/5 explicitly requires gradient keyword text (تدرج لوني)"
+      }
+    ]
+  }
+}

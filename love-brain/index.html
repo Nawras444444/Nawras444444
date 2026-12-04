@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شرح كل مرحلة يمر بها عقلك عندما تقع في الحب</title>
+<style>
+@font-face{font-family:Alexandria;font-weight:100 900;font-display:block;src:url(assets/fonts/alexandria-arabic.woff2) format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Alexandria;font-weight:100 900;font-display:block;src:url(assets/fonts/alexandria-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--g:#2A5C48;--a:#E69D35;--r:#C92A42;--k:#111111;--c:#F7F1E1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;overflow:hidden;font-family:Alexandria,Cairo,sans-serif}
+#wrap{position:absolute;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#fff;transform-origin:0 0}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#media{z-index:0}
+#bar,#card,#badge,#cap{z-index:5}
+#flash{z-index:10}
+/* asset layers: every layer is opaque & full-bleed, so transitions only clip whole layers */
+.layer{display:none;will-change:transform,clip-path}
+.layer.scene img{width:1080px;height:1920px;object-fit:cover;display:block}
+.layer .ht{background:radial-gradient(rgba(17,17,17,.10) 1.3px,transparent 1.6px) 0 0/7px 7px;mix-blend-mode:multiply}
+.layer .shade{background:linear-gradient(to bottom,rgba(17,17,17,.62) 0,rgba(17,17,17,0) 330px,rgba(17,17,17,0) 52%,rgba(17,17,17,.82) 88%,rgba(17,17,17,.9) 100%)}
+.layer.prop{background:#fff}
+.layer.prop .dots{background:radial-gradient(rgba(17,17,17,.07) 1.6px,transparent 2px) 0 0/22px 22px}
+.layer.prop .burst{left:-600px;top:-560px;width:2280px;height:2280px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(230,157,53,.16) 0 6deg,rgba(255,255,255,0) 6deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}
+.layer.prop .pw{position:absolute;left:70px;top:168px;width:940px;height:1124px}
+.layer.prop .pw img{width:100%;height:100%;display:block;mix-blend-mode:multiply}
+.miss{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:var(--c);font:900 44px Alexandria;
+  background:repeating-linear-gradient(135deg,var(--g) 0 40px,#234d3c 40px 80px);border:0}
+.miss b{font-size:30px;color:var(--a);direction:ltr}
+.edge{display:none;pointer-events:none}
+#fx,#flash{pointer-events:none}
+/* stage bar */
+#bar{position:absolute;left:85px;right:85px;top:42px;height:120px}
+#bar .line{position:absolute;left:39px;right:39px;top:34px;height:12px;background:var(--k);border-radius:6px;box-shadow:0 0 0 3px rgba(247,241,225,.7)}
+#bar .fill{position:absolute;right:0;top:0;bottom:0;width:0;background:var(--a);border-radius:6px}
+#bar .st{position:absolute;top:0;width:80px;margin-right:-40px;text-align:center}
+#bar .dot{width:80px;height:80px;border-radius:50%;background:var(--c);border:7px solid var(--k);display:flex;align-items:center;justify-content:center;
+  font:900 38px Alexandria;color:var(--k);box-shadow:5px 6px 0 rgba(17,17,17,.55)}
+#bar .lbl{position:absolute;top:88px;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 25px Alexandria;color:var(--c);
+  -webkit-text-stroke:7px var(--k);paint-order:stroke fill}
+/* caption */
+#cap{position:absolute;left:85px;right:85px;bottom:270px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lead{display:inline-flex;align-items:center;gap:16px;background:var(--k);color:var(--c);font:900 42px/1.25 Alexandria;padding:10px 30px 14px;
+  border-bottom:7px solid var(--a);transform:skewX(-8deg);box-shadow:8px 8px 0 rgba(17,17,17,.35);margin-bottom:26px}
+.lead .num{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:var(--a);color:var(--k);font-size:40px}
+.main{font-weight:900;line-height:1.22;color:var(--c);width:910px}
+.ln{white-space:nowrap;font-size:104px;min-height:122px}
+.w{position:relative;display:inline-block}
+.w .s{position:absolute;left:0;top:0;color:var(--k);-webkit-text-stroke:18px var(--k);text-shadow:0 10px 0 var(--k)}
+.w .f{position:relative}
+.kg{position:relative;display:inline-block;isolation:isolate}
+.kg .w .f{background:linear-gradient(180deg,#FFE7AE 8%,#F2AE45 48%,#D9822A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tone-r .kg .w .f{background-image:linear-gradient(180deg,#FFC0C8 8%,#F0566C 48%,#C92A42 100%)}
+.tone-g .kg .w .f{background-image:linear-gradient(180deg,#E3FFF0 8%,#8FD9B4 48%,#4E9C7A 100%)}
+.kg svg{position:absolute;left:-2%;width:104%;bottom:-30px;height:30px;z-index:-1;overflow:visible}
+/* ui row */
+#card{position:absolute;left:85px;top:1130px;display:none;direction:ltr;text-align:left}
+.cd{background:var(--k);color:var(--c);border-radius:20px;padding:20px 28px;min-width:430px;max-width:700px;box-shadow:10px 10px 0 rgba(17,17,17,.35);
+  border:4px solid var(--c);font-family:Alexandria}
+.cd .lb{font:700 22px Alexandria;letter-spacing:4px;color:#bdb5a0;display:flex;align-items:center;gap:10px}
+.cd .lb i{width:14px;height:14px;border-radius:50%;background:var(--r);display:inline-block}
+.cd .val{font:900 52px/1.15 Alexandria;margin-top:6px;white-space:nowrap}
+.cd .barw{height:16px;background:#333;border-radius:8px;margin-top:12px;overflow:hidden}
+.cd .barw div{height:100%;border-radius:8px}
+#badge{position:absolute;right:85px;top:1120px;width:160px;height:160px;display:none}
+.notif{position:absolute;left:0;top:-96px;background:var(--c);color:var(--k);border:4px solid var(--k);border-radius:40px;padding:10px 26px;
+  font:900 30px Alexandria;white-space:nowrap;box-shadow:6px 6px 0 rgba(17,17,17,.4);display:flex;gap:12px;align-items:center}
+/* player chrome */
+#ctl{position:fixed;left:0;right:0;bottom:0;height:64px;background:#161616;display:flex;align-items:center;gap:12px;padding:0 16px;direction:ltr;color:#ddd;font:600 14px Alexandria}
+#ctl button{background:var(--a);border:0;border-radius:8px;width:44px;height:40px;font-size:18px;cursor:pointer;color:#111}
+#ctl input{flex:1;accent-color:var(--a)}
+#ctl span{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+#start{position:fixed;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);cursor:pointer;z-index:9}
+#start div{background:var(--a);color:#111;font:900 34px Alexandria;padding:22px 46px;border-radius:16px;border:5px solid #111;box-shadow:8px 8px 0 #000}
+body.render #ctl,body.render #start{display:none}
+body.render #wrap{inset:0}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="media" class="full"></div>
+  <div id="fx" class="full"></div>
+  <div id="edgeK" class="full edge" style="background:#111"></div>
+  <div id="edgeA" class="full edge" style="background:#E69D35"></div>
+  <div id="bar"><div class="line"><div class="fill"></div></div></div>
+  <div id="card"></div>
+  <svg id="badge" viewBox="0 0 160 160"></svg>
+  <div id="cap"></div>
+  <div id="flash" class="full" style="background:#fff;opacity:0"></div>
+</div></div>
+<div id="ctl">
+  <button id="bPlay" title="Play / Pause">▶</button>
+  <button id="bRe" title="Replay">↺</button>
+  <input id="scrub" type="range" min="0" value="0" step="1">
+  <span id="tm">0:00 / 0:00</span>
+</div>
+<div id="start"><div>▶ تشغيل الفيديو</div></div>
+<audio id="vo" src="assets/voiceover.mp3" preload="auto"></audio>
+<script>
+'use strict';
+const FPS = 30, DUR = 117.5, N = Math.round(DUR * FPS);
+const STAGES = [[11.12, 34.46], [34.46, 59.0], [59.0, 81.34], [81.34, 108.1]];
+const STAGE_NAMES = ['الدُّوبَامِين', 'السِّيرُوتُونِين', 'الأُوكْسِيتُوسِين', 'الوَعْي'];
+
+/* ---------- visual timeline (times = voiceover seconds, from transcript) ---------- */
+const SHOTS = [
+  {t: 0,      a: ['s01', 'p01'], icon: 'brain', tr: 'flash'},
+  {t: 11.12,  a: ['s02', 'p06'], icon: 'eye', tr: 'whip'},
+  {t: 14.64,  a: ['p04', 's04'], icon: 'bolt', card: {type: 'scan', at: .5, name: 'DOPAMINE', from: 0, to: 300, fmt: v => '+' + v + '%', col: '#E69D35', bar: [0, 1]}},
+  {t: 20.98,  a: ['s05', 'p02'], icon: 'ecg', fx: 'shake', card: {type: 'bpm', at: .3}},
+  {t: 24.12,  a: ['s03', 'p03', 's06', 'p05'], icon: 'lens', fx: 'focus', card: {type: 'status', at: 5.3, lb: 'SLEEP TRACKER', val: 'SLEEP: 03:00 AM', col: '#E69D35'}},
+  {t: 34.46,  a: ['s08', 'p08', 's07'], icon: 'down', tr: 'whip', card: {type: 'scan', at: 6.2, name: 'SEROTONIN', from: 0, to: -40, fmt: v => v + '%', col: '#C92A42', bar: [1, .6]}},
+  {t: 45.86,  a: ['s12', 'p07', 'p09'], icon: 'inf', card: {type: 'ring', at: .4}},
+  {t: 51.16,  a: ['p11', 's09'], icon: 'lock', card: {type: 'status', at: .5, lb: 'NEURO-DIAGNOSTIC', val: 'PREFRONTAL CORTEX: PAUSED', col: '#C92A42', ding: 1}},
+  {t: 54.10,  a: ['s10', 'p10', 's11', 'p12'], icon: 'glasses', fx: 'glint'},
+  {t: 59.00,  a: ['s13', 'p13', 'p17'], icon: 'mol', tr: 'whip', card: {type: 'scan', at: 1.0, name: 'OXYTOCIN:', val: 'ACTIVE', col: '#E69D35', bar: [0, 1]}},
+  {t: 68.32,  a: ['s14', 's15', 'p15'], icon: 'shield', card: {type: 'bars', at: 3.1}},
+  {t: 75.60,  a: ['s16', 'p14', 'p16', 'p18'], icon: 'net', kb: 'pull'},
+  {t: 81.34,  a: ['s17', 'p19', 'p21'], icon: 'sun', tr: 'whip', fx: 'fog', card: {type: 'status', at: 4.2, lb: 'TIMELINE', val: '12 – 24 MONTHS LATER', col: '#8FD9B4'}},
+  {t: 93.26,  a: ['s18', 'p20'], icon: 'scale', card: {type: 'status', at: .6, lb: 'SYSTEM STATUS', val: 'LOGIC + EMOTION: BALANCED ✅', col: '#8FD9B4', ding: 1}},
+  {t: 97.92,  a: ['s19', 's20', 'p23', 'p24', 'p22'], icon: 'compass'},
+  {t: 108.10, a: ['s21', 's22', 's23', 's24'], cuts: [108.1, 110.2, 112.3, 114.44], icon: 'compass', card: {type: 'cta', at: 6.4}},
+];
+const STAGE_SHOT = {1: 1, 5: 2, 9: 3, 12: 4};   // shot index -> stage number it opens
+
+/* ---------- captions: *keyword* marks the gradient words, | breaks the line ---------- */
+const CAPS = [
+  {t: 0,      lead: 'عِنْدَمَا تَقَعُ فِي الحُبِّ', main: 'أَنْتَ *لَا تَخْتَارُ*|ذَلِكَ *بِعَقْلِكَ*'},
+  {t: 3.40,   lead: 'بَلْ تَتَعَرَّضُ لِـ', main: 'عَمَلِيَّةِ *اخْتِطَافٍ*|*كِيمْيَائِيَّةٍ* دَاخِلَ *دِمَاغِكَ*!'},
+  {t: 8.32,   lead: 'تَمُرُّ بِـ', main: '*أَرْبَعِ مَرَاحِلَ*|صَادِمَةٍ!'},
+  {t: 11.12,  lead: 'المَرْحَلَةُ الأُولَى', num: 1, main: '*صَدْمَةُ الدُّوبَامِينِ*|وَالانْجِذَابُ المُفَاجِئُ'},
+  {t: 14.64,  lead: 'فِي لَحْظَةِ الانْتِبَاهِ يَضُخُّ دِمَاغُكَ', main: '*الدُّوبَامِينَ*|وَ*الأَدْرِينَالِينَ* بِقُوَّةٍ'},
+  {t: 20.98,  lead: 'فَجْأَةً', main: 'تَتَّسِعُ *حَدَقَتَاكَ*|وَيَتَسَارَعُ *نَبْضُكَ*'},
+  {t: 24.12,  lead: 'رُؤْيَتُكَ تَتَحَوَّلُ إِلَى', main: '*عَدَسَةٍ ضَيِّقَةٍ*|لَا تَرَى *سِوَاهُ*'},
+  {t: 29.34,  lead: 'طَاقَةٌ مُفَاجِئَةٌ', main: 'تَمْنَعُكَ حَتَّى|مِنَ *النَّوْمِ*'},
+  {t: 34.46,  lead: 'المَرْحَلَةُ الثَّانِيَةُ', num: 2, tone: 'r', main: '*انْخِفَاضُ السِّيرُوتُونِينِ*|وَ*الهَوَسُ* العَاطِفِيُّ'},
+  {t: 38.78,  lead: 'هُنَا يَحْدُثُ الأَغْرَبُ', tone: 'r', main: '*سِيرُوتُونِينُ* مُنْخَفِضٌ|يُشْبِهُ *الوَسْوَاسَ القَهْرِيَّ*'},
+  {t: 45.86,  lead: 'يَسْتَحْوِذُ عَلَى', tone: 'r', main: 'أَكْثَرَ مِنْ *80%*|مِنْ *تَفْكِيرِكَ اليَوْمِيِّ*'},
+  {t: 51.16,  lead: 'وَفَجْأَةً', tone: 'r', main: 'يَتَوَقَّفُ *الجُزْءُ المَنْطِقِيُّ*|مُؤَقَّتاً عَنِ العَمَلِ'},
+  {t: 54.10,  lead: 'فَتَضَعُ', tone: 'r', main: '*نَظَّارَةً وَرْدِيَّةً*|تُعْمِيكَ عَنْ *عُيُوبِهِ*'},
+  {t: 59.00,  lead: 'المَرْحَلَةُ الثَّالِثَةُ', num: 3, main: '*الأُوكْسِيتُوسِينُ*|وَ*التَّعَلُّقُ العَمِيقُ*'},
+  {t: 63.28,  lead: 'بَعْدَ أَشْهُرٍ', main: 'تَهْدَأُ *عَاصِفَةُ الدُّوبَامِينِ*|وَيَبْدَأُ *الأُوكْسِيتُوسِينُ*'},
+  {t: 68.32,  lead: 'بِمُجَرَّدِ وُجُودِهِ بِجَانِبِكَ', main: 'يَتَحَوَّلُ الانْدِفَاعُ إِلَى *أَمَانٍ*|وَيَنْخَفِضُ *التَّوَتُّرُ*'},
+  {t: 75.60,  lead: 'مَعَ الوَقْتِ', main: 'تَتَشَابَكُ *مَسَارَاتُكَ العَصَبِيَّةُ*|لِيُصْبِحَ جُزْءاً مِنْ *اسْتِقْرَارِكَ*'},
+  {t: 81.34,  lead: 'المَرْحَلَةُ الرَّابِعَةُ', num: 4, tone: 'g', main: '*انْقِشَاعُ الضَّبَابِ*|وَ*الاخْتِيَارُ الوَاعِي*'},
+  {t: 85.56,  lead: 'بَعْدَ عَامٍ إِلَى عَامَيْنِ', tone: 'g', main: 'يَزُولُ *التَّخْدِيرُ*|وَيَعُودُ *عَقْلُكَ المَنْطِقِيُّ*'},
+  {t: 93.26,  lead: 'فَجْأَةً', tone: 'g', main: 'تَرَى الشَّخْصَ *عَلَى حَقِيقَتِهِ*|بِلَا *مِثَالِيَّةٍ زَائِفَةٍ*'},
+  {t: 97.92,  lead: 'وَهُنَا فَقَطْ يَبْدَأُ', main: '*الحُبُّ*|*الحَقِيقِيُّ*'},
+  {t: 101.18, lead: 'لَمْ يَعُدْ تَفَاعُلاً كِيمْيَائِيّاً', main: 'بَلْ *قَرَارٌ وَاعٍ*|تَخْتَارُهُ *كُلَّ يَوْمٍ*'},
+  {t: 108.10, lead: 'أَخْبِرْنِي بِصِدْقٍ', main: '*أَيُّ مَرْحَلَةٍ*|مَرَرْتَ بِهَا؟'},
+  {t: 114.44, lead: 'اكْتُبْ رَقْمَ المَرْحَلَةِ', main: '*فِي التَّعْلِيقَاتِ*|👇'},
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eio = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const eout = p => 1 - Math.pow(1 - p, 3);
+const back = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const seg = (t, a, d) => clamp((t - a) / d);
+
+/* flat cut list */
+const CUTS = [];
+SHOTS.forEach((s, si) => {
+  const end = si + 1 < SHOTS.length ? SHOTS[si + 1].t : DUR;
+  const cuts = s.cuts || s.a.map((_, i) => s.t + (end - s.t) * i / s.a.length);
+  s.end = end;
+  s.a.forEach((id, i) => CUTS.push({id, t: cuts[i], end: i + 1 < cuts.length ? cuts[i + 1] : end, si, i, n: CUTS.length}));
+});
+SHOTS.forEach((s, i) => { if (s.card) s.card.t0 = s.t + s.card.at; });
+
+/* sound events (used live by Web Audio and offline by the MP4 mixer) */
+const EVENTS = [{t: 0, k: 'whooshBig'}];
+CUTS.forEach(c => { if (c.n) EVENTS.push({t: c.t, k: c.i ? 'pop' : (STAGE_SHOT[c.si] ? 'whooshBig' : 'whoosh')}); });
+SHOTS.forEach(s => {
+  if (!s.card) return;
+  EVENTS.push({t: s.card.t0, k: s.card.ding ? 'ding' : 'pop2'});
+  if (s.card.type === 'ring') EVENTS.push({t: s.card.t0 + 1.3, k: 'ding'});
+  if (s.card.type === 'cta') [0, 1, 2, 3].forEach(i => EVENTS.push({t: s.card.t0 + .25 + i * .22, k: 'pop'}));
+});
+for (let t = 21.1, iv = .78; t < 24.0; t += iv, iv = Math.max(.42, iv * .88)) EVENTS.push({t, k: 'beat'});
+EVENTS.push({t: 114.6, k: 'chime'});
+EVENTS.sort((a, b) => a.t - b.t);
+window.EVENTS = EVENTS;
+
+/* ---------- build DOM ---------- */
+const media = $('media'), layers = {};
+function mkLayer(id) {
+  const scene = id[0] === 's', L = document.createElement('div');
+  L.className = 'full layer ' + (scene ? 'scene' : 'prop');
+  const src = `assets/${scene ? 'scenes' : 'props'}/${id}.jpg`;
+  L.innerHTML = scene
+    ? `<img src="${src}" alt=""><div class="full ht"></div><div class="full shade"></div>`
+    : `<div class="full dots"></div><div class="burst" style="position:absolute"></div><div class="pw"><img src="${src}" alt=""></div><div class="full shade" style="opacity:.0"></div>`;
+  const img = L.querySelector('img');
+  img.onerror = () => {   // fallback: styled placeholder naming the missing file
+    const box = scene ? L : L.querySelector('.pw');
+    img.remove();
+    const m = document.createElement('div');
+    m.className = 'miss ' + (scene ? 'full' : '');
+    if (!scene) m.style.cssText = 'position:absolute;inset:0;border-radius:30px';
+    m.innerHTML = `<div>${scene ? 'مشهد' : 'عنصر'} ${id.slice(1)}</div><b>${src}</b>`;
+    box.prepend(m);
+  };
+  media.appendChild(L);
+  layers[id] = L;
+}
+CUTS.forEach(c => layers[c.id] || mkLayer(c.id));
+
+const bar = $('bar'), fill = bar.querySelector('.fill'), dots = [];
+for (let i = 0; i < 4; i++) {
+  const st = document.createElement('div');
+  st.className = 'st';
+  st.style.right = (i / 3 * 100) + '%';
+  st.innerHTML = `<div class="dot">${i + 1}</div><div class="lbl">${STAGE_NAMES[i]}</div>`;
+  bar.appendChild(st);
+  dots.push(st.firstChild);
+}
+
+/* ---------- captions ---------- */
+const cap = $('cap');
+let capIdx = -1, capWords = [], capGroups = [];
+function buildCap(i) {
+  const c = CAPS[i];
+  cap.className = c.tone ? 'tone-' + c.tone : '';
+  const lines = c.main.split('|').map(line =>
+    line.split(/(\*[^*]+\*)/).filter(Boolean).map(part => {
+      const k = part[0] === '*', words = part.replace(/\*/g, '').trim().split(/\s+/).filter(Boolean)
+        .map(w => `<span class="w"><span class="s">${w}</span><span class="f">${w}</span></span>`).join(' ');
+      if (!words) return part;
+      if (!k) return (/^\s/.test(part) ? ' ' : '') + words + (/\s$/.test(part) ? ' ' : '');
+      return `<span class="kg">${words}<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M3 14 C 28 7, 66 5, 97 11" pathLength="1" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span>`;
+    }).join('')
+  );
+  cap.innerHTML = `<div class="lead">${c.num ? `<span class="num">${c.num}</span>` : ''}<span>${c.lead}</span></div>` +
+    `<div class="main">${lines.map(l => `<div class="ln">${l}</div>`).join('')}</div>`;
+  cap.querySelectorAll('.ln').forEach(ln => {     // autofit long lines into the 910px safe width
+    const w = ln.scrollWidth;
+    if (w > 900) ln.style.fontSize = Math.floor(104 * 900 / w) + 'px';
+  });
+  const col = c.tone === 'r' ? '#E69D35' : '#C92A42';
+  capWords = [...cap.querySelectorAll('.w')];
+  capGroups = [...cap.querySelectorAll('.kg')].map(g => {
+    const p = g.querySelector('path');
+    p.setAttribute('stroke', col); p.setAttribute('stroke-width', '16'); p.setAttribute('stroke-dasharray', '1');
+    return {p, last: capWords.indexOf([...g.querySelectorAll('.w')].pop())};
+  });
+}
+function drawCap(t) {
+  let i = 0;
+  while (i + 1 < CAPS.length && CAPS[i + 1].t <= t) i++;
+  if (i !== capIdx) { capIdx = i; buildCap(i); }
+  const c = CAPS[i], u = t - c.t, next = i + 1 < CAPS.length ? CAPS[i + 1].t : DUR + 1;
+  const lead = cap.firstChild, le = back(seg(u, 0, .32));
+  lead.style.opacity = clamp(seg(u, 0, .2));
+  lead.style.transform = `skewX(-8deg) translateY(${(1 - le) * 30}px) scale(${.7 + .3 * le})`;
+  const n = capWords.length, step = Math.min(.1, .85 / n), wt = i => .18 + i * step;
+  capWords.forEach((w, k) => {
+    const p = seg(u, wt(k), .3), e = back(p);
+    w.style.opacity = clamp(p * 2.2);
+    w.style.transform = `translateY(${(1 - e) * 46}px) scale(${.55 + .45 * e})`;
+  });
+  capGroups.forEach(g => g.p.setAttribute('stroke-dashoffset', 1 - eio(seg(u, wt(g.last) + .2, .45))));
+  const out = seg(t, next - .16, .16);
+  cap.style.opacity = 1 - out;
+  cap.style.transform = `translateY(${-out * 24}px)`;
+}
+
+/* ---------- icons (100x100 space) ---------- */
+const S = 'fill="none" stroke="#F7F1E1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';
+const ICONS = {
+  brain: u => `<path ${S} d="M50 20 C35 15 22 25 24 38 C14 42 14 58 24 62 C24 75 38 82 50 76 C62 82 76 75 76 62 C86 58 86 42 76 38 C78 25 65 15 50 20 Z M50 20 V76 M35 40 C42 43 42 50 35 53 M65 40 C58 43 58 50 65 53"/><circle cx="50" cy="48" r="${6 + 4 * Math.abs(Math.sin(u * 5))}" fill="#E69D35"/>`,
+  eye: u => `<path ${S} d="M8 50 C28 20 72 20 92 50 C72 80 28 80 8 50 Z"/><circle cx="50" cy="50" r="18" fill="#E69D35"/><circle cx="50" cy="50" r="${5 + 9 * eout(clamp(u / 1.5))}" fill="#111"/>`,
+  bolt: u => `<path d="M56 8 L26 56 H48 L40 92 L74 40 H52 Z" fill="${Math.sin(u * 14) > 0 ? '#E69D35' : '#F7F1E1'}" stroke="#111" stroke-width="3"/>`,
+  ecg: u => `<path ${S} d="M6 55 H28 L36 32 L46 78 L56 22 L64 55 H94" stroke-dasharray="190" stroke-dashoffset="${190 - (u * 160 % 380)}" stroke="#E69D35"/>`,
+  lens: u => { const r = 34 - 10 * eio(clamp(u / 4)); return `<circle cx="50" cy="50" r="${r}" ${S}/><circle cx="50" cy="50" r="7" fill="#E69D35"/><path ${S} d="M50 4 V20 M50 80 V96 M4 50 H20 M80 50 H96"/>`; },
+  down: u => `<g transform="translate(0 ${6 * Math.sin(u * 6)})"><path d="M50 14 V74 M26 52 L50 78 L74 52" fill="none" stroke="#C92A42" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  inf: u => `<path ${S} d="M50 50 C40 30 14 30 14 50 C14 70 40 70 50 50 C60 30 86 30 86 50 C86 70 60 70 50 50 Z"/><path d="M50 50 C40 30 14 30 14 50 C14 70 40 70 50 50 C60 30 86 30 86 50 C86 70 60 70 50 50 Z" fill="none" stroke="#C92A42" stroke-width="7" stroke-dasharray="30 200" stroke-dashoffset="${-u * 140}" stroke-linecap="round"/>`,
+  lock: u => { const o = 8 * (1 - eout(clamp(u / .7))); return `<rect x="26" y="46" width="48" height="38" rx="6" fill="#C92A42" stroke="#F7F1E1" stroke-width="5"/><path ${S} d="M36 ${46 - o} V34 C36 16 64 16 64 34 V${46 - o}"/><circle cx="50" cy="64" r="5" fill="#111"/>`; },
+  glasses: u => `<circle cx="30" cy="52" r="17" fill="#C92A42" stroke="#F7F1E1" stroke-width="5"/><circle cx="70" cy="52" r="17" fill="#C92A42" stroke="#F7F1E1" stroke-width="5"/><path ${S} d="M47 50 C50 46 50 46 53 50 M13 48 L6 40 M87 48 L94 40"/><path d="M${18 + (u * 50 % 70)} 40 l8 -6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  mol: u => { const pts = [0, 1, 2, 3, 4, 5].map(i => [50 + 28 * Math.cos(i * Math.PI / 3 + u), 50 + 28 * Math.sin(i * Math.PI / 3 + u)]); return `<path ${S} d="M${pts.map(p => p.join(' ')).join(' L')} Z"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="${i % 2 ? '#E69D35' : '#8FD9B4'}" stroke="#111" stroke-width="2"/>`).join('')}<circle cx="50" cy="50" r="9" fill="#E69D35"/>`; },
+  shield: u => `<path d="M50 10 L84 22 V46 C84 68 68 82 50 90 C32 82 16 68 16 46 V22 Z" fill="#2A5C48" stroke="#F7F1E1" stroke-width="5"/><path d="M34 50 L46 62 L68 38" fill="none" stroke="#E69D35" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - eout(clamp(u / .8))}"/>`,
+  net: u => { const P = [[20, 30], [50, 18], [80, 32], [30, 70], [70, 72], [50, 48]], E = [[0, 5], [1, 5], [2, 5], [3, 5], [4, 5], [0, 1], [1, 2], [3, 4], [0, 3], [2, 4]]; return E.map(([a, b], i) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${i % 2 ? '#E69D35' : '#8FD9B4'}" stroke-width="4" stroke-dasharray="60" stroke-dashoffset="${60 - 60 * clamp(u * 1.5 - i * .1)}"/>`).join('') + P.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#F7F1E1"/>`).join(''); },
+  sun: u => `<circle cx="50" cy="50" r="18" fill="#E69D35"/>${[...Array(8)].map((_, i) => { const a = i * Math.PI / 4 + u * .6, r1 = 26, r2 = 38 + 3 * Math.sin(u * 4 + i); return `<line x1="${50 + r1 * Math.cos(a)}" y1="${50 + r1 * Math.sin(a)}" x2="${50 + r2 * Math.cos(a)}" y2="${50 + r2 * Math.sin(a)}" stroke="#F7F1E1" stroke-width="6" stroke-linecap="round"/>`; }).join('')}`,
+  scale: u => { const a = 14 * Math.sin(u * 3) * Math.exp(-u * .8); return `<path ${S} d="M50 18 V84 M32 84 H68"/><g transform="rotate(${a} 50 28)"><path ${S} d="M16 28 H84"/><path d="M16 28 L8 50 H24 Z" fill="#C92A42" stroke="#F7F1E1" stroke-width="3"/><path d="M84 28 L76 50 H92 Z" fill="#8FD9B4" stroke="#F7F1E1" stroke-width="3"/></g>`; },
+  compass: u => { const a = 40 * Math.sin(u * 2.4) * Math.exp(-u * .5); return `<circle cx="50" cy="50" r="36" ${S}/><g transform="rotate(${a} 50 50)"><path d="M50 18 L58 50 L50 50 Z" fill="#E69D35"/><path d="M50 18 L42 50 L50 50 Z" fill="#C47A1E"/><path d="M50 82 L58 50 H42 Z" fill="#F7F1E1"/></g><circle cx="50" cy="50" r="5" fill="#111" stroke="#F7F1E1" stroke-width="2"/>`; },
+};
+const badge = $('badge');
+function drawBadge(sh, t) {
+  const u = t - sh.t, e = back(seg(u, .15, .4));
+  badge.style.display = 'block';
+  badge.style.transform = `scale(${e * (1 + .035 * Math.sin(u * 4))})`;
+  const ring = (u % 1.6) / 1.6;
+  badge.innerHTML = `<circle cx="80" cy="80" r="${58 + 22 * ring}" fill="none" stroke="#E69D35" stroke-width="4" opacity="${1 - ring}"/>` +
+    `<circle cx="80" cy="80" r="62" fill="#111" stroke="#E69D35" stroke-width="7"/>` +
+    `<circle cx="80" cy="80" r="74" fill="none" stroke="#111" stroke-width="5" stroke-dasharray="10 9" transform="rotate(${u * 40} 80 80)"/>` +
+    `<g transform="translate(36 36) scale(.88)">${ICONS[sh.icon](u)}</g>`;
+}
+
+/* ---------- ui cards ---------- */
+const card = $('card');
+let cardKey = '';
+function drawCard(sh, si, t) {
+  const c = sh.card;
+  if (!c || t < c.t0) { card.style.display = 'none'; cardKey = ''; return; }
+  const u = t - c.t0, k = si + '';
+  card.style.display = 'block';
+  const e = back(seg(u, 0, .4));
+  card.style.transform = `translateX(${(1 - e) * -160}px) scale(${.8 + .2 * e})`;
+  card.style.opacity = clamp(u / .15) * (1 - seg(t, sh.end - .15, .15));
+  if (c.type === 'scan') {
+    const p = eio(seg(u, .2, 1.1));
+    const v = c.val || c.fmt(Math.round(lerp(c.from, c.to, p)));
+    card.innerHTML = `<div class="cd"><div class="lb"><i style="opacity:${Math.sin(u * 8) > 0 ? 1 : .2}"></i>NEURO-SCAN</div>
+      <div class="val">${c.name} <span style="color:${c.col}">${v}</span></div>
+      <div class="barw"><div style="width:${lerp(c.bar[0], c.bar[1], p) * 100}%;background:${c.col}"></div></div></div>`;
+  } else if (c.type === 'bpm') {
+    const p = eio(seg(u, .2, 2.2)), v = Math.round(lerp(72, 135, p)), beat = 1 + .18 * Math.pow(Math.max(0, Math.sin(u * (5 + 6 * p))), 8);
+    card.innerHTML = `<div class="cd"><div class="lb"><i></i>HEART RATE</div>
+      <div class="val" style="display:flex;align-items:center;gap:18px"><span style="display:inline-block;transform:scale(${beat});color:#C92A42">❤</span>${v} <span style="color:#E69D35;font-size:34px">BPM</span></div>
+      <svg width="400" height="54" viewBox="0 0 400 54"><path d="M0 30 H60 L75 8 L90 50 L105 2 L118 30 H200 L215 8 L230 50 L245 2 L258 30 H400" fill="none" stroke="#C92A42" stroke-width="5" stroke-dasharray="120 400" stroke-dashoffset="${-u * 420}"/></svg></div>`;
+  } else if (c.type === 'status') {
+    const n = Math.floor(seg(u, .15, .9) * c.val.length);
+    card.innerHTML = `<div class="cd"><div class="lb"><i style="background:${c.col}"></i>${c.lb}</div>
+      <div class="val" style="color:${c.col};font-size:${c.val.length > 20 ? 40 : 52}px">${c.val.slice(0, n)}<span style="opacity:${Math.sin(u * 10) > 0 ? 1 : 0}">▌</span></div></div>`;
+  } else if (c.type === 'ring') {
+    const p = eio(seg(u, .2, 1.2)), v = Math.round(80 * p), C = 2 * Math.PI * 52, ne = back(seg(u, 1.3, .35));
+    card.innerHTML = `<div class="cd" style="display:flex;align-items:center;gap:22px;position:relative">
+      <svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="#333" stroke-width="16"/>
+      <circle cx="65" cy="65" r="52" fill="none" stroke="#C92A42" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C * v / 100} ${C}" transform="rotate(-90 65 65)"/>
+      <text x="65" y="77" text-anchor="middle" font-family="Alexandria" font-weight="900" font-size="34" fill="#F7F1E1">${v}%</text></svg>
+      <div><div class="lb"><i></i>THOUGHT SHARE</div><div class="val" style="font-size:40px">ONE PERSON</div></div>
+      ${u > 1.3 ? `<div class="notif" style="transform:scale(${ne});opacity:${clamp((u - 1.3) / .1)}">🔔 INTRUSIVE THOUGHT</div>` : ''}</div>`;
+  } else if (c.type === 'bars') {
+    const p = eio(seg(u, .3, 1.2));
+    card.innerHTML = `<div class="cd" style="display:flex;gap:26px;align-items:flex-end">
+      <div><div class="lb"><i style="background:#8FD9B4"></i>STRESS HORMONE</div><div class="val">CORTISOL <span style="color:#8FD9B4">-${Math.round(65 * p)}%</span></div></div>
+      <div style="display:flex;gap:14px;align-items:flex-end;height:110px">
+        <div style="width:44px;height:110px;background:#C92A42;border-radius:6px 6px 0 0"></div>
+        <div style="width:44px;height:${110 * (1 - .65 * p)}px;background:#8FD9B4;border-radius:6px 6px 0 0"></div></div></div>`;
+  } else if (c.type === 'cta') {
+    card.innerHTML = `<div class="cd" style="display:flex;gap:18px;align-items:center;background:#E69D35;color:#111;border-color:#111">
+      ${[1, 2, 3, 4].map(i => { const q = back(seg(u, .25 + (i - 1) * .22, .35)), j = Math.max(0, Math.sin((u - i * .3) * 4)) * 8; return `<div style="width:84px;height:84px;border-radius:50%;background:#111;color:#F7F1E1;font:900 44px Alexandria;display:flex;align-items:center;justify-content:center;transform:translateY(${-j}px) scale(${q})">${i}</div>`; }).join('')}
+      <div style="font:900 40px Alexandria;padding-left:6px">👇</div></div>`;
+  }
+}
+
+/* ---------- stage bar ---------- */
+function drawBar(t) {
+  let cur = 0, prog = 0;
+  STAGES.forEach(([a, b], i) => { if (t >= a) { cur = i + 1; prog = clamp((t - a) / (b - a)); } });
+  const finale = t >= STAGES[3][1];
+  fill.style.width = (cur ? ((cur - 1 + (finale ? 1 : prog)) / 3) * 100 : 0) + '%';
+  dots.forEach((d, i) => {
+    const n = i + 1;
+    let bg = '#F7F1E1', fg = '#111', sc = 1;
+    if (finale) {
+      const q = back(seg(t, STAGES[3][1] + .3 + i * .3, .35));
+      bg = q > .5 ? '#E69D35' : '#2A5C48'; fg = q > .5 ? '#111' : '#F7F1E1'; sc = 1 + .25 * Math.sin(Math.PI * clamp(q));
+    } else if (n < cur) { bg = '#2A5C48'; fg = '#F7F1E1'; }
+    else if (n === cur) {
+      const pop = back(seg(t, STAGES[i][0], .45));
+      bg = '#E69D35'; sc = 1 + .22 * pop * (1 + .04 * Math.sin(t * 6));
+    }
+    d.style.background = bg; d.style.color = fg; d.style.transform = `scale(${sc})`;
+  });
+}
+
+/* ---------- media + transitions ---------- */
+const fx = $('fx'), edgeK = $('edgeK'), edgeA = $('edgeA'), flash = $('flash');
+function placeLayer(c, t, extra) {
+  const L = layers[c.id], sh = SHOTS[c.si];
+  const p = clamp((t - c.t) / (c.end - c.t + .5));
+  const dir = c.n % 2 ? 1 : -1;
+  if (c.id[0] === 's') {
+    const s = sh.kb === 'pull' && c.i === 0 ? lerp(1.22, 1.04, eout(p)) : (c.si === SHOTS.length - 1 && c.i === 3 ? lerp(1.02, 1.16, p) : lerp(1.05, 1.17, p));
+    L.querySelector('img').style.transform = `translate(${dir * 26 * (p - .5)}px, ${-14 * p}px) scale(${s})`;
+    L.querySelector('img').style.transformOrigin = '50% 42%';
+  } else {
+    const pw = L.querySelector('.pw'), u = t - c.t;
+    pw.style.transform = `translateY(${8 * Math.sin(u * 1.8)}px) scale(${lerp(.96, 1.05, p)}) rotate(${dir * .8 * Math.sin(u * 1.1)}deg)`;
+    L.querySelector('.burst').style.transform = `rotate(${dir * u * 9}deg)`;
+  }
+  L.style.display = 'block';
+  L.style.zIndex = extra.z;
+  L.style.clipPath = extra.clip || 'none';
+  L.style.transform = extra.tf || 'none';
+  L.style.filter = extra.filter || 'none';
+}
+function drawMedia(t) {
+  let i = 0;
+  while (i + 1 < CUTS.length && CUTS[i + 1].t <= t) i++;
+  const c = CUTS[i], prev = CUTS[i - 1], sh = SHOTS[c.si];
+  const tr = c.i === 0 ? (sh.tr || 'wipe') : 'wipe', TR = tr === 'whip' ? .42 : .38, u = t - c.t;
+  for (const id in layers) if (id !== c.id && (!prev || id !== prev.id)) layers[id].style.display = 'none';
+  edgeK.style.display = edgeA.style.display = 'none';
+  flash.style.opacity = tr === 'flash' ? 1 - eout(seg(u, 0, .45)) : 0;
+  if (prev && u < TR && tr !== 'flash') {
+    const e = eio(u / TR);
+    if (tr === 'whip') {
+      const b = 22 * Math.sin(Math.PI * e);
+      placeLayer(prev, t, {z: 1, tf: `translateX(${e * 1080}px)`, filter: `blur(${b}px)`});
+      placeLayer(c, t, {z: 2, tf: `translateX(${(e - 1) * 1080}px)`, filter: `blur(${b}px)`});
+    } else {
+      const s = e * 1800, P = (a, b) => `polygon(${-900}px 0, ${s + a}px 0, ${s + a - 720}px 1920px, ${-900}px 1920px${b ? `, ${-900}px 0` : ''})`;
+      placeLayer(prev, t, {z: 1});
+      placeLayer(c, t, {z: 2, clip: P(0)});
+      edgeA.style.display = edgeK.style.display = 'block';
+      edgeA.style.clipPath = `polygon(${s}px 0, ${s + 46}px 0, ${s - 674}px 1920px, ${s - 720}px 1920px)`;
+      edgeK.style.clipPath = `polygon(${s + 46}px 0, ${s + 62}px 0, ${s - 658}px 1920px, ${s - 674}px 1920px)`;
+      edgeA.style.zIndex = edgeK.style.zIndex = 3;
+    }
+  } else {
+    placeLayer(c, t, {z: 2});
+  }
+  /* per-shot fx */
+  let st = '';
+  media.style.transform = 'none';
+  const su = t - sh.t;
+  if (sh.fx === 'shake') {
+    const k = 7 + 5 * Math.pow(Math.max(0, Math.sin(su * 9)), 6);
+    media.style.transform = `translate(${k * Math.sin(t * 53)}px, ${k * Math.cos(t * 41)}px) rotate(${.25 * Math.sin(t * 37)}deg)`;
+    st = `background:radial-gradient(circle at 50% 45%, rgba(201,42,66,0) 55%, rgba(201,42,66,${.35 * Math.pow(Math.max(0, Math.sin(su * 9)), 4)}) 100%)`;
+  } else if (sh.fx === 'focus' && c.i === 0) {
+    const R = lerp(820, 330, eio(clamp((t - c.t) / 2.4)));
+    const m = `radial-gradient(circle at 50% 40%, transparent ${R}px, #000 ${R + 230}px)`;
+    st = `background:rgba(17,17,17,.6);-webkit-mask:${m};mask:${m};backdrop-filter:blur(9px)`;
+  } else if (sh.fx === 'glint') {
+    const g = ((t - c.t) / 1.1) * 160 - 30;
+    st = `background:linear-gradient(115deg, rgba(255,255,255,0) ${g - 8}%, rgba(255,255,255,.5) ${g}%, rgba(255,255,255,0) ${g + 8}%), rgba(201,42,66,.12)`;
+  } else if (sh.fx === 'fog' && c.i < 2) {
+    const Y = lerp(-200, 2100, eio(clamp((t - c.t) / 2.6)));
+    const m = `linear-gradient(to bottom, transparent ${Y - 40}px, #000 ${Y + 160}px)`;
+    st = `background:linear-gradient(to bottom, rgba(230,157,53,0) ${Y - 14}px, rgba(230,157,53,.95) ${Y - 4}px, rgba(255,255,255,.9) ${Y + 4}px, rgba(247,241,225,.82) ${Y + 120}px);-webkit-mask:${m};mask:${m};backdrop-filter:blur(12px)`;
+  }
+  fx.style.cssText = st;
+  fx.style.zIndex = 4;
+  return {sh, si: c.si};
+}
+
+/* ---------- frame renderer (deterministic: everything derives from t) ---------- */
+function renderAt(t) {
+  const {sh, si} = drawMedia(t);
+  drawBar(t);
+  drawCap(t);
+  drawBadge(sh, t);
+  drawCard(sh, si, t);
+}
+window.renderFrame = f => renderAt(f / FPS);
+
+/* ---------- Web Audio SFX (no music) ---------- */
+let AC = null, noiseBuf = null;
+function audioInit() {
+  if (AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function tone(f0, f1, dur, vol, type = 'sine', delay = 0) {
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + .05);
+}
+function whoosh(dur, vol) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime;
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2800, t + dur * .55); f.frequency.exponentialRampToValueAtTime(500, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .5); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f).connect(g).connect(AC.destination); s.start(t); s.stop(t + dur);
+}
+const SFX = {
+  pop: () => tone(900, 260, .09, .18),
+  pop2: () => tone(1300, 420, .11, .16, 'triangle'),
+  whoosh: () => whoosh(.35, .22),
+  whooshBig: () => whoosh(.55, .32),
+  ding: () => { tone(1318, 1310, 1.0, .14); tone(1976, 1970, .8, .08); },
+  beat: () => { tone(70, 40, .16, .5); tone(62, 38, .14, .38, 'sine', .17); },
+  chime: () => [0, .12, .24, .36].forEach((d, i) => tone([784, 988, 1175, 1568][i], [784, 988, 1175, 1568][i] * .99, .7, .1, 'sine', d)),
+};
+
+/* ---------- player ---------- */
+const vo = $('vo'), scrub = $('scrub'), tm = $('tm'), bPlay = $('bPlay');
+let voOK = false, playing = false, clock0 = 0, startT = 0, lastT = 0, curF = 0;
+vo.addEventListener('canplaythrough', () => voOK = true);
+vo.addEventListener('error', () => voOK = false);
+scrub.max = N - 1;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function now() { return voOK && playing ? vo.currentTime : startT + (performance.now() - clock0) / 1000; }
+function show(f) {
+  curF = Math.max(0, Math.min(N - 1, f));
+  renderAt(curF / FPS);
+  scrub.value = curF; tm.textContent = fmt(curF / FPS) + ' / ' + fmt(DUR);
+}
+function play() {
+  audioInit(); AC.resume();
+  if (curF >= N - 1) show(0);
+  startT = curF / FPS; lastT = startT; clock0 = performance.now(); playing = true;
+  if (voOK) { vo.currentTime = startT; vo.play().catch(() => voOK = false); }
+  bPlay.textContent = '❚❚'; $('start').style.display = 'none';
+  requestAnimationFrame(tick);
+}
+function pause() { playing = false; vo.pause(); bPlay.textContent = '▶'; }
+function tick() {
+  if (!playing) return;
+  const t = now();
+  EVENTS.forEach(e => { if (e.t > lastT && e.t <= t) SFX[e.k](); });
+  lastT = t;
+  if (t >= DUR) { show(N - 1); pause(); return; }
+  show(Math.floor(t * FPS));
+  requestAnimationFrame(tick);
+}
+bPlay.onclick = () => playing ? pause() : play();
+$('bRe').onclick = () => { pause(); show(0); play(); };
+$('start').onclick = play;
+scrub.oninput = () => { const was = playing; pause(); show(+scrub.value); if (was) play(); };
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); } });
+
+function fit() {
+  const st = $('stage'), W = innerWidth, H = innerHeight - (document.body.classList.contains('render') ? 0 : 64);
+  if (document.body.classList.contains('render')) { st.style.transform = 'none'; return; }
+  const k = Math.min(W / 1080, H / 1920);
+  st.style.transform = `scale(${k})`;
+  st.style.left = (W - 1080 * k) / 2 + 'px'; st.style.top = (H - 1920 * k) / 2 + 'px';
+  st.style.position = 'fixed';
+}
+if (location.search.includes('render')) document.body.classList.add('render');
+addEventListener('resize', fit); fit();
+
+/* ready when fonts + every image are decoded (render harness waits on this) */
+Promise.all([document.fonts.load('900 100px Alexandria', 'عربي'), document.fonts.load('700 22px Alexandria', 'ABC'), document.fonts.ready,
+  ...[...document.images].map(im => im.decode().catch(() => {}))]).then(() => { show(0); window.ready = true; });
+</script>
+</body>
+</html>
