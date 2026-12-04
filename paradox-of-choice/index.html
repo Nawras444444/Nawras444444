@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفارقة الاختيار: لماذا يشلك كثرة الخيارات؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear TikTok explainer in manhwa comic style
+   IDEA: a vertical manhwa strip that plays itself like a TikTok
+   PICTURE: full-bleed cel-shaded panels + framed prop cards + karaoke subtitles
+   COLOUR and TYPE: cobalt #1D4ED8, navy #0F172A, gold #FBBF24, slate #E2E8F0 / skin #D9A78B; Alexandria 900/700
+   LAYOUT: 1080x1920 stage; title zone on top, panel in the middle, subtitles above the TikTok safe area */
+:root{--blue:#1D4ED8;--navy:#0F172A;--gold:#FBBF24;--slate:#E2E8F0;--skin:#D9A78B}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--navy);color:#fff;font-family:Alexandria,system-ui,sans-serif;overflow:hidden}
+#wrap{position:absolute;left:50%;top:0;width:1080px;height:1920px;transform-origin:top center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--blue);cursor:pointer}
+.sc{position:absolute;inset:0;visibility:hidden;box-shadow:0 0 70px rgba(15,23,42,.7)}
+.sc img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.chap{position:absolute;top:110px;left:50%;display:flex;gap:12px;align-items:center;white-space:nowrap;padding:10px 24px;border-radius:999px;background:rgba(15,23,42,.6);border:2px solid rgba(251,191,36,.55);font:700 24px/1.2 Alexandria,sans-serif;visibility:hidden;z-index:6}
+.chap bdi{color:var(--gold);letter-spacing:1px}
+.ttl{position:absolute;top:176px;left:50px;right:50px;display:flex;flex-direction:column;align-items:center;gap:10px;visibility:hidden;z-index:5}
+.ln{display:flex;align-items:center;gap:24px;font:900 74px/1.22 Alexandria,sans-serif;color:#fff;-webkit-text-stroke:7px var(--navy);paint-order:stroke fill;text-shadow:0 7px 0 var(--navy);text-align:center;text-wrap:balance}
+.ln.sm{font-size:66px}
+.ln b{position:relative;color:var(--gold);font-weight:900}
+.ln b::after{content:"";position:absolute;right:-4px;left:-4px;bottom:-2px;height:12px;border-radius:6px;background:var(--gold);border:3px solid var(--navy);transform:scaleX(var(--u,0));transform-origin:right;z-index:-1}
+.ico{flex:none;display:grid;place-items:center;width:110px;height:110px;border-radius:50%;background:var(--gold);border:5px solid var(--navy);box-shadow:0 7px 0 var(--navy)}
+.ico svg,.ph svg{width:64px;height:64px;fill:none;stroke:var(--navy);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.ph svg{width:200px;height:200px}
+.card{position:absolute;top:1080px;width:330px;visibility:hidden;z-index:4}
+.card.l{left:70px}.card.r{right:150px}
+.ph{display:grid;place-items:center;width:330px;height:330px;padding:14px;background:#fff;border:5px solid var(--navy);border-radius:24px;box-shadow:9px 9px 0 var(--gold),0 18px 40px rgba(15,23,42,.35);overflow:hidden}
+.ph img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.lab{width:fit-content;max-width:330px;margin:18px auto 0;padding:6px 20px;border-radius:999px;background:var(--gold);color:var(--navy);border:3px solid var(--navy);font:700 25px/1.35 Alexandria,sans-serif;text-align:center}
+#sub{position:absolute;bottom:270px;left:50%;width:max-content;max-width:890px;padding:18px 28px;border-radius:18px;background:rgba(15,23,42,.88);border:2px solid rgba(251,191,36,.4);font:700 34px/1.6 Alexandria,sans-serif;text-align:center;text-wrap:balance;visibility:hidden;z-index:7}
+#sub span{color:rgba(255,255,255,.5)}
+#sub .d{color:#fff}#sub .k.d,#sub .n{color:var(--gold)}
+#big{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:6px solid var(--navy);background:var(--gold);box-shadow:0 10px 0 var(--navy);display:grid;place-items:center;z-index:9;pointer-events:none}
+#big svg{width:80px;height:80px;fill:var(--navy);margin-left:12px}
+#bar{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0b1222;border-top:1px solid #1e293b;direction:ltr;z-index:10}
+#bar button{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#1e293b;color:#fff;display:grid;place-items:center;cursor:pointer}
+#bar button:focus-visible,#seek:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bar svg{width:22px;height:22px;fill:currentColor}
+#seek{flex:1;accent-color:var(--gold);height:44px;cursor:pointer}
+#time{flex:none;font:700 14px/1 Alexandria,sans-serif;font-variant-numeric:tabular-nums;color:var(--slate);min-width:96px;text-align:center}
+body.render #bar,body.render #big{display:none!important}
+body.render #wrap{left:0;transform:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage" aria-label="مشغل الفيديو">
+  <div id="scenes"></div>
+  <div id="titles"></div>
+  <div id="cards"></div>
+  <div id="sub"></div>
+  <div id="big"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></div>
+</div></div>
+<div id="bar">
+  <button id="pp" aria-label="Play / Pause"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg></button>
+  <button id="rp" aria-label="Replay"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+  <input id="seek" type="range" min="0" max="99" step="0.01" value="0" aria-label="Scrubber">
+  <span id="time">00:00 / 01:39</span>
+</div>
+<script>
+{
+const clean=s=>s.replace(/[\u064B-\u065F\u0670]/g,''); // strictly no tashkeel anywhere
+const DUR=99, TR=0.8;
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const io=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const oc=x=>1-(1-x)**3;
+const ob=x=>{const c=1.4;return 1+(c+1)*((x-1)**3)+c*((x-1)**2)};
+const pad=n=>String(n).padStart(2,'0');
+
+// [start second, scene number] — timed to the real voiceover (98.1s)
+const SCENES=[[0,1],[2.8,2],[5.7,3],[8.2,5],[12.1,8],[15,9],[20.2,10],[23.4,11],[26.4,12],[28.7,13],[32.1,14],[35,15],[38.7,17],
+[41.3,19],[45,20],[48.6,22],[51.4,23],[54.7,25],[58.5,28],[61.3,32],[64.3,30],[67.9,33],[72,37],[74.3,40],[76.8,41],[80.7,39],[83.6,38],
+[87.3,44],[89.9,47],[92.4,51],[95,54]];
+const ICO={
+ cart:'<path d="M5 12h8l6 28h28l7-20H16"/><path d="M20 30h30"/><circle cx="24" cy="51" r="4.5" fill="#0F172A"/><circle cx="43" cy="51" r="4.5" fill="#0F172A"/>',
+ bulb:'<path d="M32 7a16 16 0 0 0-9 29c2 2 3 4 3 7h12c0-3 1-5 3-7A16 16 0 0 0 32 7z" fill="#fff"/><path d="M26 50h12M28 57h8M32 20v10"/>',
+ down:'<path d="M8 8v48h48"/><path d="M16 18l10 10 8-6 14 16"/><path d="M39 38h9v-9"/>',
+ up:'<path d="M8 8v48h48"/><path d="M16 44l10-12 8 6 14-18"/><path d="M39 20h9v9"/>',
+ battery:'<rect x="8" y="18" width="42" height="28" rx="5" fill="#fff"/><path d="M55 27v10"/><rect x="13" y="23" width="8" height="18" rx="2" fill="#0F172A" stroke="none"/><path d="M34 22l-6 10h9l-6 10"/>',
+ hourglass:'<path d="M17 7h30M17 57h30"/><path d="M21 7c0 13 22 13 22 25S21 44 21 57h22c0-13-22-13-22-25S43 20 43 7z" fill="#fff"/><path d="M26 52h12l-6-7z" fill="#0F172A"/>',
+ funnel:'<path d="M7 9h50L38 32v15l-12 7V32z" fill="#fff"/>',
+ compass:'<circle cx="32" cy="32" r="24" fill="#fff"/><path d="M41 23l-6 12-12 6 6-12z" fill="#0F172A"/><path d="M32 3v6M32 55v6M3 32h6M55 32h6"/>'};
+const svg=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${ICO[k]}</svg>`;
+// chapters: t, number, name, lines [html, icon, reveal-time?, small?]
+const CH=[
+ {t:0,n:'01',k:'الموقف اليومي',l:[['أمامك <b>خمسون خيارا</b>؟','cart']]},
+ {t:15,n:'02',k:'اسم الظاهرة',l:[['مفارقة <b>الاختيار</b>','bulb']]},
+ {t:20.2,n:'03',k:'التجربة العلمية',l:[['24 نوعا: <b>3% فقط</b>','down',0,1],['6 أنواع: <b>30% اشتروا</b>','up',32.1,1]]},
+ {t:41.3,n:'04',k:'السبب العصبي',l:[['طاقة دماغك <b>محدودة</b>','battery']]},
+ {t:58.5,n:'05',k:'فخ الندم',l:[['بعد القرار <b>يطاردك الندم</b>','hourglass',0,1]]},
+ {t:72,n:'06',k:'الحل العملي',l:[['طبق <b>قاعدة الثلاثة</b>','funnel']]},
+ {t:87.3,n:'06',k:'القاعدة الذهبية',l:[['اختر وامض <b>دون ندم</b>','compass']]}];
+// [prop, in, out, side, label]
+const PROPS=[['p01',4.9,8,'l','عربة ممتلئة'],['p06',9.6,12.6,'r','مرساة التردد'],['p05',16.6,19.9,'l','أسهم متشابكة'],
+['p02',23.9,27.4,'l','24 نوعا'],['p03',33.4,36.6,'r','6 أنواع فقط'],['p04',37,40.9,'l','عشرة أضعاف'],
+['p07',43.6,46.8,'r','بطارية الدماغ'],['p08',47.3,50.6,'l','12 بابا مغلقا'],['p12',55.2,58.3,'r','عقل مقفل'],
+['p14',61.5,64.2,'l','مرآة الندم'],['p13',64.9,67.8,'r','سراب الخيار الآخر'],['p18',68.4,71.7,'l','دوامة المقارنة'],
+['p19',75,78.4,'r','قمع الفلترة'],['p20',80.9,83.5,'l','ثلاثة بدائل فقط'],['p21',83.9,87,'r','احذف المشتتات'],
+['p23',89.5,92.6,'l','طاقة مكتملة'],['p24',95.1,98.6,'r','بوصلة الطريق']];
+// subtitles: a/b = shown from/to, w = [word, spoken-at]; *word* = keyword (aligned to the voiceover)
+const SUBS=[{"a":-0.12,"b":4.7,"w":[["تخيل",0.0],["أنك",0.38],["تقف",0.92],["في",1.36],["*متجر*",1.6],["*كبير*",2.1],["لشراء",2.8],["شيء",3.52],["بسيط،",3.84]]},{"a":4.7,"b":8.3,"w":[["فتجد",4.82],["أمامك",5.32],["*خمسين*",5.84],["*نوعا*",6.54],["مختلفا؛",6.92]]},{"a":8.3,"b":12.14,"w":[["وبدلا",8.42],["من",8.92],["أن",9.1],["تشعر",9.24],["بالحرية،",9.7],["*تتجمد*",10.44],["في",11.44],["مكانك",11.6]]},{"a":12.14,"b":15.06,"w":[["وتخرج",12.26],["دون",13.04],["أن",13.36],["*تشتري*",13.54],["*شيئا*.",13.96]]},{"a":15.06,"b":20.24,"w":[["في",15.18],["علم",15.68],["النفس،",15.9],["تعرف",16.52],["هذه",17.02],["الظاهرة",17.28],["باسم",17.72],["*مفارقة*",18.08],["*الاختيار*.",19.16]]},{"a":20.24,"b":26.64,"w":[["في",20.36],["تجربة",20.86],["شهيرة،",21.28],["وضع",21.74],["الباحثون",22.38],["طاولة",22.86],["تضم",23.46],["*أربعة*",23.88],["*وعشرين*",24.44],["نوعا",25.1],["من",25.32],["المربى؛",25.6]]},{"a":26.64,"b":32.14,"w":[["فتوقف",26.76],["الكثيرون",27.3],["للمشاهدة،",27.94],["لكن",28.88],["*ثلاثة*",29.16],["*بالمئة*",29.72],["*فقط*",30.2],["اشتروا",30.56],["فعلا.",31.3]]},{"a":32.14,"b":35.06,"w":[["وعندما",32.26],["قلصوا",32.82],["الخيارات",33.18],["إلى",33.68],["*ستة*",33.88],["*أنواع*",34.32],["فقط،",34.7]]},{"a":35.06,"b":41.37,"w":[["قفزت",35.18],["نسبة",36.12],["الشراء",36.5],["إلى",36.92],["*ثلاثين*",37.16],["*بالمئة*،",37.8],["أي",38.84],["*عشرة*",39.04],["*أضعاف*.",39.9]]},{"a":41.37,"b":46.72,"w":[["السبب",41.46],["بسيط:",42.0],["دماغك",42.88],["يمتلك",43.46],["*طاقة*",43.92],["*محدودة*",44.34],["لاتخاذ",45.18],["القرارات.",45.76]]},{"a":46.72,"b":52.02,"w":[["وكلما",46.84],["زادت",47.36],["الخيارات",48.12],["أمامك،",48.78],["*استنزف*",49.34],["عقلك",50.2],["طاقته",50.7],["في",51.3],["المقارنة",51.44]]},{"a":52.02,"b":54.76,"w":[["والخوف",52.14],["من",52.94],["تفويت",53.16],["*الخيار*",53.66],["*الأفضل*،",54.06]]},{"a":54.76,"b":58.72,"w":[["فيدخل",54.88],["في",55.48],["حالة",55.64],["*شلل*",56.12],["*ذهني*",56.86],["كامل.",57.32]]},{"a":58.74,"b":61.36,"w":[["*والأسوأ*",58.86],["من",59.52],["ذلك:",59.62],["حتى",59.94],["بعد",60.6],["أن",60.82],["تختار،",61.02]]},{"a":61.36,"b":63.78,"w":[["يظل",61.48],["عقلك",62.12],["*يطاردك*",62.56],["*بالندم*،",63.38]]},{"a":63.78,"b":67.88,"w":[["ويتخيل",63.9],["أن",64.54],["الخيارات",64.9],["الأخرى",65.16],["التي",66.1],["تركتها",66.28],["كانت",66.94],["*أفضل*،",67.52]]},{"a":67.88,"b":72.12,"w":[["فيسرق",68.0],["منك",69.06],["*الرضا*",69.28],["بما",69.86],["تملكه",70.52],["الآن.",71.0]]},{"a":72.12,"b":76.78,"w":[["الحل",72.24],["العملي",72.78],["بسيط",73.28],["للغاية:",73.8],["طبق",74.4],["*قاعدة*",75.42],["*الثلاثة*.",76.0]]},{"a":76.78,"b":80.7,"w":[["قبل",76.9],["أن",77.74],["تشتري",77.86],["أو",78.18],["تقرر",78.72],["أو",79.3],["تخطط",79.62],["ليومك،",80.18]]},{"a":80.7,"b":83.58,"w":[["احصر",80.82],["اختياراتك",81.54],["في",82.06],["*ثلاثة*",82.24],["*بدائل*",82.8],["فقط،",83.3]]},{"a":83.58,"b":87.48,"w":[["*واحذف*",83.7],["*الباقي*",84.62],["فورا",85.06],["من",85.62],["أمام",86.22],["عينيك.",86.48]]},{"a":87.48,"b":91.86,"w":[["لأن",87.6],["*الحرية*",88.1],["*الحقيقية*",88.54],["ليست",89.28],["في",89.88],["كثرة",90.02],["الخيارات",90.4],["التي",91.02],["تشتتك؛",91.18]]},{"a":91.86,"b":94.94,"w":[["بل",91.98],["في",92.7],["قدرتك",92.82],["على",93.5],["اختيار",93.7],["ما",94.14],["*يناسبك*",94.32]]},{"a":94.94,"b":98.28,"w":[["والمضي",95.06],["قدما",95.92],["*دون*",96.4],["*ندم*.",97.36]]}];
+
+const FB_SCENE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#1D4ED8"/><rect y="1200" width="1080" height="720" fill="#0F172A"/><path d="M450 680h180l250 640H200z" fill="#FBBF24" opacity=".85"/><ellipse cx="540" cy="1320" rx="340" ry="54" fill="#FBBF24"/><path d="M0 1200h1080" stroke="#E2E8F0" stroke-width="6"/><circle cx="540" cy="930" r="64" fill="#0F172A" stroke="#E2E8F0" stroke-width="6"/><path d="M450 1310l12-280q78-62 156 0l12 280z" fill="#0F172A" stroke="#E2E8F0" stroke-width="6"/></svg>');
+const icoUri=k=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="31" fill="#FBBF24" stroke="none"/><g transform="translate(9 9) scale(.72)">${ICO[k]}</g></svg>`);
+const chOf=t=>{let c=CH[0];for(const x of CH)if(t>=x.t)c=x;return c};
+const imgs=[];
+const mkImg=(src,fb)=>{const im=new Image();im.decoding='sync';im.alt='';im.onerror=()=>{im.onerror=null;im.src=fb};im.src=src;imgs.push(im);return im};
+
+// build scene layers
+const L={};
+for(const n of new Set(SCENES.map(s=>s[1]))){const d=document.createElement('div');d.className='sc';d.append(mkImg(`assets/scenes/s${pad(n)}.jpg`,FB_SCENE));$('#scenes').append(d);L[n]=d}
+const CHT=new Set(CH.map(c=>c.t));
+const ORG=['50% 30%','35% 40%','65% 40%'];
+// build chapter chips + titles
+const TT=CH.map((c,i)=>{
+  const chip=document.createElement('div');chip.className='chap';
+  chip.innerHTML=`<bdi dir="ltr">${c.n} / 06</bdi><span>— ${clean(c.k)}</span>`;
+  const tt=document.createElement('div');tt.className='ttl';
+  tt.innerHTML=c.l.map(([h,k,_,sm])=>`<div class="ln${sm?' sm':''}"><span class="ico">${svg(k)}</span><span>${clean(h)}</span></div>`).join('');
+  $('#titles').append(chip,tt);
+  return {c,chip,tt,lines:[...tt.querySelectorAll('.ln')],end:CH[i+1]?.t??DUR+1};
+});
+// build prop cards
+const CARDS=PROPS.map(([p,a,b,side,lab])=>{
+  const d=document.createElement('div');d.className='card '+side;
+  const ph=document.createElement('div');ph.className='ph';ph.append(mkImg(`assets/props/${p}.jpg`,icoUri(chOf(a).l[0][1])));
+  const lb=document.createElement('div');lb.className='lab';lb.textContent=clean(lab);
+  d.append(ph,lb);$('#cards').append(d);return {d,a,b};
+});
+// subtitles: join back-to-back chunks so the box does not flicker
+SUBS.forEach((s,i)=>{const nx=SUBS[i+1];if(nx&&nx.a-s.b<0.4)s.b=nx.a;s.join=i>0&&SUBS[i-1].b>=s.a});
+const sub=$('#sub');let curSub=-1,spans=[];
+
+function scenes(t){
+  let i=0;while(i<SCENES.length-1&&t>=SCENES[i+1][0])i++;
+  for(const d of Object.values(L))d.style.visibility='hidden';
+  const kb=j=>{const a=SCENES[j][0]-TR/2,b=(SCENES[j+1]?.[0]??DUR)+TR/2;return 1+(SCENES[j][1]===9?0.12:0.07)*pr(t,a,b)};
+  const show=(j,o,extra,z)=>{const d=L[SCENES[j][1]];d.style.visibility='visible';d.style.opacity=o;d.style.zIndex=z;d.style.transformOrigin=ORG[j%3];d.style.transform=`${extra} scale(${kb(j).toFixed(4)})`};
+  let j=-1;
+  if(i>0&&t<SCENES[i][0]+TR/2)j=i;else if(SCENES[i+1]&&t>=SCENES[i+1][0]-TR/2)j=i+1;
+  if(j<0)return show(i,1,'',1);
+  const e=io(pr(t,SCENES[j][0]-TR/2,SCENES[j][0]+TR/2));
+  if(CHT.has(SCENES[j][0])){show(j-1,1,`translateX(${(e*30).toFixed(2)}%)`,1);show(j,1,`translateX(${((e-1)*100).toFixed(2)}%)`,2)} // gentle glide
+  else if(j%2){show(j-1,1,'',1);show(j,e,'',2)}                                                                                    // soft cross-dissolve
+  else{show(j-1,1,`scale(${(1+0.04*e).toFixed(4)})`,1);show(j,e,`scale(${(1.1-0.1*e).toFixed(4)})`,2)}                               // soft scale reveal
+}
+function titles(t){
+  for(const {c,chip,tt,lines,end} of TT){
+    const pin=c.t===0?1:oc(pr(t,c.t+0.1,c.t+0.8)), out=pr(t,end-0.35,end+0.1), o=pin*(1-out);
+    const on=o>0.001&&t>=c.t-0.01;
+    chip.style.visibility=tt.style.visibility=on?'visible':'hidden';if(!on)continue;
+    chip.style.opacity=o;chip.style.transform=`translate(-50%,${((1-pin)*-20-out*16).toFixed(1)}px)`;
+    tt.style.opacity=o;tt.style.transform=`translateY(${((1-pin)*-36-out*24).toFixed(1)}px)`;
+    lines.forEach((ln,k)=>{
+      const lt=c.l[k][2]||c.t, p=lt===0?1:oc(pr(t,lt+0.1,lt+0.8));
+      ln.style.opacity=k?p:1;if(k)ln.style.transform=`translateY(${((1-p)*30).toFixed(1)}px)`;
+      ln.style.setProperty('--u',lt===0?1:oc(pr(t,lt+0.5,lt+1.1)).toFixed(3));
+      const ip=lt===0?1:ob(pr(t,lt+0.2,lt+0.8));
+      ln.querySelector('.ico').style.transform=`scale(${(0.5+0.5*ip).toFixed(3)}) rotate(${(Math.sin(t*1.8+k)*5).toFixed(2)}deg)`;
+    });
+  }
+}
+function cards(t){
+  for(const {d,a,b} of CARDS){
+    const p=pr(t,a,a+0.6),q=pr(t,b-0.45,b),o=oc(p)*(1-q);
+    if(t<a||o<=0.001){d.style.visibility='hidden';continue}
+    d.style.visibility='visible';d.style.opacity=o;
+    const y=(1-oc(p))*50+q*20+Math.sin((t-a)*1.7)*6,s=(0.86+0.14*ob(p))*(1-0.05*q);
+    d.style.transform=`translateY(${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+}
+function subs(t){
+  let i=-1;SUBS.forEach((s,k)=>{if(t>=s.a&&t<s.b+0.25)i=k});
+  if(i<0){sub.style.visibility='hidden';curSub=-1;return}
+  const s=SUBS[i];
+  if(i!==curSub){
+    curSub=i;sub.textContent='';spans=s.w.map(([w])=>{const sp=document.createElement('span');const k=w.includes('*');sp.textContent=clean(w.replace(/\*/g,''));if(k)sp.className='k';sub.append(sp,' ');return sp});
+  }
+  const fin=s.join?1:pr(t,s.a,s.a+0.2),fout=SUBS[i+1]?.join?0:pr(t,s.b,s.b+0.25);
+  sub.style.visibility='visible';sub.style.opacity=fin*(1-fout);
+  const tp=pr(t,s.a,s.a+0.22);sub.style.transform=`translate(-50%,${((1-oc(tp))*10).toFixed(1)}px)`;
+  s.w.forEach(([,wt],j)=>{const nx=s.w[j+1]?.[1]??Math.min(s.b,wt+0.9);const st=t<wt?'':t<nx?'n':'d';const base=spans[j].className.includes('k')?'k ':'';spans[j].className=base+st});
+}
+function seek(t){scenes(t);titles(t);cards(t);subs(t)}
+
+// sound effects (Web Audio, no music) — event list is also used for the MP4 mix
+const EVENTS=[...SCENES.slice(1).map(s=>({t:+(s[0]-TR/2).toFixed(2),k:'whoosh'})),...PROPS.map(p=>({t:p[1],k:'pop'})),{t:72,k:'chime'},{t:87.3,k:'chime'}].sort((a,b)=>a.t-b.t);
+let ac=null,noise=null;
+function initSfx(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate;noise=ac.createBuffer(1,n,n);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+const env=(g,n,peak,a,r)=>{g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(peak,n+a);g.gain.exponentialRampToValueAtTime(0.0001,n+r)};
+const SFX={
+  whoosh(){const n=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.Q.value=0.9;
+    f.frequency.setValueAtTime(350,n);f.frequency.exponentialRampToValueAtTime(2200,n+0.35);f.frequency.exponentialRampToValueAtTime(500,n+0.8);
+    env(g,n,0.1,0.32,0.8);s.connect(f).connect(g).connect(ac.destination);s.start(n);s.stop(n+0.85)},
+  pop(){const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(420,n);o.frequency.exponentialRampToValueAtTime(900,n+0.08);
+    env(g,n,0.16,0.012,0.18);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+0.2)},
+  chime(){const n=ac.currentTime;[1046.5,1318.5,1568].forEach((fq,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=n+i*0.09;o.frequency.value=fq;env(g,s,0.08,0.02,1.6);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+1.7)})}
+};
+const fire=(a,b)=>{if(!ac||b<a||b-a>0.5)return;for(const e of EVENTS)if(e.t>a&&e.t<=b)SFX[e.k]()};
+
+// playback: performance clock, follows the voiceover when it is playing
+const au=new Audio('assets/voiceover.mp3');au.preload='auto';let auOK=true;au.onerror=()=>{auOK=false};
+let playing=false,t=0,t0=0,p0=0;
+const fmt=s=>`${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}`;
+const PLAY='<path d="M6 4l15 8-15 8z"/>',PAUSE='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+function ui(){$('#seek').value=t;$('#time').textContent=`${fmt(t)} / ${fmt(DUR)}`;$('#pp svg').innerHTML=playing?PAUSE:PLAY;$('#big').style.display=playing?'none':'grid'}
+function play(){if(t>=DUR-0.05)t=0;playing=true;t0=t;p0=performance.now();initSfx();if(ac?.state==='suspended')ac.resume();
+  if(auOK&&!(t>=au.duration)){au.currentTime=t;au.play().catch(()=>{})}ui();requestAnimationFrame(frame)}
+function pause(){playing=false;au.pause();ui()}
+function frame(now){
+  if(!playing)return;let x=t0+(now-p0)/1000;
+  if(auOK&&!au.paused&&!au.ended&&Math.abs(au.currentTime-x)>0.15){t0=au.currentTime;p0=now;x=t0}
+  fire(t,x);t=Math.min(x,DUR);seek(t);ui();if(t>=DUR)return pause();requestAnimationFrame(frame);
+}
+function jump(x){t=cl(x,0,DUR);t0=t;p0=performance.now();if(playing&&auOK){if(t<au.duration){au.currentTime=t;au.paused&&au.play().catch(()=>{})}else au.pause()}seek(t);ui()}
+$('#pp').onclick=()=>playing?pause():play();
+$('#stage').onclick=()=>playing?pause():play();
+$('#rp').onclick=()=>{jump(0);if(!playing)play()};
+$('#seek').oninput=e=>jump(+e.target.value);
+addEventListener('keydown',e=>{if(e.target.id==='seek'&&e.key.startsWith('Arrow'))return;if(e.code==='Space'){e.preventDefault();playing?pause():play()}if(e.key==='ArrowRight')jump(t-5);if(e.key==='ArrowLeft')jump(t+5)});
+const fit=()=>{if(document.body.classList.contains('render'))return;const s=Math.min(innerWidth/1080,(innerHeight-72)/1920);$('#wrap').style.transform=`translateX(-50%) scale(${s})`;$('#wrap').style.top='4px'};
+if(/[?&]render/.test(location.search))document.body.classList.add('render');
+addEventListener('resize',fit);fit();seek(0);ui();
+window.seek=seek;window.DUR=DUR;window.EVENTS=EVENTS;
+Promise.all([document.fonts.load('900 74px Alexandria','مفارقة 24%'),document.fonts.load('700 34px Alexandria','مفارقة 24%'),...imgs.map(im=>im.decode().catch(()=>{}))]).then(()=>{seek(t);window.ready=true});
+}
+</script>
+</body>
+</html>
