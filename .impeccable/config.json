@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "restaurant-no1/index.html"
+        ],
+        "createdAt": "2026-12-05T21:46:30.228Z",
+        "reason": "Claude decided: user's written spec requires a gold light pulse on shot 6 (.glow, echoes the photo's spotlight beam) and a soft dark radial scrim behind text on dark shots (.scrim); both are motion-video effects, not page decoration"
+      }
+    ]
+  }
+}
