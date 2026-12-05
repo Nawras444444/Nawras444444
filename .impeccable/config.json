@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "summer-1816/index.html"
+        ],
+        "createdAt": "2026-12-05T12:40:22.756Z",
+        "reason": "Claude: .glow divs model physical light sources (candle, fire, lantern, wheel rim) required by the project spec's flickering warm-glow motion; not decorative page halos"
+      }
+    ]
+  }
+}
