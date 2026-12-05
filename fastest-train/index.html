@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>القطار الأسرع في العالم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--black:#0B0D0E;--white:#EAE6DF;--green:#00E676;--red:#E53935}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'Cairo',sans-serif;color:var(--white)}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;overflow:hidden;background:var(--black);transform-origin:center}
+
+/* image layers */
+#shots,#outroBg{position:absolute;inset:0}
+.shot,.cap,.ogroup,.badge,.ghost,#outroBg{visibility:hidden;opacity:0}
+.shot{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0;background-repeat:no-repeat}
+.shot::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,14,.96) 0%,rgba(11,13,14,.72) 32%,transparent 62%)}
+.ghost{position:absolute;inset:0;background:inherit;mix-blend-mode:screen}
+.ghost.gr{filter:sepia(1) saturate(7) hue-rotate(-40deg)}
+.ghost.gc{filter:sepia(1) saturate(7) hue-rotate(110deg)}
+#outroBg{filter:blur(6px);background-repeat:no-repeat;z-index:2}
+#vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%)}
+#flash{position:absolute;inset:0;z-index:4;background:var(--white);opacity:0;pointer-events:none}
+
+/* captions */
+#caps{position:absolute;left:90px;right:90px;bottom:300px;z-index:5}
+.cap{position:absolute;left:0;right:0;bottom:0;text-align:center}
+.sub-text{font-weight:500;font-size:32px;line-height:1.55;color:var(--white);text-shadow:0 2px 14px rgba(0,0,0,.75)}
+.kw{display:inline-block;position:relative;font-weight:900;font-size:56px;line-height:1.25;white-space:nowrap;margin:0 .1em}
+.hook .kw,.oline .kw{font-size:64px}
+.kw-red{color:var(--red);text-shadow:0 0 24px rgba(229,57,53,.55)}
+.kw-green{color:var(--green);text-shadow:0 0 24px rgba(0,230,118,.5)}
+.kw-white{color:var(--white);text-shadow:0 0 24px rgba(234,230,223,.4)}
+.kw .frame{position:absolute;inset:-2px -12px;border:2px solid var(--red);border-radius:6px;opacity:0;box-shadow:0 0 18px rgba(229,57,53,.55)}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.inline-icon{width:26px;height:26px;stroke-width:2.2;vertical-align:middle;margin-left:10px}
+.c-r{color:var(--red)}.c-g{color:var(--green)}.c-w{color:var(--white)}
+
+/* top badge */
+.badge{position:absolute;top:130px;left:50%;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 24px;border-radius:999px;background:rgba(11,13,14,.62);border:1px solid rgba(234,230,223,.16);backdrop-filter:blur(6px);font-weight:700;font-size:24px;white-space:nowrap}
+.badge svg{width:18px;height:18px;stroke-width:2.2}
+
+/* outro */
+#outro{position:absolute;inset:0;z-index:5;pointer-events:none}
+.ogroup{position:absolute;left:90px;right:90px;top:50%;text-align:center}
+.oline{display:block}
+.oline+.oline{margin-top:18px}
+.divider{position:absolute;left:50%;width:420px;height:2px;margin-left:-210px;background:linear-gradient(90deg,transparent,rgba(234,230,223,.85),transparent);box-shadow:0 0 14px rgba(234,230,223,.45);transform:scaleX(0);opacity:0}
+.divider.top{top:calc(50% - 230px)}.divider.bot{top:calc(50% + 230px)}
+
+/* overlays */
+.shutter{position:absolute;left:0;right:0;height:50%;z-index:20;background:var(--black);transform:scaleY(0)}
+#shT{top:0;transform-origin:top}#shB{bottom:0;transform-origin:bottom}
+#progress{position:absolute;top:0;left:0;right:0;height:3px;z-index:21;background:rgba(234,230,223,.12)}
+#progress i{display:block;height:100%;background:var(--green);transform-origin:right;transform:scaleX(0)}
+#grain{position:absolute;inset:0;z-index:25;pointer-events:none;opacity:.05;animation:grain .9s steps(6) infinite;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes grain{0%,100%{background-position:0 0}20%{background-position:-60px 40px}40%{background-position:50px -70px}60%{background-position:-90px -30px}80%{background-position:70px 60px}}
+#black{position:absolute;inset:0;z-index:30;background:#000;pointer-events:none}
+#hint{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:rgba(11,13,14,.55);cursor:pointer;font-weight:700;font-size:40px}
+#hint span{width:170px;height:170px;border-radius:50%;border:3px solid var(--green);display:grid;place-items:center;box-shadow:0 0 40px rgba(0,230,118,.35)}
+#hint svg{width:72px;height:72px;stroke-width:2;color:var(--green);margin-left:-8px}
+
+/* control bar */
+#controls{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(11,13,14,.88);border:1px solid rgba(234,230,223,.14);font-size:14px;font-weight:700;white-space:nowrap}
+#controls button,#controls label{display:inline-flex;align-items:center;gap:6px;height:38px;min-width:38px;padding:0 10px;justify-content:center;border:0;border-radius:10px;background:rgba(234,230,223,.08);color:var(--white);font:inherit;cursor:pointer}
+#controls button:hover,#controls label:hover{background:rgba(234,230,223,.16)}
+#controls svg{width:20px;height:20px;stroke-width:2}
+#scrub{width:min(34vw,340px);accent-color:var(--green)}
+#time{font-variant-numeric:tabular-nums;direction:ltr;min-width:98px;text-align:center}
+#aDot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+#aDot.on{background:var(--green)}
+body.clean #controls,body.render #controls,body.render #hint{display:none}
+body.clean{cursor:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shots"></div>
+  <div id="outroBg"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="caps"></div>
+  <div id="outro"><div class="divider top"></div><div class="divider bot"></div></div>
+  <div class="shutter" id="shT"></div><div class="shutter" id="shB"></div>
+  <div id="progress"><i></i></div>
+  <div id="grain"></div>
+  <div id="black"></div>
+  <div id="hint"><span></span>اضغط للتشغيل</div>
+</div>
+
+<div id="controls">
+  <button id="bPlay" title="تشغيل / إيقاف (Space)"></button>
+  <button id="bRestart" title="إعادة من الصفر"></button>
+  <input id="scrub" type="range" min="0" step="0.01" value="0">
+  <span id="time">00:00 / 00:00</span>
+  <label title="رفع ملف صوتي للمزامنة"><i id="aDot"></i><span class="ic-music"></span>صوت<input id="fAudio" type="file" accept="audio/*" hidden></label>
+  <button id="bClean" title="وضع التسجيل النظيف — للعودة: Space أو H أو نقر مزدوج"><span class="ic-video"></span>تسجيل نظيف</button>
+</div>
+
+<audio id="vo" src="voiceover.mp3" preload="auto"></audio>
+
+<script>
+const ICONS = {"clock":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0\" /> <path d=\"M12 7v5l3 3\" />","door":"<path d=\"M14 12v.01\" /> <path d=\"M3 21h18\" /> <path d=\"M6 21v-16a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v16\" />","confetti":"<path d=\"M4 5h2\" /> <path d=\"M5 4v2\" /> <path d=\"M11.5 4l-.5 2\" /> <path d=\"M18 5h2\" /> <path d=\"M19 4v2\" /> <path d=\"M15 9l-1 1\" /> <path d=\"M18 13l2 -.5\" /> <path d=\"M18 19h2\" /> <path d=\"M19 18v2\" /> <path d=\"M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39\" />","gauge":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M13.41 10.59l2.59 -2.59\" /> <path d=\"M7 12a5 5 0 0 1 5 -5\" />","battery-charging":"<path d=\"M16 7h1a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-2\" /> <path d=\"M8 7h-2a2 2 0 0 0 -2 2v6a2 2 0 0 0 2 2h1\" /> <path d=\"M12 8l-2 4h3l-2 4\" />","bolt":"<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />","alert-triangle":"<path d=\"M12 9v4\" /> <path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\" /> <path d=\"M12 16h.01\" />","logout":"<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /> <path d=\"M9 12h12l-3 -3\" /> <path d=\"M18 15l3 -3\" />","lock":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\" /> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\" /> <path d=\"M8 11v-4a4 4 0 1 1 8 0v4\" />","eye-off":"<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\" /> <path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\" /> <path d=\"M3 3l18 18\" />","cloud-fog":"<path d=\"M7 16a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-12\" /> <path d=\"M5 20l14 0\" />","arrow-big-left-lines":"<path d=\"M12 15v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h3v6h-3\" /> <path d=\"M21 15v-6\" /> <path d=\"M18 15v-6\" />","droplet":"<path d=\"M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546\" />","trophy":"<path d=\"M8 21l8 0\" /> <path d=\"M12 17l0 4\" /> <path d=\"M7 4l10 0\" /> <path d=\"M17 4v8a5 5 0 0 1 -10 0v-8\" /> <path d=\"M3 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" /> <path d=\"M17 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\" />","crown":"<path d=\"M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4l4 -6\" />","question-mark":"<path d=\"M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4\" /> <path d=\"M12 19l0 .01\" />","volume-off":"<path d=\"M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464\" /> <path d=\"M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615\" /> <path d=\"M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664\" /> <path d=\"M3 3l18 18\" />","hand-move":"<path d=\"M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5\" /> <path d=\"M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5\" /> <path d=\"M14 10.5a1.5 1.5 0 0 1 3 0v1.5\" /> <path d=\"M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47\" /> <path d=\"M2.541 5.594a13.487 13.487 0 0 1 2.46 -1.427\" /> <path d=\"M14 3.458c1.32 .354 2.558 .902 3.685 1.612\" />","traffic-lights":"<path d=\"M7 7a5 5 0 0 1 5 -5a5 5 0 0 1 5 5v10a5 5 0 0 1 -5 5a5 5 0 0 1 -5 -5l0 -10\" /> <path d=\"M11 7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M11 17a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />","repeat":"<path d=\"M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3\" /> <path d=\"M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3\" />","compass-off":"<path d=\"M13 9l3 -1l-1 3m-1 3l-6 2l2 -6\" /> <path d=\"M20.042 16.045a9 9 0 0 0 -12.087 -12.087m-2.318 1.677a9 9 0 1 0 12.725 12.73\" /> <path d=\"M12 3v2\" /> <path d=\"M12 19v2\" /> <path d=\"M3 12h2\" /> <path d=\"M19 12h2\" /> <path d=\"M3 3l18 18\" />","rotate-360":"<path d=\"M12 16h4v4\" /> <path d=\"M19.458 11.042c.86 -2.366 .722 -4.58 -.6 -5.9c-2.272 -2.274 -7.185 -1.045 -10.973 2.743c-3.788 3.788 -5.017 8.701 -2.744 10.974c2.227 2.226 6.987 1.093 10.74 -2.515\" />","arrows-split-2":"<path d=\"M21 17h-5.397a5 5 0 0 1 -4.096 -2.133l-.514 -.734a5 5 0 0 0 -4.096 -2.133h-3.897\" /> <path d=\"M21 7h-5.395a5 5 0 0 0 -4.098 2.135l-.51 .73a5 5 0 0 1 -4.097 2.135h-3.9\" /> <path d=\"M18 10l3 -3l-3 -3\" /> <path d=\"M18 20l3 -3l-3 -3\" />","lock-open":"<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6\" /> <path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M8 11v-5a4 4 0 0 1 8 0\" />","hourglass":"<path d=\"M6.5 7h11\" /> <path d=\"M6.5 17h11\" /> <path d=\"M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1\" /> <path d=\"M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1\" />","waveform":"<path d=\"M4 10.5v3\" /> <path d=\"M8 7v10\" /> <path d=\"M12 8v8\" /> <path d=\"M16 4v16\" /> <path d=\"M20 10v4\" />","compass":"<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\" /> <path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\" /> <path d=\"M12 3l0 2\" /> <path d=\"M12 19l0 2\" /> <path d=\"M3 12l2 0\" /> <path d=\"M19 12l2 0\" />","train":"<path d=\"M21 13c0 -3.87 -3.37 -7 -10 -7h-8\" /> <path d=\"M3 15h16a2 2 0 0 0 2 -2\" /> <path d=\"M3 6v5h17.5\" /> <path d=\"M3 11v4\" /> <path d=\"M8 11v-5\" /> <path d=\"M13 11v-4.5\" /> <path d=\"M3 19h18\" />","link-off":"<path d=\"M9 15l3 -3m2 -2l1 -1\" /> <path d=\"M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464\" /> <path d=\"M3 3l18 18\" /> <path d=\"M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463\" />","circle-dashed":"<path d=\"M8.56 3.69a9 9 0 0 0 -2.92 1.95\" /> <path d=\"M3.69 8.56a9 9 0 0 0 -.69 3.44\" /> <path d=\"M3.69 15.44a9 9 0 0 0 1.95 2.92\" /> <path d=\"M8.56 20.31a9 9 0 0 0 3.44 .69\" /> <path d=\"M15.44 20.31a9 9 0 0 0 2.92 -1.95\" /> <path d=\"M20.31 15.44a9 9 0 0 0 .69 -3.44\" /> <path d=\"M20.31 8.56a9 9 0 0 0 -1.95 -2.92\" /> <path d=\"M15.44 3.69a9 9 0 0 0 -3.44 -.69\" />","player-play":"<path d=\"M7 4v16l13 -8l-13 -8\" />","player-pause":"<path d=\"M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" /> <path d=\"M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12\" />","refresh":"<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\" /> <path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\" />","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /> <path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" /> <path d=\"M9 17v-13h10v13\" /> <path d=\"M9 8h10\" />","video":"<path d=\"M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4\" /> <path d=\"M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8\" />"};
+
+/* ---------- DATA ----------
+   Cue times are locked to voiceover.mp3 (word timestamps), so the cut runs 89.5s, not 70s.
+   t = shot/caption start, k = moment the keyword is spoken (it pops then). [[r|g|w:...]] = keyword colour. */
+const DUR = 89.5;
+const SCENES = [
+  { img:'scene_1.png', start:0, badge:['train','ملف 06'], hook:true, shots:[
+    { t:0.00,  k:0.30,  icon:'clock',      c:'r', text:'ركبت [[r:القطار الخطأ]] قبل خمس سنوات', fx:'shake' },
+    { t:2.54,  k:4.72,  icon:'door',       c:'w', text:'والمرعب انني عندما اردت [[w:النزول]]' },
+    { t:5.15,  k:5.15,  icon:'confetti',   c:'g', text:'[[g:صفق لي الجميع]] بحماس غريب' },
+    { t:7.90,  k:8.78,  icon:'gauge',      c:'g', text:'لانني كنت [[g:اسرع راكب]] في العربة' } ]},
+  { img:'scene_2.png', start:10.80, badge:['gauge','قانون العربة'], shots:[
+    { t:10.80, k:12.76, icon:'battery-charging', c:'g', text:'داخل هذا القطار، يوجد [[g:عداد اخضر]] فوق كل مقعد' },
+    { t:14.55, k:16.64, icon:'bolt',       c:'g', text:'الجميع يدفعون الروافع [[w:بجنون]] لزيادة السرعة' },
+    { t:18.10, k:18.62, icon:'alert-triangle', c:'r', text:'ومن [[r:يتوقف]] لثانية واحدة' },
+    { t:20.10, k:20.24, icon:'logout',     c:'r', text:'[[r:يطرد فورا]] من الصف الاول' } ]},
+  { img:'scene_3.png', start:22.55, badge:['eye-off','القاعدة 01'], shots:[
+    { t:22.55, k:23.72, icon:'lock',       c:'r', text:'لكن هناك [[r:قانون واحد]] صارم' },
+    { t:25.45, k:25.62, icon:'eye-off',    c:'r', text:'[[r:القاعدة الاولى]] ممنوع مسح الضباب عن النوافذ', fx:'frame' },
+    { t:30.30, k:31.34, icon:'cloud-fog',  c:'w', text:'لا احد ينظر [[w:للخارج]] ابدا' },
+    { t:32.20, k:34.32, icon:'arrow-big-left-lines', c:'g', text:'فقط انظر لعدادك... [[g:وادفع]]' } ]},
+  { img:'scene_4.png', start:35.50, badge:['bolt','الرقم القياسي'], shots:[
+    { t:35.50, k:37.80, icon:'droplet',    c:'r', text:'ضغطت على نفسي لسنوات حتى [[r:نزفت يداي]]' },
+    { t:38.50, k:39.40, icon:'trophy',     c:'g', text:'حطمت [[g:الرقم القياسي]] للسرعة' },
+    { t:40.60, k:41.42, icon:'crown',      c:'g', text:'واصبحت [[g:بطل العربة]] وسط التصفيق' },
+    { t:43.55, k:45.70, icon:'question-mark', c:'w', text:'لكنني لم اشعر ابدا انني [[w:وصلت]]' } ]},
+  { img:'scene_5.png', start:46.45, badge:['link-off','كسر القاعدة'], shots:[
+    { t:46.45, k:47.68, icon:'volume-off', c:'w', text:'في لحظة صمت... [[r:كسرت القاعدة]]' },
+    { t:48.90, k:50.86, icon:'hand-move',  c:'w', text:'ومسحت الضباب عن النافذة [[w:بكمي]]' },
+    { t:51.70, k:53.92, icon:'traffic-lights', c:'r', text:'رايت شجرة محترقة و[[r:اشارة حمراء]] تمر بسرعة' },
+    { t:56.05, k:58.04, icon:'repeat',     c:'r', text:'وبعد عشر ثوان... مرت [[r:نفس الشجرة]] مرة اخرى', fx:'glitch' } ]},
+  { img:'scene_6.png', start:60.10, badge:['circle-dashed','الحقيقة'], shots:[
+    { t:60.10, k:63.12, icon:'compass-off', c:'w', text:'تجمدت في مكاني... القطار لم يكن [[w:يتقدم]] ابدا' },
+    { t:64.15, k:65.10, icon:'rotate-360', c:'r', text:'كان يدور في [[r:دائرة مغلقة]] منذ البداية' },
+    { t:67.40, k:67.72, icon:'arrows-split-2', c:'g', text:'[[g:السرعة]] في الاتجاه الخطأ' },
+    { t:69.15, k:70.36, icon:'lock-open',  c:'r', text:'ليست سوى [[r:سجن اسرع]]' } ]},
+];
+// Outro: groups replace each other; lines inside a group stack.
+const OUTRO = { start:71.9, img:'scene_6.png', panel:3, badge:['compass','المغزى'], groups:[
+  [ { t:73.55, k:75.70, icon:'hourglass', c:'w', text:'في حياتنا... كثيرون يعيشون [[w:داخل هذا القطار]] كل يوم' } ],
+  [ { t:77.25, k:78.20, icon:'waveform',  c:'g', text:'يركضون خلف [[g:الانشغال]] وتصفيق الناس، دون ان يعرفوا الى اين يذهبون' } ],
+  [ { t:82.20, k:83.24, icon:'compass',   c:'r', text:'توقف ثانية... [[r:امسح الضباب]] عن نافذتك' },
+    { t:85.15, k:86.34, icon:null,        c:'w', text:'وتاكد من [[w:اتجاهك]] قبل ان تزيد السرعة', glow:true } ] ]};
+
+/* Inner panel rect of each 2x2 grid (fractions x,y,w,h), measured from these six images.
+   shortcut: measured per image; re-measure if a scene is regenerated with a different gutter (fallback = even split). */
+const RECTS = {
+  1:[[0.0091,0.0087,0.4831,0.4862],[0.5078,0.0087,0.4831,0.4862],[0.0091,0.5051,0.4831,0.4811],[0.5078,0.5051,0.4831,0.4869]],
+  2:[[0.0273,0.0291,0.4596,0.4637],[0.513,0.0291,0.4596,0.4637],[0.0273,0.5065,0.4596,0.468],[0.513,0.5065,0.4596,0.468]],
+  3:[[0.0208,0.0167,0.4609,0.4789],[0.513,0.0102,0.4661,0.4855],[0.0156,0.5044,0.4661,0.4862],[0.5182,0.5044,0.4609,0.4862]],
+  4:[[0.0104,0.0174,0.4701,0.4775],[0.5065,0.0174,0.4818,0.4775],[0.0104,0.5051,0.4701,0.484],[0.5182,0.5051,0.4701,0.484]],
+  5:[[0.013,0.0145,0.4727,0.4738],[0.5143,0.0145,0.4727,0.4738],[0.013,0.5116,0.4727,0.4658],[0.5195,0.5116,0.4674,0.4658]],
+  6:[[0.0182,0.0109,0.474,0.4775],[0.5091,0.0109,0.474,0.4775],[0.0182,0.5051,0.474,0.4811],[0.5091,0.5051,0.474,0.4782]] };
+const EVEN = [[0.02,0.02,0.46,0.46],[0.52,0.02,0.46,0.46],[0.02,0.52,0.46,0.46],[0.52,0.52,0.46,0.46]];
+
+/* ---------- HELPERS ---------- */
+const W = 1080, H = 1920, $ = s => document.querySelector(s);
+const COL = { r:'red', g:'green', w:'white' };
+const svg = (n, cls='') => n ? `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>` : '';
+const md = s => s.replace(/\[\[([rgw]):([^\]]+)\]\]/g, (_, c, t) => `<span class="kw kw-${COL[c]}">${t}</span>`);
+const el = (tag, cls, html='') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+const stage = $('#stage'), shotsEl = $('#shots'), capsEl = $('#caps'), outroEl = $('#outro');
+const shT = $('#shT'), shB = $('#shB'), flash = $('#flash'), black = $('#black'), bar = $('#progress i');
+
+// Cover-crop one panel of a 2x2 grid into a 1080x1920 box, no distortion.
+function crop(node, im, r){
+  const iw = im.naturalWidth, ih = im.naturalHeight, ins = 0.004;
+  const fx = r[0]+ins, fy = r[1]+ins, fw = r[2]-2*ins, fh = r[3]-2*ins;
+  const s = Math.max(W/(fw*iw), H/(fh*ih));
+  node.style.backgroundImage = `url("${im.getAttribute('src')}")`;
+  node.style.backgroundSize = `${iw*s}px ${ih*s}px`;
+  node.style.backgroundPosition = `${W/2-(fx+fw/2)*iw*s}px ${H/2-(fy+fh/2)*ih*s}px`;
+}
+const images = {};
+const loadImg = src => images[src] || (images[src] = new Promise(res => {
+  const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }));
+function panel(node, src, sceneNo, j){
+  loadImg(src).then(im => im && crop(node, im, (RECTS[sceneNo] || EVEN)[j]));
+}
+
+/* ---------- TIMELINE ---------- */
+const tl = gsap.timeline({ paused:true, defaults:{ ease:'power2.out' } });
+
+function shutter(t){
+  tl.to([shT, shB], { scaleY:1, duration:.1, ease:'power2.in' }, t-.1);
+  tl.to([shT, shB], { scaleY:0, duration:.12, ease:'power2.out' }, t);
+  tl.to(flash, { keyframes:{ opacity:[0,.16,0] }, duration:.2, ease:'none' }, t);
+}
+
+function badge(def, from, to){
+  const b = el('div', 'badge', `${svg(def[0])}<span>${def[1]}</span>`);
+  stage.append(b);
+  gsap.set(b, { xPercent:-50, y:-12 });
+  tl.to(b, { autoAlpha:1, y:0, duration:.45 }, from+.05);
+  if (to) tl.to(b, { autoAlpha:0, duration:.12, ease:'none' }, to-.12);
+}
+
+// One caption line: icon micro-motion, text slide-in, keyword pop on the spoken word.
+function line(cue, parent, cls, end, calm){
+  const node = el(parent === capsEl ? 'div' : 'p', cls,
+    `<p class="sub-text">${svg(cue.icon, 'inline-icon c-'+cue.c)}${md(cue.text)}</p>`);
+  parent.append(node);
+  const kws = node.querySelectorAll('.kw'), ic = node.querySelector('.inline-icon');
+  const pop = Math.max(cue.t+.1, cue.k-.06), span = end - cue.t;
+  gsap.set(kws, { opacity:.2, scale:.85 });
+  if (parent === capsEl){
+    gsap.set(node, { y:14 });
+    tl.to(node, { autoAlpha:1, y:0, duration:.35 }, cue.t+.02);
+    tl.to(node, { autoAlpha:0, y:-8, duration:.2, ease:'power1.in' }, end-.2);
+  } else {
+    gsap.set(node, { opacity:0, y:14 });
+    tl.to(node, { opacity:1, y:0, duration:.8 }, cue.t);
+  }
+  tl.to(kws, { opacity:1, scale:1, duration:calm ? .6 : .4, ease:calm ? 'back.out(1.8)' : 'back.out(2.6)' }, pop);
+  if (ic){
+    gsap.set(ic, { opacity:0, scale:.4, rotation:-25 });
+    tl.to(ic, { opacity:1, scale:1, rotation:0, duration:.45, ease:'back.out(3)' }, cue.t+.08);
+    if (cue.icon === 'rotate-360') tl.to(ic, { rotation:360*Math.max(1, Math.round(span/1.4)), duration:span, ease:'none' }, cue.t+.5);
+    else if (/arrow|logout|hand-move/.test(cue.icon)) tl.to(ic, { x:-7, duration:.32, ease:'sine.inOut', yoyo:true, repeat:2*Math.floor(span/.7)-1 }, cue.t+.5);
+    else tl.to(ic, { scale:1.28, duration:.16, ease:'power1.out', yoyo:true, repeat:1 }, pop);
+  }
+  return { node, kws, ic, pop };
+}
+
+let prevShot = null;
+SCENES.forEach((sc, si) => {
+  const sceneEnd = si < SCENES.length-1 ? SCENES[si+1].start : OUTRO.start;
+  badge(sc.badge, sc.start, sceneEnd);
+  sc.shots.forEach((cue, j) => {
+    const end = j < 3 ? sc.shots[j+1].t : sceneEnd;
+    const shot = el('div', 'shot'), cam = el('div', 'cam');
+    shot.append(cam); shotsEl.append(shot);
+    panel(cam, sc.img, si+1, j);
+
+    // picture in: whip cut between scenes, 0.25s crossfade inside a scene
+    if (j === 0){
+      if (si > 0){
+        shutter(sc.start);
+        tl.fromTo(shot, { x:-70, filter:'blur(10px)' }, { x:0, filter:'blur(0px)', duration:.32, ease:'power3.out', immediateRender:false }, sc.start);
+        tl.set(shot, { filter:'none' }, sc.start+.33);
+      }
+      tl.set(shot, { autoAlpha:1 }, sc.start);
+      if (prevShot) tl.set(prevShot, { autoAlpha:0 }, sc.start);
+    } else {
+      tl.to(shot, { autoAlpha:1, duration:.25, ease:'none' }, cue.t);
+      tl.set(prevShot, { autoAlpha:0 }, cue.t+.26);
+    }
+    prevShot = shot;
+
+    // Ken Burns: slow push-in, or lateral drift on alternate shots
+    const d = end - cue.t + .4;
+    if (j % 2 === 0){ gsap.set(cam, { scale:1.04 }); tl.to(cam, { scale:1.12, duration:d, ease:'none' }, cue.t); }
+    else { const dir = si % 2 ? 1 : -1; gsap.set(cam, { scale:1.08, x:-15*dir }); tl.to(cam, { scale:1.1, x:15*dir, duration:d, ease:'none' }, cue.t); }
+
+    const cap = line(cue, capsEl, 'cap' + (sc.hook ? ' hook' : ''), end);
+
+    if (cue.fx === 'shake'){
+      tl.to(shotsEl, { keyframes:{ x:[0,-14,11,-8,5,-2,0], y:[0,7,-6,4,-2,1,0] }, duration:.45, ease:'none' }, cue.k);
+      tl.to(flash, { keyframes:{ opacity:[0,.35,0] }, duration:.3, ease:'none' }, cue.k);
+    }
+    if (cue.fx === 'frame'){
+      const f = el('i', 'frame'); cap.kws[0].append(f); cap.kws[0].style.margin = '0 22px';
+      tl.to(f, { keyframes:{ opacity:[0,1,.2,1,.3,1,0] }, duration:1.1, ease:'none' }, cap.pop);
+    }
+    if (cue.fx === 'glitch'){
+      const gr = el('div', 'ghost gr'), gc = el('div', 'ghost gc'); cam.append(gr, gc);
+      const clip = ['inset(0% 0% 0% 0%)','inset(18% 0% 56% 0%)','inset(62% 0% 12% 0%)','inset(34% 0% 41% 0%)','inset(0% 0% 0% 0%)'];
+      tl.to(gr, { keyframes:{ autoAlpha:[0,.85,.4,.9,0], x:[0,24,-14,18,0], clipPath:clip }, duration:.25, ease:'none' }, cap.pop);
+      tl.to(gc, { keyframes:{ autoAlpha:[0,.7,.9,.5,0], x:[0,-20,16,-22,0], clipPath:clip.slice().reverse() }, duration:.25, ease:'none' }, cap.pop);
+      tl.to(shot, { keyframes:{ x:[0,-12,9,-5,0] }, duration:.25, ease:'none' }, cap.pop);
+      tl.to(cap.node, { keyframes:{ x:[0,10,-8,6,0], skewX:[0,-8,6,-3,0] }, duration:.25, ease:'none' }, cap.pop);
+    }
+  });
+});
+
+/* outro: blurred last panel, centred type, slower rhythm */
+(() => {
+  const o = OUTRO, bg = $('#outroBg');
+  panel(bg, o.img, 6, o.panel);
+  shutter(o.start);
+  tl.set(prevShot, { autoAlpha:0 }, o.start);
+  tl.to(bg, { autoAlpha:.15, duration:1.4, ease:'power1.inOut' }, o.start);
+  badge(o.badge, o.start, null);
+  tl.to('.divider', { opacity:1, scaleX:1, duration:1.4, ease:'power3.inOut', stagger:.15 }, o.start+.4);
+  o.groups.forEach((g, gi) => {
+    const box = el('div', 'ogroup'); outroEl.append(box);
+    gsap.set(box, { yPercent:-50 });
+    tl.set(box, { autoAlpha:1 }, g[0].t);
+    const next = o.groups[gi+1];
+    if (next) tl.to(box, { autoAlpha:0, y:-12, duration:.5, ease:'power1.in' }, next[0].t-.5);
+    const lines = g.map(cue => line(cue, box, 'oline', DUR, true));
+    g.forEach((cue, li) => {
+      if (cue.glow) tl.fromTo(lines[li].kws, { textShadow:'0px 0px 24px rgba(234,230,223,0.4)' },
+        { textShadow:'0px 0px 60px rgba(234,230,223,1)', duration:.9, ease:'sine.inOut', yoyo:true, repeat:1, immediateRender:false }, lines[li].pop+.45);
+    });
+    if (g.length > 1 && lines[0].ic) tl.to(lines[0].ic, { color:'#EAE6DF', duration:.8 }, g[1].t); // icon red -> white
+  });
+})();
+
+/* global: fade in, progress bar colour story, cinematic fade to black */
+tl.to(black, { opacity:0, duration:.35, ease:'power1.out' }, 0);
+tl.fromTo(bar, { scaleX:0 }, { scaleX:1, duration:DUR, ease:'none' }, 0);
+tl.to(bar, { backgroundColor:'#E53935', duration:3, ease:'none' }, SCENES[4].start);
+tl.to(bar, { backgroundColor:'#EAE6DF', duration:1.5, ease:'none' }, OUTRO.start);
+tl.to(black, { opacity:1, duration:.7, ease:'power2.inOut' }, 88.65);
+tl.set({}, {}, DUR);
+
+/* ---------- PLAYBACK CLOCK (audio is master while it plays) ---------- */
+const audio = $('#vo'), scrub = $('#scrub'), timeEl = $('#time'), bPlay = $('#bPlay');
+let playing = false, started = false, base = 0, t0 = 0, audioOK = false;
+const fmt = s => { s = Math.max(0, Math.floor(s + 1e-6)); return String(s/60|0).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+scrub.max = DUR;
+function ui(t){ scrub.value = t; timeEl.textContent = fmt(t) + ' / ' + fmt(DUR); }
+function setPlayIcon(){ bPlay.innerHTML = svg(playing ? 'player-pause' : 'player-play'); }
+function audioUsable(t){ return audioOK && audio.duration && t < audio.duration - .05; }
+
+function seek(t){
+  t = Math.min(Math.max(t, 0), DUR); base = t; t0 = performance.now();
+  tl.time(t); ui(t);
+  if (audioOK){
+    audio.currentTime = Math.min(t, audio.duration || t);
+    if (playing && audioUsable(t)) audio.play().catch(() => {}); else audio.pause();
+  }
+}
+function play(){
+  if (!started){ started = true; $('#hint').style.display = 'none'; seek(0); }
+  if (tl.time() >= DUR - .01) seek(0);
+  playing = true; base = tl.time(); t0 = performance.now();
+  if (audioUsable(base)){ audio.currentTime = base; audio.play().catch(() => {}); }
+  setPlayIcon();
+}
+function pause(){ playing = false; base = tl.time(); audio.pause(); setPlayIcon(); }
+gsap.ticker.add(() => {
+  if (!playing) return;
+  let t;
+  if (audioOK && !audio.paused && !audio.ended){ t = audio.currentTime; base = t; t0 = performance.now(); }
+  else t = base + (performance.now() - t0) / 1000;
+  if (t >= DUR){ t = DUR; tl.time(t); ui(t); pause(); return; }
+  tl.time(t); ui(t);
+});
+
+audio.addEventListener('loadedmetadata', () => { audioOK = true; $('#aDot').classList.add('on'); seek(tl.time()); });
+audio.addEventListener('error', () => { audioOK = false; $('#aDot').classList.remove('on'); });
+$('#fAudio').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  audioOK = false; audio.src = URL.createObjectURL(f); audio.load();
+});
+
+/* ---------- CONTROLS ---------- */
+document.querySelector('.ic-music').outerHTML = svg('music');
+document.querySelector('.ic-video').outerHTML = svg('video');
+$('#bRestart').innerHTML = svg('refresh');
+setPlayIcon();
+bPlay.onclick = () => playing ? pause() : play();
+$('#bRestart').onclick = () => { seek(0); if (!playing) play(); };
+$('#hint').onclick = play;
+$('#hint span').innerHTML = svg('player-play');
+scrub.addEventListener('input', () => { if (!started){ started = true; $('#hint').style.display = 'none'; } seek(+scrub.value); });
+$('#bClean').onclick = () => document.body.classList.add('clean');
+document.querySelectorAll('#controls button').forEach(b => b.addEventListener('mouseup', () => b.blur()));
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); document.body.classList.contains('clean') ? document.body.classList.remove('clean') : (playing ? pause() : play()); }
+  else if (e.code === 'KeyH') document.body.classList.toggle('clean');
+});
+document.addEventListener('dblclick', () => document.body.classList.remove('clean'));
+
+/* ---------- RESPONSIVE SCALE ---------- */
+function fit(){ const s = Math.min(innerWidth/W, innerHeight/H); stage.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* poster frame + hooks for frame-accurate export (?render) */
+if (new URLSearchParams(location.search).has('render')) document.body.classList.add('render');
+window.__ready = Promise.all([document.fonts.ready, ...SCENES.map(s => loadImg(s.img))]);
+window.__seek = t => { tl.time(t); };
+tl.time(1.2); ui(0);
+</script>
+</body>
+</html>

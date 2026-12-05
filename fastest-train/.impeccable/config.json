@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "fastest-train/index.html"
+        ],
+        "createdAt": "2026-12-05T19:41:20.288Z",
+        "reason": "user spec section 3 requires keyword glow text-shadow 0 0 24px matching colour"
+      }
+    ]
+  }
+}
