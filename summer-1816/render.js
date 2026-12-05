@@ -40,7 +40,7 @@ const shot = async (p, t, file) => { await p.evaluate(t => window.seek(t), t); a
   }));
   await browser.close();
   const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, 'f%05d.jpg'), '-i', path.join(dir, 'voiceover.mp3'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest', '-movflags', '+faststart',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-shortest', '-movflags', '+faststart',
     path.join(dir, 'summer_1816.mp4')], { stdio: 'inherit' });
   if (r.status === 0) fs.rmSync(frames, { recursive: true });
   process.exit(r.status);
