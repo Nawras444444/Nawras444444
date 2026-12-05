@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المطعم رقم 1 — TikTok 9:16</title>
+<style>
+@font-face{font-family:'Cairo';font-weight:500;font-display:block;src:url(vendor/fonts/cairo-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Cairo';font-weight:700;font-display:block;src:url(vendor/fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Cairo';font-weight:900;font-display:block;src:url(vendor/fonts/cairo-arabic-900-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Cairo';font-weight:500;font-display:block;src:url(vendor/fonts/cairo-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cairo';font-weight:700;font-display:block;src:url(vendor/fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Cairo';font-weight:900;font-display:block;src:url(vendor/fonts/cairo-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{--ink:#0F0E0E;--cream:#F4EFE6;--red:#C81D25;--gold:#E9B44C}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050505;overflow:hidden;font-family:'Cairo',sans-serif}
+body.nocursor{cursor:none}
+
+/* ---------- stage 1080x1920 ---------- */
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;overflow:hidden;background:var(--ink);direction:rtl}
+.shot{position:absolute;inset:0;visibility:hidden;opacity:0;overflow:hidden}
+.rig,.cam,.plate{position:absolute;inset:0}
+.cam{will-change:transform}
+.plate{background-repeat:no-repeat}
+.shade{position:absolute;inset:0;pointer-events:none}
+.shade-t{background:linear-gradient(180deg,rgba(15,14,14,.72) 0%,rgba(15,14,14,.38) 20%,rgba(15,14,14,0) 36%)}
+.shade-b{background:linear-gradient(0deg,rgba(15,14,14,.92) 0%,rgba(15,14,14,.8) 22%,rgba(15,14,14,.45) 36%,rgba(15,14,14,0) 50%)}
+.fxl{position:absolute;inset:0;pointer-events:none}
+.fxsvg{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:visible}
+
+/* TikTok safe stage: every text / icon / counter lives inside it */
+.safe-stage{position:absolute;top:220px;bottom:440px;left:70px;right:165px}
+
+/* ---------- typography ---------- */
+.tb{position:absolute;isolation:isolate}
+.tb.al-r{text-align:right}.tb.al-l{text-align:left}.tb.al-c{text-align:center}
+.tone-d{color:var(--cream);text-shadow:0 2px 16px rgba(15,14,14,.5)}
+.tone-l{color:var(--ink)}
+.scrim{position:absolute;inset:-80px -110px;z-index:-1;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(15,14,14,.62),rgba(15,14,14,.38) 55%,rgba(15,14,14,0))}
+.ln{position:relative;display:block}
+.body-line{font-weight:500;font-size:34px;line-height:1.45}
+.w{display:inline-block;position:relative}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:1.6px solid currentColor;vertical-align:middle;margin-inline-end:12px;position:relative;top:-3px}
+.mini-icon{width:24px;height:24px;stroke-width:2.2}
+.kwl{margin:10px 0 6px}
+.hl{position:relative;display:inline-block;padding:4px 24px 12px;text-shadow:none}
+.hl .barw{position:absolute;inset:8px 0 2px}
+.hl .bar{display:block;width:100%;height:100%;transform-origin:100% 50%}
+.hero-kw{position:relative;display:inline-block;font-weight:900;font-size:66px;line-height:1.12;white-space:nowrap}
+.hl-gold .barw{transform:rotate(-1.8deg)}.hl-gold .bar{background:var(--gold)}.hl-gold .hero-kw{color:var(--ink)}
+.hl-red .barw{transform:rotate(1.5deg)}.hl-red .bar{background:var(--red)}.hl-red .hero-kw{color:var(--cream)}
+.hl-black .barw{transform:rotate(-1.5deg)}.hl-black .bar{background:var(--ink)}.hl-black .hero-kw{color:var(--cream)}
+.hl-cream .barw{transform:rotate(1.2deg)}.hl-cream .bar{background:var(--cream)}.hl-cream .hero-kw{color:var(--ink)}
+.ul{position:absolute;left:-2px;right:-2px;bottom:-6px;height:5px;background:var(--red);transform:scaleX(0);transform-origin:100% 50%;border-radius:3px}
+.uline{height:3px;width:72%;margin-top:16px;background:var(--gold);transform:scaleX(0);transform-origin:100% 50%}
+.al-l .uline{margin-right:auto}.al-c .uline{margin:16px auto 0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- fx parts ---------- */
+.big0{position:absolute;font-weight:900;font-size:520px;line-height:1;color:transparent;-webkit-text-stroke:6px var(--gold);opacity:0}
+.counter{position:absolute;display:flex;align-items:center;gap:14px;font-weight:900;font-size:92px;line-height:1;color:var(--gold);opacity:0}
+.counter svg{width:70px;height:70px}
+.rank{position:absolute;font-weight:900;font-size:132px;line-height:1;color:var(--gold);opacity:0}
+.stamp{position:absolute;left:540px;top:800px;padding:10px 34px 16px;border:7px solid var(--red);border-radius:16px;outline:2px solid var(--red);outline-offset:6px;color:var(--red);font-weight:900;font-size:64px;line-height:1.2;white-space:nowrap;opacity:0;mix-blend-mode:multiply}
+.price{position:absolute;width:158px;height:158px;border-radius:50%;background:var(--red);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:66px;box-shadow:0 0 0 5px var(--cream),0 0 0 8px var(--red);opacity:0}
+.timer{position:absolute;padding:4px 22px 8px;border:2.5px solid var(--cream);border-radius:12px;color:var(--cream);font-weight:900;font-size:52px;line-height:1.2;background:rgba(15,14,14,.35);opacity:0}
+.glow{position:absolute;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(closest-side,rgba(233,180,76,.75),rgba(233,180,76,0));mix-blend-mode:screen;opacity:0}
+.tag{position:absolute;padding:2px 18px 6px;border-radius:999px;font-weight:900;font-size:40px;opacity:0}
+.card{display:flex;justify-content:center;gap:22px;align-items:center;margin-top:44px;padding:20px 26px;border:1.6px solid var(--gold);border-radius:20px;background:rgba(15,14,14,.45)}
+.card .it{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:36px}
+.card .it svg{color:var(--gold)}
+.card .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.divider{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}
+.divider i{display:block;width:120px;height:2px;background:var(--gold)}
+.divider b{display:block;width:12px;height:12px;background:var(--gold);transform:rotate(45deg)}
+.burst{position:absolute;width:70px;height:70px;overflow:visible}
+.wbar{position:absolute;left:0;top:0;width:34px;height:1920px;visibility:hidden;z-index:800}
+.wbar.h{width:1080px;height:34px}
+.paper{position:absolute;inset:0;background:var(--cream);visibility:hidden}
+
+/* ---------- global layers ---------- */
+#badges{position:absolute;top:226px;right:165px;z-index:905;height:50px}
+.badge{position:absolute;right:0;top:0;display:flex;align-items:center;gap:10px;height:50px;padding:0 18px 4px;border:1.6px solid currentColor;border-radius:999px;font-weight:700;font-size:25px;white-space:nowrap;background:var(--bbg,transparent);opacity:0}
+.badge svg{width:24px;height:24px;stroke-width:2.2}
+#prog{position:absolute;left:70px;top:205px;width:845px;height:3px;z-index:910;background:rgba(244,239,230,.25)}
+#progFill{width:100%;height:100%;transform-origin:100% 50%;transform:scaleX(0);background:var(--gold)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:950;pointer-events:none}
+#grain{position:absolute;inset:-160px;z-index:930;pointer-events:none;opacity:.04;background-size:256px 256px}
+#tt{position:absolute;inset:0;z-index:990;pointer-events:none;display:none}
+#tt.on{display:block}
+
+/* ---------- floating control bar (outside the frame) ---------- */
+#ui{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(20,18,18,.86);backdrop-filter:blur(10px);border:1px solid rgba(244,239,230,.14);color:var(--cream);font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:opacity .25s}
+#ui.hidden{opacity:0;pointer-events:none}
+#ui button{font:700 14px 'Cairo',sans-serif;color:var(--cream);background:rgba(244,239,230,.08);border:1px solid rgba(244,239,230,.18);border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+#ui button:hover{background:rgba(244,239,230,.16)}
+#ui button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#ui input[type=range]{width:min(32vw,340px);accent-color:#E9B44C}
+#time{font-variant-numeric:tabular-nums;min-width:178px;text-align:center;direction:ltr}
+#toast{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:11;padding:8px 16px;border-radius:10px;background:rgba(20,18,18,.86);color:var(--cream);font:700 14px 'Cairo',sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog"><div id="progFill"></div></div>
+  <div id="badges"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+  <div id="tt"></div>
+</div>
+
+<div id="ui">
+  <button id="bPlay">▶ تشغيل</button>
+  <button id="bRestart">⟲ من البداية</button>
+  <input id="seek" type="range" min="0" max="136.3" step="0.01" value="0">
+  <span id="time">00:00.0 / 02:16.3 · 01/28</span>
+  <button id="bSafe">معاينة حدود تيك توك</button>
+  <button id="bHide">إخفاء الشريط (H)</button>
+  <button id="bFull">ملء الشاشة</button>
+</div>
+<div id="toast">اضغط H لإظهار الشريط · Space تشغيل/إيقاف</div>
+<audio id="vo" src="voice.mp3" preload="auto"></audio>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+const ICONS={"heart":"<path d=\"M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572\"/>","message-circle":"<path d=\"M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1\"/>","bookmark":"<path d=\"M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4\"/>","share-3":"<path d=\"M13 4v4c-6.575 1.028 -9.02 6.788 -10 12c-.037 .206 5.384 -5.962 10 -6v4l8 -7l-8 -7\"/>","music":"<path d=\"M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M9 17v-13h10v13\"/><path d=\"M9 8h10\"/>","search":"<path d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0\"/><path d=\"M21 21l-6 -6\"/>","home":"<path d=\"M5 12l-2 0l9 -9l9 9l-2 0\"/><path d=\"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7\"/><path d=\"M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6\"/>","plus":"<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>","user":"<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\"/><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/>","inbox":"<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M4 13h3l3 3h4l3 -3h3\"/>","crown":"<path d=\"M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4l4 -6\"/>","map-pin":"<path d=\"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0\"/>","stars":"<path d=\"M17.8 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138\"/><path d=\"M6.2 19.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138\"/><path d=\"M12 9.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138\"/>","alert-triangle":"<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>","tools-kitchen-2-off":"<path d=\"M14.386 10.409c.53 -2.28 1.766 -4.692 4.614 -7.409v12m-4 0h-1c0 -.313 0 -.627 0 -.941\"/><path d=\"M19 19v2h-1v-3\"/><path d=\"M8 8v13\"/><path d=\"M5 5v2a3 3 0 0 0 4.546 2.572m1.454 -2.572v-3\"/><path d=\"M3 3l18 18\"/>","spray":"<path d=\"M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7\"/><path d=\"M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4\"/><path d=\"M15 7h.01\"/><path d=\"M18 9h.01\"/><path d=\"M18 5h.01\"/><path d=\"M21 3h.01\"/><path d=\"M21 7h.01\"/><path d=\"M21 11h.01\"/><path d=\"M10 7h1\"/>","bowl":"<path d=\"M4 8h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/>","camera":"<path d=\"M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2\"/><path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/>","trending-up":"<path d=\"M3 17l6 -6l4 4l8 -8\"/><path d=\"M14 7l7 0l0 7\"/>","phone":"<path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\"/>","phone-call":"<path d=\"M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2\"/><path d=\"M15 7a2 2 0 0 1 2 2\"/><path d=\"M15 3a6 6 0 0 1 6 6\"/>","calendar-x":"<path d=\"M13 21h-7a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v6.5\"/><path d=\"M16 3v4\"/><path d=\"M8 3v4\"/><path d=\"M4 11h16\"/><path d=\"M22 22l-5 -5\"/><path d=\"M17 22l5 -5\"/>","flame":"<path d=\"M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235\"/>","arrow-big-up-lines":"<path d=\"M9 12h-3.586a1 1 0 0 1 -.707 -1.707l6.586 -6.586a1 1 0 0 1 1.414 0l6.586 6.586a1 1 0 0 1 -.707 1.707h-3.586v3h-6v-3\"/><path d=\"M9 21h6\"/><path d=\"M9 18h6\"/>","bolt":"<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\"/>","camera-bolt":"<path d=\"M13 20h-8a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v3.5\"/><path d=\"M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\"/><path d=\"M19 16l-2 3h4l-2 3\"/>","gift":"<path d=\"M3 9a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1l0 -2\"/><path d=\"M12 8l0 13\"/><path d=\"M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5\"/>","sparkles":"<path d=\"M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6\"/>","shopping-cart":"<path d=\"M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M17 17h-11v-14h-2\"/><path d=\"M6 5l14 1l-1 7h-13\"/>","masks-theater":"<path d=\"M13.192 9h6.616a2 2 0 0 1 1.992 2.183l-.567 6.182a4 4 0 0 1 -3.983 3.635h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183\"/><path d=\"M15 13h.01\"/><path d=\"M18 13h.01\"/><path d=\"M15 16.5c1 .667 2 .667 3 0\"/><path d=\"M8.632 15.982a4.037 4.037 0 0 1 -.382 .018h-1.5a4 4 0 0 1 -3.983 -3.635l-.567 -6.182a2 2 0 0 1 1.992 -2.183h6.616a2 2 0 0 1 2 2\"/><path d=\"M6 8h.01\"/><path d=\"M9 8h.01\"/><path d=\"M6 12c.764 -.51 1.528 -.63 2.291 -.36\"/>","eye-off":"<path d=\"M10.585 10.587a2 2 0 0 0 2.829 2.828\"/><path d=\"M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87\"/><path d=\"M3 3l18 18\"/>","armchair":"<path d=\"M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2\"/><path d=\"M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5\"/><path d=\"M6 19v2\"/><path d=\"M18 19v2\"/>","temperature":"<path d=\"M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5\"/><path d=\"M10 9l4 0\"/>","eye":"<path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6\"/>","mood-surprised":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M9 9l.01 0\"/><path d=\"M15 9l.01 0\"/><path d=\"M10 15a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/>","tools-kitchen-2":"<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>","confetti":"<path d=\"M4 5h2\"/><path d=\"M5 4v2\"/><path d=\"M11.5 4l-.5 2\"/><path d=\"M18 5h2\"/><path d=\"M19 4v2\"/><path d=\"M15 9l-1 1\"/><path d=\"M18 13l2 -.5\"/><path d=\"M18 19h2\"/><path d=\"M19 18v2\"/><path d=\"M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39\"/>","exclamation-circle":"<path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M12 9v4\"/><path d=\"M12 16v.01\"/>","bulb":"<path d=\"M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7\"/><path d=\"M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3\"/><path d=\"M9.7 17l4.6 0\"/>","diamond":"<path d=\"M6 5h12l3 5l-8.5 9.5a.7 .7 0 0 1 -1 0l-8.5 -9.5l3 -5\"/><path d=\"M10 12l-2 -2.2l.6 -1\"/>","compass":"<path d=\"M8 16l2 -6l6 -2l-2 6l-6 2\"/><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0\"/><path d=\"M12 3l0 2\"/><path d=\"M12 19l0 2\"/><path d=\"M3 12l2 0\"/><path d=\"M19 12l2 0\"/>","sun":"<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\"/>","book":"<path d=\"M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0\"/><path d=\"M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0\"/><path d=\"M3 6l0 13\"/><path d=\"M12 6l0 13\"/><path d=\"M21 6l0 13\"/>","star":"<path d=\"M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245\"/>"};
+
+/* ============================================================
+   DATA — timings are locked to voice.mp3 (word timestamps)
+   t = cut time · k = hero keyword spoken · p = first line in
+   tr: cut | wipe | wipeL | wipeUp | split | flash | punch | torn | fade
+   cam: push | slow | pan | hold     tone: d (dark/red bg) | l (cream/gold bg)
+   bt = tone at the top edge (badge + progress bar)
+   ============================================================ */
+const W=1080,H=1920,DUR=136.3;
+const C={ink:'#0F0E0E',cream:'#F4EFE6',red:'#C81D25',gold:'#E9B44C'};
+
+const BADGES=[
+  {icon:'crown',label:'ملف لندن <span class="ltr">#01</span>'},
+  {icon:'camera',label:'صناعة الوهم'},
+  {icon:'phone',label:'فخ الندرة'},
+  {icon:'bolt',label:'ليلة الاختبار'},
+  {icon:'masks-theater',label:'المسرحية'},
+  {icon:'mood-surprised',label:'المفاجأة'},
+  {icon:'bulb',label:'المغزى'},
+];
+
+const SHOTS=[
+ // ---- 1 · London file
+ {s:1,q:1,t:0,    k:3.75, tr:'cut',  cam:'push',tone:'d',bt:'d',pos:{y:300,al:'r',w:560},shade:'t',icon:'map-pin',
+  pre:'في قلب لندن، تصدر مطعم غامض',kw:'المركز الاول',st:'gold',fx:'uline'},
+ {s:1,q:2,t:6.10, k:7.85, tr:'wipe', cam:'hold',tone:'l',bt:'l',pos:{y:320,al:'c',w:760},icon:'stars',
+  pre:'طوابير وتقييمات',kw:'خمس نجوم',st:'black',post:'في كل مكان',fx:'stars5'},
+ {s:1,q:3,t:10.60,k:13.70,tr:'split',cam:'push',tone:'d',bt:'d',pos:{y:300,al:'c',w:720},icon:'alert-triangle',
+  pre:'لكن الحقيقة انه كان مجرد',kw:'كوخ خشبي',st:'red',fx:'shake'},
+ {s:1,q:4,t:15.00,k:16.30,tr:'punch',cam:'pan',dir:1,tone:'d',bt:'d',pos:{b:1450,al:'c',w:760},shade:'b',icon:'tools-kitchen-2-off',
+  pre:'ولم يطبخ',kw:'وجبة واحدة',st:'cream',post:'في حياته',fx:'zero'},
+ // ---- 2 · making the illusion
+ {s:2,q:1,t:19.45,k:21.15,tr:'torn', cam:'push',org:'30% 55%',tone:'l',bt:'l',pos:{y:290,al:'l',w:500},icon:'spray',
+  pre:'بدا شاب بتزيين',kw:'رغوة الحلاقة',st:'red',post:'كانها كريمة فاخرة',fx:'foamArrow'},
+ {s:2,q:2,t:24.45,k:25.40,tr:'fade', cam:'push',org:'50% 70%',tone:'d',bt:'d',pos:{y:300,al:'c',w:760},icon:'bowl',
+  pre:'وقدم',kw:'اقراص تنظيف',st:'gold',post:'فوق اطباق بيضاء انيقة',fx:'goldPulse'},
+ {s:2,q:3,t:29.50,k:31.00,tr:'flash',cam:'pan',dir:-1,tone:'l',bt:'l',pos:{y:290,al:'l',w:500},icon:'camera',
+  pre:'التقط لها صورا',kw:'باضاءة سينمائية',st:'black'},
+ {s:2,q:4,t:32.70,k:34.25,tr:'wipe', cam:'hold',tone:'d',bt:'d',pos:{y:300,al:'l',w:520},icon:'star',
+  pre:'وملا موقعه بـ',kw:'تقييمات خيالية',st:'gold',post:'من اصدقائه',fx:'rating'},
+ // ---- 3 · scarcity trap
+ {s:3,q:1,t:37.50,k:40.85,tr:'torn', cam:'hold',tone:'d',bt:'d',pos:{y:300,al:'c',w:760},icon:'phone-call',
+  pre:'خلال اسابيع، انفجر هاتفه',kw:'باتصالات الزبائن',st:'cream',fx:'ring',noScrim:1},
+ {s:3,q:2,t:42.65,k:44.90,tr:'wipe', cam:'pan',dir:1,tone:'l',bt:'l',pos:{y:290,al:'r',w:640},icon:'calendar-x',
+  pre:'لكنه كان يرد {ببرود}...',kw:'محجوز بالكامل',st:'black',fx:'underline',ulT:44.15},
+ {s:3,q:3,t:47.55,k:49.85,tr:'punch',cam:'hold',tone:'l',bt:'l',pos:{y:330,al:'c',w:760},icon:'flame',
+  pre:'وكلما منعهم... زاد',kw:'جنونهم',st:'red',post:'بالدخول',fx:'stamp'},
+ {s:3,q:4,t:51.25,k:53.85,tr:'wipeUp',cam:'push',org:'60% 30%',tone:'d',bt:'d',pos:{y:300,al:'r',w:520},icon:'arrow-big-up-lines',
+  pre:'حتى قفز الوهم الى',kw:'قمة التصنيف',st:'gold',fx:'rank'},
+ // ---- 4 · test night
+ {s:4,q:1,t:55.65,k:56.95,tr:'flash',cam:'push',org:'50% 60%',tone:'d',bt:'d',pos:{y:290,al:'c',w:760},icon:'camera-bolt',
+  pre:'توسلت اليه',kw:'شخصيات ومشاهير',st:'gold',post:'لتجربة طعامه',fx:'paparazzi'},
+ {s:4,q:2,t:60.60,k:63.15,tr:'wipe', cam:'hold',tone:'l',bt:'l',pos:{y:290,al:'c',w:760},icon:'gift',
+  pre:'وهدايا فاخرة تصطف امام',kw:'كوخه الصغير',st:'red',fx:'compare'},
+ {s:4,q:3,t:64.60,k:67.40,tr:'punch',cam:'pan',dir:-1,tone:'d',bt:'d',pos:{y:280,al:'l',w:480},shade:'t',icon:'sparkles',
+  pre:'فقرر القيام باغرب مغامرة و',kw:'فتح المطعم',st:'black',post:'لليلة',fx:'burst'},
+ {s:4,q:4,t:70.20,k:72.45,tr:'split',cam:'push',tone:'l',bt:'l',pos:{y:270,al:'c',w:760},icon:'shopping-cart',
+  pre:'ذهب للسوبرماركت واشترى',kw:'وجبات مجمدة',st:'red',post:'بدولار واحد',fx:'price',prT:73.75},
+ // ---- 5 · the play
+ {s:5,q:1,t:75.90,k:77.15,tr:'torn', cam:'push',org:'60% 55%',tone:'d',bt:'d',pos:{y:300,al:'c',w:760},icon:'eye-off',
+  pre:'استقبل الضيوف',kw:'معصوبي الاعين',st:'gold',post:'ليزيد الغموض'},
+ {s:5,q:2,t:80.05,k:83.35,tr:'wipe', cam:'hold',tone:'l',bt:'l',pos:{y:290,al:'c',w:760},icon:'armchair',
+  pre:'اجلسهم على كراسي بلاستيكية غطاها بـ',kw:'اقمشة بيضاء',st:'black',fx:'legsArrow'},
+ {s:5,q:3,t:85.00,k:87.70,tr:'punch',cam:'push',org:'55% 60%',tone:'d',bt:'d',pos:{y:290,al:'c',w:760},icon:'temperature',
+  pre:'وخلف الستار، سخن الطعام في',kw:'الميكروويف',st:'cream',fx:'timer'},
+ {s:5,q:4,t:88.40,k:91.55,tr:'wipeL',cam:'pan',dir:1,tone:'d',bt:'d',pos:{y:300,al:'r',w:540},shade:'t',icon:'eye',
+  pre:'وقدمه تحت اغطية فضية... وهو',kw:'ينتظر الفضيحة',st:'red'},
+ // ---- 6 · the surprise
+ {s:6,q:1,t:93.45,k:96.30,tr:'torn', cam:'slow',org:'45% 50%',tone:'d',bt:'d',pos:{y:300,al:'c',w:700},icon:'tools-kitchen-2',
+  pre:'تذوق النقاد اول لقمة في',kw:'صمت تام',st:'cream'},
+ {s:6,q:2,t:97.95,k:100.40,tr:'punch',cam:'hold',tone:'l',bt:'l',pos:{y:280,al:'l',w:520},icon:'sparkles',
+  pre:'وفجاة، انبهروا ومدحوا',kw:'عبقرية النكهة',st:'black',fx:'energy'},
+ {s:6,q:3,t:101.75,k:104.70,tr:'wipeUp',cam:'push',tone:'d',bt:'d',pos:{y:300,al:'c',w:760},shade:'t',icon:'confetti',
+  pre:'خرج الجميع يصفقون ويطلبون',kw:'حجزا جديدا',st:'gold',fx:'floatStars'},
+ {s:6,q:4,t:106.50,k:109.55,tr:'flash',cam:'pan',dir:-1,tone:'d',bt:'l',pos:{b:1450,al:'c',w:760},shade:'b',icon:'exclamation-circle',
+  pre:'رغم انهم اكلوا ارخص وجبة في',kw:'حديقة خلفية',st:'red',fx:'contrast'},
+ // ---- 7 · the moral  (111.4–115.6 is the voice's quiet pause)
+ {s:7,q:1,t:111.35,p:115.45,k:116.55,tr:'fade',cam:'slow',tone:'l',bt:'l',pos:{y:290,al:'c',w:760},icon:'crown',
+  pre:'الناس لا تقيم',kw:'حقيقة الشيء',st:'black',post:'كما هو',fx:'divider'},
+ {s:7,q:2,t:118.50,k:119.55,tr:'wipe', cam:'hold',tone:'d',bt:'d',pos:{y:360,al:'c',w:780},icon:'diamond',
+  pre:'بل تقيم',kw:'الهالة والندرة',st:'gold',post:'التي تصنعها حوله',fx:'card'},
+ {s:7,q:3,t:123.20,k:125.25,tr:'wipeL',cam:'pan',dir:-1,tone:'d',bt:'d',pos:{y:420,al:'l',w:500},icon:'eye',
+  pre:'لا تنبهر بالضجيج...',kw:'انظر خلف الستار',st:'cream',anim:'curtain'},
+ {s:7,q:4,t:128.20,k:132.15,tr:'split',cam:'slow',org:'50% 35%',tone:'d',bt:'l',pos:{b:1450,al:'c',w:780},shade:'b',icon:'compass',
+  pre:'التسويق قد يبيع الوهم... لكن',kw:'القيمة الحقيقية',st:'gold',post:'هي ما يبقى'},
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const svg=(n,cls='mini-icon')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
+function add(parent,html){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstChild;parent.appendChild(e);return e}
+const starPts=(R,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r:R;return (Math.cos(a)*rr).toFixed(1)+','+(Math.sin(a)*rr).toFixed(1)}).join(' ');
+const starSVG=(fill,stroke='none',sw=0)=>`<svg viewBox="-50 -50 100 100"><polygon points="${starPts(46,19)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
+function words(str){
+  return str.split(' ').map(w=>{
+    const m=w.match(/^\{(.+?)\}(.*)$/);
+    if(m) return `<span class="w">${m[1]}<i class="ul"></i></span>${m[2]?`<span class="w">${m[2]}</span>`:''}`;
+    return `<span class="w">${w}</span>`;
+  }).join(' ');
+}
+// quadrant slicing: cover-crop a 2x2 cell (512x768 of 1024x1536) into 1080x1920, trimming 8px of divider line
+const TRIM=8, QW=512-2*TRIM, QH=768-2*TRIM, SC=Math.max(W/QW,H/QH), OX=(QW*SC-W)/2, OY=(QH*SC-H)/2;
+function plateCSS(n,q){
+  const qx=(q-1)%2, qy=q>2?1:0;
+  const x=-((qx*512+TRIM)*SC+OX), y=-((qy*768+TRIM)*SC+OY);
+  return `background-image:url(scene_${n}.png);background-size:${(1024*SC).toFixed(2)}px ${(1536*SC).toFixed(2)}px;background-position:${x.toFixed(2)}px ${y.toFixed(2)}px`;
+}
+let uid=0;
+// hand-drawn dashed arrow; d is a path from start to (ex,ey), (cx,cy) = last control point
+function arrow(layer,{d,ex,ey,cx,cy,color=C.red,w=5}){
+  const id='m'+(uid++), ang=Math.atan2(ey-cy,ex-cx)*180/Math.PI;
+  const s=add(layer,`<svg class="fxsvg" viewBox="0 0 1080 1920"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><path class="mp" d="${d}" stroke="#fff" stroke-width="16" fill="none" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></mask></defs>
+    <path d="${d}" stroke="${color}" stroke-width="${w}" fill="none" stroke-dasharray="16 12" stroke-linecap="round" mask="url(#${id})"/>
+    <g transform="translate(${ex} ${ey}) rotate(${ang.toFixed(1)})"><path class="ah" d="M -24 -14 L 0 0 L -24 14" stroke="${color}" stroke-width="${w+1}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></g></svg>`);
+  return {mp:s.querySelector('.mp'),ah:s.querySelector('.ah')};
+}
+
+/* ============================================================
+   BUILD DOM
+   ============================================================ */
+SHOTS.forEach((sh,i)=>{
+  sh.i=i; sh.n=SHOTS[i+1]?SHOTS[i+1].t:DUR;
+  const el=add(stage,`<div class="shot" style="z-index:${10+i*2}${i?'':';visibility:visible;opacity:1'}"></div>`);
+  sh.el=el;
+  sh.rig=add(el,'<div class="rig"></div>');
+  sh.camEl=add(sh.rig,`<div class="cam" style="transform-origin:${sh.org||'50% 50%'}"></div>`);
+  add(sh.camEl,`<div class="plate" style="${plateCSS(sh.s,sh.q)}"></div>`);
+  if(sh.shade) add(el,`<div class="shade shade-${sh.shade}"></div>`);
+  sh.fxl=add(el,'<div class="fxl"></div>');
+  const safe=add(el,'<div class="safe-stage"></div>');
+  const p=sh.pos, SW=845;
+  let style=`width:${p.w}px;`;
+  style+=p.y!=null?`top:${p.y-220}px;`:`bottom:${1480-p.b}px;`;
+  style+=p.al==='r'?'right:0;':p.al==='l'?'left:0;':`left:${(SW-p.w)/2}px;`;
+  sh.tb=add(safe,`<div class="tb tone-${sh.tone} al-${p.al}" style="${style}">
+     ${sh.tone==='d'&&!sh.noScrim?'<div class="scrim"></div>':''}
+     <div class="ln pre body-line"><span class="chip">${svg(sh.icon)}</span>${words(sh.pre)}</div>
+     <div class="ln kwl"><span class="hl hl-${sh.st}"><span class="barw"><i class="bar"></i></span><b class="hero-kw">${sh.kw}</b></span></div>
+     ${sh.post?`<div class="ln post body-line">${words(sh.post)}</div>`:''}
+  </div>`);
+});
+const badgeWrap=$('#badges');
+BADGES.forEach(b=>{b.el=add(badgeWrap,`<div class="badge">${svg(b.icon,'')}<span>${b.label}</span></div>`)});
+const FL=$('#flash'), progFill=$('#progFill'), prog=$('#prog'), grain=$('#grain');
+grain.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="256" height="256" filter="url(#n)"/></svg>')}")`;
+
+// fit hero keyword into its block: 58–72px
+function fitKeywords(){
+  SHOTS.forEach(sh=>{
+    const kw=sh.tb.querySelector('.hero-kw'); kw.style.fontSize='70px';
+    const avail=sh.pos.w-56, w=kw.offsetWidth;
+    kw.style.fontSize=Math.max(58,Math.min(72,Math.floor(70*avail/w)))+'px';
+  });
+}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+const tl=gsap.timeline({paused:true});
+const flash=(t,op=.95,up=.06,down=.22)=>{
+  tl.fromTo(FL,{opacity:0},{opacity:op,duration:up,ease:'none',immediateRender:false},t);
+  tl.to(FL,{opacity:0,duration:down,ease:'power2.out'},t+up);
+};
+const shakeKF=(a)=>({x:[0,-a,a*.85,-a*.65,a*.5,-a*.3,a*.15,0],y:[0,a*.3,-a*.25,a*.2,-a*.15,a*.1,0,0]});
+
+function transition(sh,prev){
+  const el=sh.el, T=sh.t, d=.28, a=T-d/2;
+  const barColor=sh.tone==='d'?C.cream:C.ink;
+  switch(sh.tr){
+    case 'cut': tl.set(el,{autoAlpha:1},T); break;
+    case 'fade': tl.fromTo(el,{autoAlpha:0},{autoAlpha:1,duration:.32,ease:'power1.inOut',immediateRender:false},T-.16); break;
+    case 'flash': tl.set(el,{autoAlpha:1},T); flash(T-.06); break;
+    case 'wipe': case 'wipeL': case 'wipeUp': {
+      const from={wipe:'inset(0% 0% 0% 100%)',wipeL:'inset(0% 100% 0% 0%)',wipeUp:'inset(100% 0% 0% 0%)'}[sh.tr];
+      tl.fromTo(el,{autoAlpha:1,clipPath:from},{clipPath:'inset(0% 0% 0% 0%)',duration:d,ease:'power3.inOut',immediateRender:false},a);
+      const bar=add(stage,`<div class="wbar${sh.tr==='wipeUp'?' h':''}" style="background:${barColor}"></div>`);
+      const mv=sh.tr==='wipe'?{x:[W-34,-34]}:sh.tr==='wipeL'?{x:[0,W]}:{y:[H-34,-34]};
+      const k=Object.keys(mv)[0];
+      tl.fromTo(bar,{autoAlpha:1,[k]:mv[k][0]},{[k]:mv[k][1],duration:d,ease:'power3.inOut',immediateRender:false},a);
+      tl.set(bar,{autoAlpha:0},a+d);
+      if(prev) tl.to(prev.el,sh.tr==='wipeUp'?{y:-160,duration:d,ease:'power3.inOut'}:{x:sh.tr==='wipe'?-90:90,duration:d,ease:'power3.inOut'},a);
+      break;}
+    case 'split': {
+      tl.fromTo(el,{autoAlpha:1,clipPath:'inset(0% 50% 0% 50%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:d,ease:'power3.inOut',immediateRender:false},a);
+      [[523,-34],[523,W]].forEach(([x0,x1])=>{
+        const bar=add(stage,`<div class="wbar" style="background:${barColor}"></div>`);
+        tl.fromTo(bar,{autoAlpha:1,x:x0},{x:x1,duration:d,ease:'power3.inOut',immediateRender:false},a);
+        tl.set(bar,{autoAlpha:0},a+d);
+      });
+      if(prev) tl.to(prev.el,{scale:1.06,duration:d,ease:'power2.in'},a);
+      break;}
+    case 'punch':
+      tl.fromTo(el,{autoAlpha:0,scale:1.25},{autoAlpha:1,scale:1,duration:.3,ease:'expo.out',immediateRender:false},T-.08);
+      if(prev) tl.to(prev.el,{scale:1.14,duration:.2,ease:'power2.in'},T-.16);
+      break;
+    case 'torn': {
+      const paper=add(stage,`<div class="paper" style="z-index:${9+sh.i*2}"></div>`);
+      const jag=Array.from({length:33},(_,j)=>({y:j*60,j:(rnd(j+sh.i*13)-.5)*48}));
+      const poly=(p,off)=>{const x0=W+140-(W+300)*p;return `polygon(${W+400}px 0px,${jag.map(o=>`${(x0+o.j+off+(o.y/H-.5)*160).toFixed(1)}px ${o.y}px`).join(',')},${W+400}px ${H}px)`};
+      const o={p:0}, dd=.3, aa=T-dd/2;
+      tl.set([el,paper],{autoAlpha:1},aa);
+      tl.fromTo(o,{p:0},{p:1,duration:dd,ease:'power2.inOut',immediateRender:false,onUpdate:()=>{
+        el.style.clipPath=o.p>=1?'none':poly(o.p,0); paper.style.clipPath=poly(o.p,-20);}},aa);
+      tl.set(paper,{autoAlpha:0},aa+dd+.02);
+      if(prev) tl.to(prev.el,{x:-60,duration:dd,ease:'power2.inOut'},aa);
+      break;}
+  }
+  if(prev) tl.set(prev.el,{autoAlpha:0},T+.45);
+}
+
+function camera(sh){
+  const cs=sh.t-.25, cd=sh.n+.5-cs, c=sh.camEl;
+  switch(sh.cam){
+    case 'push': tl.fromTo(c,{scale:1.03},{scale:1.09,duration:cd,ease:'none'},cs); break;
+    case 'slow': tl.fromTo(c,{scale:1.03},{scale:1.065,duration:cd,ease:'none'},cs); break;
+    case 'pan':  tl.fromTo(c,{scale:1.075,x:28*sh.dir},{scale:1.085,x:-28*sh.dir,duration:cd,ease:'sine.inOut'},cs); break;
+    case 'hold': tl.fromTo(c,{scale:1.04},{scale:1.055,duration:cd,ease:'sine.inOut'},cs); break;
+  }
+}
+
+function textIn(sh){
+  const tb=sh.tb, T=sh.t, K=sh.k, pT=sh.p??T+.12;
+  const scrim=tb.querySelector('.scrim'), chip=tb.querySelector('.chip'),
+        pre=tb.querySelectorAll('.pre .w'), bar=tb.querySelector('.bar'),
+        hero=tb.querySelector('.hero-kw'), post=tb.querySelectorAll('.post .w');
+  const kT=Math.max(K-.12,pT+.35);
+  if(scrim) tl.fromTo(scrim,{opacity:0},{opacity:1,duration:.5,immediateRender:false},pT-.1);
+  if(sh.anim==='curtain'){ // horizontal curtain reveal, right → left, with the hand
+    const lines=tb.querySelectorAll('.ln');
+    tl.from(lines,{clipPath:'inset(-20% 0% -20% 100%)',duration:.7,ease:'power3.inOut',stagger:.35},pT);
+    tl.from(bar,{scaleX:0,duration:.5,ease:'power3.inOut'},kT);
+    tl.from(hero,{x:40,opacity:0,duration:.55,ease:'power3.out'},kT+.1);
+  } else {
+    tl.from(chip,{scale:0,rotation:-90,opacity:0,duration:.4,ease:'back.out(2)'},pT);
+    tl.from(pre,{y:24,opacity:0,duration:.45,ease:'power3.out',stagger:.045},pT+.05);
+    tl.from(bar,{scaleX:0,duration:.38,ease:'power3.inOut'},kT);
+    tl.from(hero,{y:24,scale:.9,opacity:0,duration:.5,ease:sh.fx==='energy'?'back.out(2.6)':'back.out(1.7)'},kT+.08);
+    if(post.length) tl.from(post,{y:24,opacity:0,duration:.45,ease:'power3.out',stagger:.05},kT+.45);
+  }
+  // clear the text just before hard transitions (wipes carry it out with the frame)
+  if(sh.i<SHOTS.length-1){
+    const nt=SHOTS[sh.i+1].tr;
+    if(['flash','punch','fade','torn','split'].includes(nt)) tl.to(tb,{opacity:0,y:-10,duration:.16,ease:'power2.in'},sh.n-.3);
+  }
+}
+
+/* ---------- per-shot motion graphics ---------- */
+const FX={
+  uline(sh){const u=add(sh.tb,'<div class="uline"></div>');tl.to(u,{scaleX:1,duration:.7,ease:'power3.out'},sh.k+.45)},
+  stars5(sh){
+    const box=add(sh.fxl,'<div style="position:absolute;left:0;width:1080px;top:850px;display:flex;justify-content:center;gap:20px"></div>');
+    const st=[...Array(5)].map(()=>add(box,`<div style="width:78px;height:78px">${starSVG(C.gold,C.ink,4)}</div>`));
+    tl.from(st,{scale:0,rotation:-60,opacity:0,duration:.42,ease:'back.out(2.4)',stagger:.08},sh.k+.05);
+    const a=arrow(sh.fxl,{d:'M 540 962 C 512 1010, 566 1050, 540 1112',ex:540,ey:1112,cx:566,cy:1050,color:C.ink});
+    tl.to(a.mp,{attr:{'stroke-dashoffset':0},duration:.5,ease:'power1.inOut'},sh.k+.55);
+    tl.to(a.ah,{opacity:1,duration:.1},sh.k+1.02);
+  },
+  shake(sh){tl.to(sh.rig,{keyframes:shakeKF(14),duration:.5,ease:'none'},sh.k+.05);
+            tl.to(sh.tb,{keyframes:shakeKF(6),duration:.45,ease:'none'},sh.k+.1)},
+  zero(sh){const z=add(sh.fxl,'<div class="big0 ltr" style="left:590px;top:900px">0</div>');
+    tl.fromTo(z,{scale:.5,opacity:0},{scale:1,opacity:.8,duration:1.6,ease:'expo.out',immediateRender:false},sh.k-.25)},
+  foamArrow(sh){const a=arrow(sh.fxl,{d:'M 300 575 C 236 650, 372 712, 330 800',ex:330,ey:800,cx:372,cy:712});
+    tl.to(a.mp,{attr:{'stroke-dashoffset':0},duration:.55,ease:'power1.inOut'},sh.k+.4);tl.to(a.ah,{opacity:1,duration:.1},sh.k+.92)},
+  goldPulse(sh){const g=add(sh.fxl,'<div class="glow" style="left:300px;top:-260px"></div>');
+    tl.to(g,{opacity:.6,duration:.45,ease:'power2.out'},sh.k-.05);tl.to(g,{opacity:.22,duration:1.4,ease:'sine.inOut'},sh.k+.45)},
+  rating(sh){const c=add(sh.fxl,`<div class="counter ltr" style="left:70px;top:610px"><span>0.0</span>${starSVG(C.gold)}</div>`);
+    const num=c.querySelector('span'),o={v:0};
+    tl.to(c,{opacity:1,duration:.3},sh.k-.1);
+    tl.fromTo(o,{v:0},{v:5,duration:1.5,ease:'power2.out',immediateRender:false,onUpdate:()=>num.textContent=o.v.toFixed(1)},sh.k);
+    tl.from(c.querySelector('svg'),{scale:0,rotation:-120,duration:.5,ease:'back.out(2)'},sh.k+1.3)},
+  ring(sh){
+    const s=add(sh.fxl,'<svg class="fxsvg" viewBox="0 0 1080 1920"></svg>');
+    for(let t=sh.t+.35,j=0;t<sh.n-.5;t+=.95,j++){
+      tl.to(sh.rig,{keyframes:{x:[0,4,-4,4,-4,3,-3,0]},duration:.42,ease:'none'},t);
+      [0,.18].forEach(dl=>{
+        const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('cx',566);c.setAttribute('cy',930);c.setAttribute('r',60);c.setAttribute('fill','none');
+        c.setAttribute('stroke',j%2?C.gold:C.cream);c.setAttribute('stroke-width',5);c.setAttribute('opacity',0);s.appendChild(c);
+        tl.fromTo(c,{attr:{r:70},opacity:.9},{attr:{r:330},opacity:0,duration:1.05,ease:'power2.out',immediateRender:false},t+dl);
+      });
+    }},
+  underline(sh){tl.to(sh.tb.querySelector('.ul'),{scaleX:1,duration:.35,ease:'power3.out'},sh.ulT)},
+  stamp(sh){const s=add(sh.fxl,'<div class="stamp">ممتلئ لـ 6 اشهر</div>');
+    gsap.set(s,{xPercent:-50,yPercent:-50,rotation:-9});
+    tl.fromTo(s,{scale:2.3,opacity:0,rotation:-18},{scale:1,opacity:.95,rotation:-9,duration:.22,ease:'power4.in',immediateRender:false},sh.k+.3);
+    tl.to(sh.rig,{keyframes:shakeKF(8),duration:.35,ease:'none'},sh.k+.52)},
+  rank(sh){const r=add(sh.fxl,'<div class="rank ltr" style="right:165px;top:500px">#18,000</div>'),o={v:18000};
+    tl.to(r,{opacity:1,duration:.3},sh.t+.4);
+    tl.fromTo(o,{v:18000},{v:1,duration:sh.k+.35-(sh.t+.5),ease:'expo.inOut',immediateRender:false,
+      onUpdate:()=>r.textContent='#'+Math.max(1,Math.round(o.v)).toLocaleString('en-US')},sh.t+.5);
+    tl.fromTo(r,{textShadow:'0 0 0px rgba(233,180,76,0)'},{textShadow:'0 0 46px rgba(233,180,76,.95)',scale:1.12,duration:.35,ease:'back.out(3)',immediateRender:false},sh.k+.35);
+    tl.to(r,{scale:1,duration:.4,ease:'power2.out'},sh.k+.7)},
+  paparazzi(sh){flash(sh.t+.38,.7,.04,.16);flash(sh.t+.66,.6,.04,.2)},
+  compare(sh){
+    const ln=add(sh.fxl,'<div style="position:absolute;left:200px;top:592px;width:680px;height:2px;background:#C81D25;transform-origin:50% 50%"></div>');
+    tl.from(ln,{scaleX:0,duration:.45,ease:'power3.out'},sh.k+.25);
+    const A=arrow(sh.fxl,{d:'M 470 600 C 430 650, 470 700, 420 760',ex:420,ey:760,cx:470,cy:700});
+    const B=arrow(sh.fxl,{d:'M 620 600 C 710 660, 770 820, 850 950',ex:850,ey:950,cx:770,cy:820});
+    [[A,.45],[B,.62]].forEach(([a,dl])=>{tl.to(a.mp,{attr:{'stroke-dashoffset':0},duration:.45,ease:'power1.inOut'},sh.k+dl);tl.to(a.ah,{opacity:1,duration:.1},sh.k+dl+.42)})},
+  burst(sh){const hl=sh.tb.querySelector('.hl');
+    const ray=`<svg viewBox="0 0 70 70"><g stroke="#E9B44C" stroke-width="6" stroke-linecap="round"><line x1="10" y1="60" x2="2" y2="68"/><line x1="35" y1="50" x2="35" y2="70"/><line x1="58" y1="58" x2="68" y2="68"/></g></svg>`;
+    const b1=add(hl,`<div class="burst" style="right:-46px;top:-58px;transform:rotate(200deg)">${ray}</div>`);
+    const b2=add(hl,`<div class="burst" style="left:-46px;bottom:-58px;transform:rotate(20deg)">${ray}</div>`);
+    tl.from([b1,b2],{scale:.2,opacity:0,duration:.32,ease:'back.out(3)',stagger:.06},sh.k+.12)},
+  price(sh){const p=add(sh.fxl,'<div class="price ltr" style="left:84px;top:478px">$1</div>');
+    tl.fromTo(p,{scale:0,rotation:-200,opacity:1},{scale:1,rotation:-8,duration:.7,ease:'back.out(1.8)',immediateRender:false},sh.prT)},
+  legsArrow(sh){const a=arrow(sh.fxl,{d:'M 236 590 C 70 760, 90 1180, 440 1400',ex:440,ey:1400,cx:90,cy:1180,w:6});
+    tl.to(a.mp,{attr:{'stroke-dashoffset':0},duration:.95,ease:'power1.inOut'},sh.k+.35);tl.to(a.ah,{opacity:1,duration:.1},sh.k+1.25)},
+  timer(sh){const t=add(sh.fxl,'<div class="timer ltr" style="left:540px;top:560px">00:03</div>'),o={v:3};
+    gsap.set(t,{xPercent:-50});
+    tl.to(t,{opacity:1,duration:.25},sh.t+.5);
+    tl.fromTo(o,{v:3},{v:0,duration:2.2,ease:'none',immediateRender:false,onUpdate:()=>t.textContent='00:0'+Math.ceil(o.v-1e-6)},sh.t+.65);
+    tl.to(t,{opacity:.15,duration:.1,repeat:3,yoyo:true,ease:'none'},sh.t+2.9)},
+  energy(sh){const hl=sh.tb.querySelector('.hl');
+    let ls='';for(let j=0;j<18;j++){const a=j/18*Math.PI*2,r0=j%2?165:150,r1=j%2?215:262,ky=.62;
+      ls+=`<line x1="${(350+Math.cos(a)*r0).toFixed(1)}" y1="${(350+Math.sin(a)*r0*ky).toFixed(1)}" x2="${(350+Math.cos(a)*r1).toFixed(1)}" y2="${(350+Math.sin(a)*r1*ky).toFixed(1)}" stroke="${j%3?'#F4EFE6':'#0F0E0E'}" stroke-width="${j%2?6:10}" stroke-linecap="round"/>`}
+    const e=add(hl,`<svg viewBox="0 0 700 700" style="position:absolute;left:50%;top:50%;width:700px;height:700px;margin:-350px 0 0 -350px;z-index:-1;overflow:visible;opacity:0">${ls}</svg>`);
+    tl.fromTo(e,{scale:.3,rotation:-12,opacity:0},{scale:1,rotation:0,opacity:1,duration:.55,ease:'expo.out',immediateRender:false},sh.k-.05);
+    tl.to(e,{scale:1.06,duration:2,ease:'sine.inOut'},sh.k+.5)},
+  floatStars(sh){for(let j=0;j<10;j++){
+    const sz=18+rnd(j*3+1)*22, x=110+rnd(j*7+2)*760;
+    const s=add(sh.fxl,`<div style="position:absolute;left:${x}px;top:0;width:${sz}px;height:${sz}px;opacity:0">${starSVG(C.gold)}</div>`);
+    const t0=sh.t+.4+j*.24;
+    tl.fromTo(s,{y:1460,rotation:0},{y:1460-(520+rnd(j)*380),rotation:(rnd(j+5)-.5)*120,duration:2.6,ease:'none',immediateRender:false},t0);
+    tl.fromTo(s,{opacity:0},{keyframes:{opacity:[0,.95,.95,0]},duration:2.6,ease:'none',immediateRender:false},t0);}},
+  contrast(sh){
+    const s=add(sh.fxl,'<svg class="fxsvg" viewBox="0 0 1080 1920"><circle class="c1" cx="185" cy="960" r="150" fill="none" stroke="#F4EFE6" stroke-width="5" stroke-dasharray="14 10"/><circle class="c2" cx="840" cy="880" r="165" fill="none" stroke="#E9B44C" stroke-width="5" stroke-dasharray="14 10"/></svg>');
+    const t1=add(sh.fxl,'<div class="tag ltr" style="left:130px;top:760px;background:#C81D25;color:#F4EFE6">$1</div>');
+    const t2=add(sh.fxl,'<div class="tag ltr" style="left:790px;top:660px;background:#E9B44C;color:#0F0E0E">#1</div>');
+    tl.from(s.querySelector('.c1'),{scale:0,transformOrigin:'50% 50%',duration:.3,ease:'back.out(2)'},sh.t+.2);
+    tl.from(s.querySelector('.c2'),{scale:0,transformOrigin:'50% 50%',duration:.3,ease:'back.out(2)'},sh.t+.45);
+    tl.to(t1,{opacity:1,duration:.15},sh.t+.35);tl.to(t2,{opacity:1,duration:.15},sh.t+.6);
+    tl.to(s,{rotation:4,transformOrigin:'50% 50%',duration:3,ease:'none'},sh.t+.2)},
+  divider(sh){const d=add(sh.tb,'<div class="divider"><i></i><b></b><i></i></div>');
+    tl.from(d.querySelectorAll('i'),{scaleX:0,duration:.6,ease:'power3.out'},sh.k+.5);tl.from(d.querySelector('b'),{scale:0,rotation:-90,duration:.4,ease:'back.out(2)'},sh.k+.5)},
+  card(sh){const c=add(sh.tb,`<div class="card"><span class="it">${svg('sun')}الهالة</span><i class="dot"></i><span class="it">${svg('diamond')}الندرة</span><i class="dot"></i><span class="it">${svg('book')}القصة</span></div>`);
+    tl.from(c,{opacity:0,y:20,duration:.4,ease:'power3.out'},sh.k+.55);
+    tl.from(c.querySelectorAll('.it,.dot'),{opacity:0,y:16,scale:.85,duration:.35,ease:'back.out(2)',stagger:.12},sh.k+.7)},
+};
+
+function buildTimeline(){
+  SHOTS.forEach((sh,i)=>{
+    if(i>0) transition(sh,SHOTS[i-1]);
+    camera(sh); textIn(sh);
+    if(sh.fx) FX[sh.fx](sh);
+    // badge + progress colours follow the frame at each cut
+    const dark=sh.bt==='d';
+    tl.set(badgeWrap,{color:dark?C.cream:C.ink,'--bbg':dark?'rgba(15,14,14,.35)':'rgba(244,239,230,.45)'},sh.t);
+    tl.set(progFill,{background:dark?C.gold:C.ink},sh.t);
+    tl.set(prog,{background:dark?'rgba(244,239,230,.25)':'rgba(15,14,14,.18)'},sh.t);
+  });
+  BADGES.forEach((b,j)=>{
+    const s=SHOTS.find(x=>x.s===j+1), nx=SHOTS.find(x=>x.s===j+2);
+    tl.fromTo(b.el,{opacity:0,x:24,clipPath:'inset(0% 0% 0% 100%)'},{opacity:1,x:0,clipPath:'inset(0% 0% 0% 0%)',duration:.5,ease:'power3.out',immediateRender:false},s.t+.15);
+    if(nx) tl.to(b.el,{opacity:0,y:-14,duration:.2,ease:'power2.in'},nx.t-.22);
+  });
+  tl.fromTo(progFill,{scaleX:0},{scaleX:1,duration:DUR,ease:'none'},0);
+  tl.set({}, {}, DUR);
+  tl.eventCallback('onUpdate',()=>{const f=Math.floor(tl.time()*24);grain.style.transform=`translate(${(rnd(f)*160-80)|0}px,${(rnd(f+99)*160-80)|0}px)`});
+}
+
+/* ============================================================
+   TikTok overlay preview (UI chrome as it sits on a phone)
+   ============================================================ */
+function buildTikTok(){
+  const ic=(n,x,y,s=64)=>`<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/24})" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</g>`;
+  const lbl=(t,x,y)=>`<text x="${x}" y="${y}" fill="#fff" font-family="Cairo" font-weight="700" font-size="26" text-anchor="middle">${t}</text>`;
+  $('#tt').innerHTML=`<svg viewBox="0 0 1080 1920" width="1080" height="1920" style="position:absolute;inset:0;direction:ltr">
+    <defs><mask id="ttm"><rect width="1080" height="1920" fill="#fff"/><rect x="70" y="220" width="845" height="1260" fill="#000"/></mask></defs>
+    <rect width="1080" height="1920" fill="rgba(200,29,37,.28)" mask="url(#ttm)"/>
+    <rect x="70" y="220" width="845" height="1260" fill="none" stroke="#3CFF7A" stroke-width="3" stroke-dasharray="18 12"/>
+    <text x="84" y="1466" fill="#3CFF7A" font-family="Cairo" font-weight="700" font-size="24" text-anchor="start">SAFE 845×1260</text>
+    <text x="540" y="128" fill="#fff" font-family="Cairo" font-weight="700" font-size="36" text-anchor="middle" opacity=".95">متابَعون   |   لك</text>
+    <rect x="490" y="146" width="100" height="5" rx="2" fill="#fff"/>
+    ${ic('search',990,112,52)}
+    <circle cx="1000" cy="1000" r="50" fill="#555" stroke="#fff" stroke-width="4"/><circle cx="1000" cy="1052" r="18" fill="#FE2C55"/>${ic('plus',1000,1052,26)}
+    ${ic('heart',1000,1160)}${lbl('124K',1000,1222)}
+    ${ic('message-circle',1000,1290)}${lbl('1,204',1000,1352)}
+    ${ic('bookmark',1000,1420)}${lbl('8,9K',1000,1482)}
+    ${ic('share-3',1000,1550)}${lbl('مشاركة',1000,1612)}
+    <circle cx="1000" cy="1716" r="46" fill="#222" stroke="#666" stroke-width="10"/>
+    <text x="890" y="1560" fill="#fff" font-family="Cairo" font-weight="700" font-size="34" text-anchor="end">@اسم_الحساب</text>
+    <text x="890" y="1612" fill="#fff" font-family="Cairo" font-weight="500" font-size="30" text-anchor="end">المطعم رقم 1 في لندن… كان مجرد كوخ خشبي</text>
+    <text x="890" y="1660" fill="#fff" font-family="Cairo" font-weight="500" font-size="30" text-anchor="end">#تسويق #قصص</text>
+    ${ic('music',866,1716,34)}<text x="836" y="1727" fill="#fff" font-family="Cairo" font-weight="500" font-size="28" text-anchor="end">الصوت الأصلي</text>
+    <rect y="1800" width="1080" height="120" fill="rgba(0,0,0,.55)"/>
+    ${ic('home',980,1850,50)}${ic('user',100,1850,50)}${ic('inbox',300,1850,50)}${ic('search',760,1850,50)}
+    <rect x="490" y="1824" width="100" height="56" rx="14" fill="#fff"/>${'<g transform="translate(521 1834) scale(1.6)" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round">'+ICONS.plus+'</g>'}
+  </svg>`;
+}
+
+/* ============================================================
+   PLAYBACK (clock-driven, voice kept in sync)
+   ============================================================ */
+const audio=$('#vo');
+let playing=false, base=0, t0=0;
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(1).padStart(4,'0')};
+const shotAt=t=>{let i=0;while(i<SHOTS.length-1&&t>=SHOTS[i+1].t)i++;return i+1};
+function ui(t=tl.time()){
+  $('#seek').value=t;
+  $('#time').textContent=`${fmt(t)} / ${fmt(DUR)} · ${String(shotAt(t)).padStart(2,'0')}/28`;
+  $('#bPlay').textContent=playing?'❚❚ إيقاف':'▶ تشغيل';
+}
+function play(){
+  if(tl.time()>=DUR-.02) tl.time(0);
+  base=tl.time(); t0=performance.now(); playing=true;
+  try{audio.currentTime=base;audio.play().catch(()=>{})}catch(e){}
+  ui();
+}
+function pause(){playing=false;audio.pause();ui();showCursor()}
+function seek(t){
+  t=Math.max(0,Math.min(DUR,+t||0)); tl.time(t); base=t; t0=performance.now();
+  try{audio.currentTime=Math.min(t,(audio.duration||DUR)-.01)}catch(e){}
+  ui(t);
+}
+gsap.ticker.add(()=>{
+  if(!playing) return;
+  let t=base+(performance.now()-t0)/1000;
+  if(t>=DUR){tl.time(DUR);pause();return}
+  tl.time(t);
+  if(!audio.paused&&audio.readyState>2&&Math.abs(audio.currentTime-t)>.25) audio.currentTime=t;
+  ui(t);
+});
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);
+
+// controls
+const UI=$('#ui'), toast=$('#toast');
+let hideTimer=0;
+function setHidden(h){UI.classList.toggle('hidden',h);document.body.classList.toggle('nocursor',h&&playing);
+  if(h){toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1600)}}
+function showCursor(){document.body.classList.remove('nocursor')}
+$('#bPlay').onclick=()=>playing?pause():play();
+$('#bRestart').onclick=()=>{seek(0);play()};
+$('#seek').oninput=e=>seek(e.target.value);
+$('#bSafe').onclick=()=>{const on=$('#tt').classList.toggle('on');$('#bSafe').classList.toggle('on',on)};
+$('#bHide').onclick=()=>setHidden(true);
+$('#bFull').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+stage.addEventListener('click',()=>playing?pause():play());
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();playing?pause():play()}
+  else if(e.code==='KeyH') setHidden(!UI.classList.contains('hidden'));
+  else if(e.code==='KeyS') $('#bSafe').click();
+  else if(e.code==='KeyR'){seek(0);play()}
+  else if(e.code==='KeyF') $('#bFull').click();
+  else if(e.code==='ArrowLeft') seek(tl.time()-2);
+  else if(e.code==='ArrowRight') seek(tl.time()+2);
+});
+
+/* ============================================================
+   BOOT  — ?t=12.5 (seek+pause) · ?clean=1 (no UI) · ?safe=1 (overlay)
+   ============================================================ */
+(async()=>{
+  fit();
+  const imgs=[...Array(7)].map((_,i)=>{const im=new Image();im.src=`scene_${i+1}.png`;return im.decode().catch(()=>{})});
+  await Promise.all([document.fonts.load('900 66px Cairo','ا'),document.fonts.load('500 34px Cairo','ا'),document.fonts.load('700 25px Cairo','ا'),document.fonts.load('900 66px Cairo','0')]);
+  await document.fonts.ready; await Promise.all(imgs);
+  fitKeywords(); buildTimeline(); buildTikTok();
+  const q=new URLSearchParams(location.search);
+  if(q.get('clean')==='1') UI.classList.add('hidden');
+  if(q.get('safe')==='1') $('#bSafe').click();
+  seek(parseFloat(q.get('t'))||0);
+  window.seek=seek; window.DUR=DUR; window.tl=tl; window.ready=true;
+})();
+</script>
+</body>
+</html>
