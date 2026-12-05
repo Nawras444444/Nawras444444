@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-05T17:02:16.999Z",
         "reason": "spec: pulsing yellow alarm light ring on gas detector (literal light source in motion piece)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "co-mystery-video/src.html"
+        ],
+        "createdAt": "2026-12-05T17:11:56.012Z",
+        "reason": "spec: full-bleed edge-to-edge 1080x1920 video stage (#viewport/#stage), panels must touch frame edges"
       }
     ]
   }
