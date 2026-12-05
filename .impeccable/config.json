@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "co-mystery-video/src.html"
+        ],
+        "createdAt": "2026-12-05T17:02:16.999Z",
+        "reason": "spec: pulsing yellow alarm light ring on gas detector (literal light source in motion piece)"
+      }
+    ]
+  }
+}
