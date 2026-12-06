@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سر الإضاءة الزرقاء في محطات قطار طوكيو</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--k:#0B0D12;--w:#F3F5F8;--b:#0066FF;--a:#FFB703}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#wrap{position:fixed;inset:0}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--k);font-family:Cairo,sans-serif;direction:rtl;position:absolute;left:50%;top:50%}
+.shot{position:absolute;inset:0;visibility:hidden}
+.bgw{position:absolute;inset:0;transform:scale(1.03)}
+.sl{position:absolute;inset:0;background-size:200% 200%}
+.tint{position:absolute;inset:0;mix-blend-mode:color;opacity:0}
+.shot.d::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(11,13,18,.75),transparent);pointer-events:none}
+.safe{position:absolute;top:220px;bottom:440px;left:70px;right:165px;z-index:2}
+.body{position:absolute;top:80px;right:0;left:70px;font-weight:600;font-size:39px;line-height:1.4;text-align:right}
+.hk .body{top:330px}
+.d .body{color:var(--w);text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.l .body{color:var(--k)}
+.glass{padding:28px 32px;border-radius:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(243,245,248,.35)}
+.d .glass{background:rgba(11,13,18,.45)}.l .glass{background:rgba(243,245,248,.6);border-color:rgba(11,13,18,.12)}
+.kw{position:relative;display:inline-block;isolation:isolate;padding:0 .2em;margin:0 .05em;font-weight:900;font-size:62px;line-height:1.25;text-shadow:none}
+.kw i{position:absolute;inset:10% -4px 6%;z-index:-1;border-radius:6px;transform-origin:right center}
+.vt{position:absolute;left:0;top:80px;writing-mode:vertical-rl;font-weight:900;font-size:40px;letter-spacing:2px;padding:14px 6px;border-radius:10px}
+.d .vt{color:var(--w);border:2px solid var(--b)}.l .vt{color:var(--k);border:2px solid var(--k)}
+.hook{position:absolute;top:70px;right:0;left:70px;height:210px}
+.hook b{position:absolute;inset:30px 0 20px;background:var(--b);border-radius:10px;transform-origin:right}
+.hook span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:124px;color:var(--w);line-height:1}
+.fxa{position:absolute;top:470px;left:70px;right:0;display:flex;justify-content:center;gap:22px;direction:rtl}
+.cnt{font-weight:900;font-size:210px;line-height:1;direction:ltr;letter-spacing:-4px}
+.d .cnt{color:var(--w);text-shadow:0 0 40px rgba(0,102,255,.8)}.l .cnt{color:var(--b)}
+.it{position:relative;padding:14px 26px;border-radius:10px;font-weight:900;font-size:38px;background:var(--k);color:var(--w)}
+.it s{position:absolute;left:-8%;right:-8%;top:46%;height:9px;background:var(--a);border-radius:5px;transform:rotate(-12deg);transform-origin:right}
+.tg{direction:ltr;width:260px;height:110px;border-radius:55px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.tg u{position:absolute;top:10px;left:10px;width:90px;height:90px;border-radius:50%;background:var(--w)}
+.tg em{position:absolute;top:0;bottom:0;display:grid;place-items:center;font:900 30px Cairo;color:var(--w);font-style:normal}
+.radar{position:absolute;left:50%;top:62%;width:0;height:0;z-index:1}
+.radar i{position:absolute;width:520px;height:520px;left:-260px;top:-260px;border-radius:50%;border:6px solid var(--b);box-shadow:0 0 30px var(--b)}
+#pill{position:absolute;top:205px;left:70px;right:165px;z-index:50;height:64px;border-radius:32px;background:rgba(11,13,18,.72);backdrop-filter:blur(10px);display:flex;align-items:center;gap:16px;padding:0 26px;color:var(--w);font:700 28px Cairo;overflow:hidden;border:1px solid rgba(243,245,248,.15)}
+#pill .n{color:var(--a);font-weight:900}
+#pill .p{position:absolute;right:0;bottom:0;height:5px;background:var(--b);width:0}
+#tt{position:absolute;inset:0;z-index:90;pointer-events:none;display:none}
+#tt div{position:absolute;background:rgba(255,40,80,.28);border:2px dashed #ff2850;color:#fff;font:700 28px Cairo;display:grid;place-items:center}
+#ctl{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:99;font-family:Cairo;direction:rtl}
+#ctl button{font:700 15px Cairo;padding:8px 14px;border:0;border-radius:10px;background:#1b2030;color:#F3F5F8;cursor:pointer}
+#ctl button:hover{background:#0066FF}
+#ctl span{color:#aaa;font:600 13px Cairo;align-self:center}
+.hide #ctl{display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="pill"><span class="n"></span><span class="t"></span><i class="p"></i></div>
+  <div id="tt"><div style="top:0;left:0;right:0;height:220px">منطقة علوية</div><div style="top:700px;right:0;width:165px;height:780px">أزرار</div><div style="bottom:0;left:0;right:0;height:440px">الوصف والاسم</div></div>
+</div></div>
+<div id="ctl"><button id="bp">▶ تشغيل</button><button id="br">⟲ إعادة</button><button id="bt">حدود تيك توك</button><button id="bh">إخفاء (H)</button><span id="tm">0.0s</span></div>
+<audio id="au" src="voiceover.mp3" preload="auto"></audio>
+<script>
+const C={a:'#FFB703',b:'#0066FF',k:'#0B0D12',w:'#F3F5F8'},TX={a:'#0B0D12',b:'#F3F5F8',k:'#F3F5F8',w:'#0B0D12'};
+const TH=['dldd','dldl','dddl','lddl','dldd','dlld','lddl','lldl','dldl','lddd'];
+const PILL=['أزمة طوكيو','محاولات فاشلة','الضوء الأزرق','صدمة الأرقام','علم الأعصاب','ثانيتان من الوعي','تأثير صامت','خدعة المتاجر','وهم القرار','القاعدة الذهبية'];
+const POS=['0% 0%','100% 0%','0% 100%','100% 100%'];
+// [text, options] — [c|word] = highlighter sweep (a amber, b blue, k black, w white)
+const S=[
+['في عام الفين وتسعة، واجهت محطات طوكيو [a|ازمة مرعبة]',{fx:'hook',h:'طوكيو 2009'}],
+['لم تضع الشرطة حراسا اضافيين... ولم تبن [k|جدرانا زجاجية]',{v:'ملف طوكيو'}],
+['بل غيرت لون [b|مصابيح الاضاءة] في الارصفة فقط',{sp:'v3'}],
+['فانخفضت الحوادث بنسبة',{fx:'counter',f:0,t:84,u:'%'}],
+['لسنوات طويلة، جربت الشركات [a|كل الحلول التقليدية]',{}],
+['وضعوا كاميرات مراقبة وحواجز زجاجية',{fx:'strike',items:['كاميرات','حراس','حواجز']}],
+['لكن الازدحام والضغط النفسي استمرا [a|بلا توقف]',{v:'بلا جدوى'}],
+['حتى قرروا تجربة فكرة بدت [b|ساذجة] في البداية',{sp:'h3'}],
+['تركيب مصابيح ليد تبعث [b|ضوءا ازرق عميقا]',{fx:'toggle',c1:'a',c2:'b',l1:'OFF',l2:'ON'}],
+['في نهايات [w|الارصفة المظلمة] داخل المحطات',{v:'الضوء الازرق',fx:'radar'}],
+['تحولت الاجواء المشدودة فورا الى [b|هدوء غريب]',{sp:'c'}],
+['لم يتوقع احد ما سيحدث في [k|الاشهر التالية]',{fx:'chart'}],
+['كانت النتيجة صدمة حقيقية [b|للعلماء والخبراء]',{fx:'glass'}],
+['خلال اشهر قليلة، تراجعت الحوادث في [w|المحطات الزرقاء]',{v:'نتائج صادمة'}],
+['بنسبة مذهلة بلغت [b|84 بالمئة] دفعة واحدة',{fx:'counter',f:100,t:84,u:'%'}],
+['دون اي حاجز مادي... فقط [k|تغيير اللون]',{sp:'v3'}],
+['السبب لم يكن سحرا، بل [b|علم اعصاب خالص]',{fx:'radar',ry:'40%'}],
+['الضوء الازرق يهدئ [k|الجهاز العصبي] فورا',{v:'علم الاعصاب'}],
+['ويبطئ نبضات القلب المتسارعة في [w|لحظات التوتر]',{fx:'chart'}],
+['ويكسر حالة [a|الاندفاع والياس] في الدماغ',{}],
+['في تلك اللحظة الحاسمة، يمنح اللون الازرق [b|العقل]',{sp:'h3'}],
+['من الوعي الصافي والانتباه',{fx:'counter',f:0,t:2,u:'s'}],
+['ثانيتين كافيتين ليتراجع الانسان [k|خطوة الى الخلف]',{v:'ثانيتان فقط'}],
+['ويستعيد سيطرته الكاملة على [b|قراره]',{}],
+['والحقيقة المدهشة ان هذه الخدعة [b|تحيط بك] في كل مكان',{fx:'glass'}],
+['دون ان تشعر، الالوان والاضاءة [w|تصنع مزاجك]',{v:'وهم الاختيار',fx:'radar',ry:'55%'}],
+['وتوجه قراراتك اليومية [a|قبل ان تفكر فيها]',{sp:'v3'}],
+['عينك تلتقط الاشارة... وعقلك [k|ينفذ بصمت]',{}],
+['لهذا تستخدم مطاعم الوجبات السريعة [k|الاحمر والاصفر]',{}],
+['لتجعلك تاكل بسرعة وتغادر... عكس [b|اللون الازرق]',{fx:'strike',items:['البقاء','الهدوء']}],
+['بينما تضع المتاجر الفاخرة [a|اضاءة دافئة]',{v:'تسويق خفي',fx:'toggle',c1:'b',c2:'a',l1:'COOL',l2:'WARM'}],
+['تبطئ خطواتك داخل الممرات [k|لتشتري اكثر]',{}],
+['نحن نظن ان كل قرار نتخذه نابع من [b|ارادتنا الحرة]',{sp:'c'}],
+['بينما في الواقع، [k|البيئة المصممة] حولنا',{fx:'radar',ry:'45%'}],
+['هي التي تقود سلوكنا [b|في صمت تام]',{v:'الحقيقة'}],
+['بمجرد تغيير [a|زاوية الضوء] يتغير السلوك',{fx:'toggle',c1:'k',c2:'b',l1:'OFF',l2:'ON'}],
+['الدرس الحقيقي من محطات طوكيو [b|بسيط وعميق]',{fx:'glass'}],
+['اذا اردت تغيير عاداتك... لا تحارب نفسك [a|بالقوة]',{v:'القاعدة الذهبية'}],
+['بل غير [w|الاضاءة والبيئة] من حولك اولا',{sp:'v3'}],
+['وعندها... سيتغير [b|طريقك بالكامل]',{fx:'hook',h:'غير بيئتك'}]
+];
+const CLIP={v3:['inset(0 66.6% 0 0)','inset(0 33.3% 0 33.3%)','inset(0 0 0 66.6%)'],h3:['inset(0 0 66.6% 0)','inset(33.3% 0 33.3% 0)','inset(66.6% 0 0 0)'],c:['inset(0 50% 0 0)','inset(0 0 0 50%)']};
+const st=document.getElementById('stage'),D=8*10,tl=gsap.timeline({paused:true,onUpdate:upd});
+const fmt=(s,v)=>s.u=='%'?Math.round(v)+'%':v.toFixed(1).padStart(4,'0')+'s';
+const shots=S.map(([txt,o],i)=>{
+  const sc=i>>2,q=i%4,el=document.createElement('div'),bg=`background-image:url(scene_${sc+1}.jpg);background-position:${POS[q]}`;
+  el.className='shot '+TH[sc][q]+(o.fx=='hook'?' hk':'');
+  const sl=(CLIP[o.sp]||['none']).map(c=>`<div class="sl" style="${bg};clip-path:${c}"></div>`).join('');
+  const body=txt.replace(/\[(\w)\|([^\]]+)\]/g,(m,c,w)=>`<span class="kw" style="color:${TX[c]}"><i style="background:${C[c]}"></i>${w}</span>`);
+  let fx='';
+  if(o.fx=='counter')fx=`<div class="fxa"><div class="cnt">${fmt(o,o.f)}</div></div>`;
+  if(o.fx=='strike')fx=`<div class="fxa">${o.items.map(t=>`<div class="it">${t}<s></s></div>`).join('')}</div>`;
+  if(o.fx=='toggle')fx=`<div class="fxa"><div class="tg" style="background:${C[o.c1]}"><em style="right:28px">${o.l2}</em><em style="left:30px;opacity:0">${o.l1}</em><u></u></div></div>`;
+  if(o.fx=='chart')fx=`<div class="fxa"><svg width="620" height="280" viewBox="0 0 620 280">${[200,240,180,260,220].map((h,j)=>`<rect x="${40+j*115}" y="${270-h}" width="70" height="${h}" rx="8" fill="#FFB703"/>`).join('')}<path d="M20 120 L160 170 L300 210 L440 235 L600 245" fill="none" stroke="#0066FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="700" stroke-dashoffset="700"/></svg></div>`;
+  el.innerHTML=`<div class="bgw">${sl}</div><div class="tint"></div>`+(o.fx=='radar'?`<div class="radar" style="top:${o.ry||'62%'}"><i></i><i></i><i></i></div>`:'')+
+    `<div class="safe">${o.fx=='hook'?`<div class="hook"><b></b><span>${o.h}</span></div>`:''}${o.v?`<div class="vt">${o.v}</div>`:''}<div class="body${o.fx=='glass'?' glass':''}">${body}</div>${fx}</div>`;
+  st.appendChild(el);
+  const t=i*2,$=s=>el.querySelector(s),$$=s=>el.querySelectorAll(s);
+  tl.set(el,{autoAlpha:1,zIndex:i+1},t);
+  if(i)tl.set(st.children[i+1],{autoAlpha:0},t+.65); // previous shot (pill + overlay are children 0,1)
+  if(o.sp){
+    $$('.sl').forEach((x,j)=>tl.from(x,{[o.sp=='v3'?'yPercent':'xPercent']:(o.sp=='c'?(j?100:-100):(j%2?100:-100)),duration:.6,ease:'power4.out'},t+j*.05));
+    tl.fromTo($('.bgw'),{scale:1.03},{scale:1.09,duration:2,ease:'none'},t);
+  }else{
+    tl.from($('.bgw'),{autoAlpha:0,duration:.25},t);
+    tl.fromTo($('.bgw'),{scale:1.16},{scale:1.04,duration:2,ease:'power2.out'},t);
+  }
+  tl.from($('.body'),{y:o.fx=='glass'?90:40,autoAlpha:0,duration:.45,ease:'power3.out'},t+.15);
+  $$('.kw i').forEach(x=>{gsap.set(x,{rotation:-1.8,scaleX:0});tl.to(x,{scaleX:1,duration:.45,ease:'power2.inOut'},t+.6)});
+  if(o.v)tl.from($('.vt'),{y:-60,autoAlpha:0,duration:.45,ease:'back.out(2)'},t+.25);
+  if(o.fx=='hook'){tl.from($('.hook b'),{scaleX:0,duration:.35,ease:'expo.out'},t+.05);tl.from($('.hook span'),{xPercent:-40,autoAlpha:0,duration:.5,ease:'expo.out'},t+.1)}
+  if(o.fx=='counter'){const n=$('.cnt'),v={v:o.f};tl.from(n,{scale:.5,autoAlpha:0,duration:.3,ease:'back.out(2)'},t+.25);tl.to(v,{v:o.t,duration:1.1,ease:'power3.out',onUpdate:()=>n.textContent=fmt(o,v.v)},t+.3)}
+  if(o.fx=='strike'){tl.from($$('.it'),{y:30,autoAlpha:0,stagger:.08,duration:.3},t+.3);tl.from($$('.it s'),{scaleX:0,stagger:.12,duration:.25,ease:'power2.in'},t+.85)}
+  if(o.fx=='toggle'){const g=$('.tg'),tn=$('.tint');tl.from(g,{y:30,autoAlpha:0,duration:.3},t+.25);
+    tl.fromTo(tn,{background:C[o.c1],opacity:.45},{opacity:.45,duration:.01},t+.25);
+    tl.to($('.tg u'),{x:150,duration:.35,ease:'power3.inOut'},t+.8).to(g,{background:C[o.c2],duration:.35},t+.8).to(tn,{background:C[o.c2],duration:.35},t+.8)
+      .to($$('.tg em')[0],{opacity:0,duration:.2},t+.8).to($$('.tg em')[1],{opacity:1,duration:.2},t+.9).to(tn,{opacity:0,duration:.6},t+1.3);
+    $$('.tg em')[0].textContent=o.l1;$$('.tg em')[1].textContent=o.l2;}
+  if(o.fx=='chart'){tl.from($$('rect'),{scaleY:0,transformOrigin:'50% 100%',stagger:.05,duration:.3},t+.3).to($$('rect'),{scaleY:.12,opacity:.25,stagger:.03,duration:.4},t+.9).to($('path'),{strokeDashoffset:0,duration:.6,ease:'power2.out'},t+1)}
+  if(o.fx=='radar')tl.fromTo($$('.radar i'),{scale:0,opacity:.95},{scale:1,opacity:0,duration:1.3,stagger:.25,ease:'power2.out'},t+.2);
+  if(i<S.length-1)tl.to($('.safe'),{autoAlpha:0,y:-20,duration:.2},t+1.8);
+  return el;
+});
+tl.to({},{duration:.01},D-.01);
+const pill=document.getElementById('pill'),tm=document.getElementById('tm');
+function upd(){const T=tl.time(),sc=Math.min(9,Math.floor(T/8));pill.querySelector('.n').textContent=String(sc+1).padStart(2,'0')+' /';pill.querySelector('.t').textContent=PILL[sc];pill.querySelector('.p').style.width=(T/D*100)+'%';tm.textContent=(au.duration?au.currentTime:T).toFixed(1)+'s'}
+function fit(){st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1080,innerHeight/1920)})`}
+addEventListener('resize',fit);fit();
+// audio sync: the 80s timeline is stretched to the voiceover length
+const au=document.getElementById('au');let hasAu=false,playing=false;
+au.addEventListener('loadedmetadata',()=>hasAu=true);
+const bp=document.getElementById('bp');
+function play(){playing=true;bp.textContent='❚❚ إيقاف';if(hasAu){if(tl.time()>=D-.02)tl.time(0);au.currentTime=tl.time()*au.duration/D;au.play()}else{if(tl.progress()==1)tl.time(0);tl.play()}}
+function pause(){playing=false;bp.textContent='▶ تشغيل';au.pause();tl.pause()}
+gsap.ticker.add(()=>{if(playing&&hasAu)tl.time(Math.min(D,au.currentTime*D/au.duration))});
+au.addEventListener('ended',pause);tl.eventCallback('onComplete',()=>{if(!hasAu)pause()});
+bp.onclick=()=>playing?pause():play();
+document.getElementById('br').onclick=()=>{pause();au.currentTime=0;tl.time(0)};
+document.getElementById('bt').onclick=()=>{const x=document.getElementById('tt');x.style.display=x.style.display=='block'?'none':'block'};
+const tgH=()=>document.body.classList.toggle('hide');document.getElementById('bh').onclick=tgH;
+addEventListener('keydown',e=>{if(e.key=='h'||e.key=='H')tgH();if(e.code=='Space'){e.preventDefault();playing?pause():play()}});
+const qs=new URLSearchParams(location.search);if(qs.has('rec'))tgH();
+tl.time(qs.has('t')?+qs.get('t'):0.001);upd();
+</script>
+</body>
+</html>
