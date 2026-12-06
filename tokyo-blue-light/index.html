@@ -64,104 +64,103 @@ const C={a:'#FFB703',b:'#0066FF',k:'#0B0D12',w:'#F3F5F8'},TX={a:'#0B0D12',b:'#F3
 const TH=['dldd','dldl','dddl','lddl','dldd','dlld','lddl','lldl','dldl','lddd'];
 const PILL=['أزمة طوكيو','محاولات فاشلة','الضوء الأزرق','صدمة الأرقام','علم الأعصاب','ثانيتان من الوعي','تأثير صامت','خدعة المتاجر','وهم القرار','القاعدة الذهبية'];
 const POS=['0% 0%','100% 0%','0% 100%','100% 100%'];
-// [text, options] — [c|word] = highlighter sweep (a amber, b blue, k black, w white)
+// [start sec, text, options] — text = exact voiceover words; [c|word] = highlighter (a amber, b blue, k black, w white); k = spoken time of highlighted word, e = effect time
 const S=[
-['في عام الفين وتسعة، واجهت محطات طوكيو [a|ازمة مرعبة]',{fx:'hook',h:'طوكيو 2009'}],
-['لم تضع الشرطة حراسا اضافيين... ولم تبن [k|جدرانا زجاجية]',{v:'ملف طوكيو'}],
-['بل غيرت لون [b|مصابيح الاضاءة] في الارصفة فقط',{sp:'v3'}],
-['فانخفضت الحوادث بنسبة',{fx:'counter',f:0,t:84,u:'%'}],
-['لسنوات طويلة، جربت الشركات [a|كل الحلول التقليدية]',{}],
-['وضعوا كاميرات مراقبة وحواجز زجاجية',{fx:'strike',items:['كاميرات','حراس','حواجز']}],
-['لكن الازدحام والضغط النفسي استمرا [a|بلا توقف]',{v:'بلا جدوى'}],
-['حتى قرروا تجربة فكرة بدت [b|ساذجة] في البداية',{sp:'h3'}],
-['تركيب مصابيح ليد تبعث [b|ضوءا ازرق عميقا]',{fx:'toggle',c1:'a',c2:'b',l1:'OFF',l2:'ON'}],
-['في نهايات [w|الارصفة المظلمة] داخل المحطات',{v:'الضوء الازرق',fx:'radar'}],
-['تحولت الاجواء المشدودة فورا الى [b|هدوء غريب]',{sp:'c'}],
-['لم يتوقع احد ما سيحدث في [k|الاشهر التالية]',{fx:'chart'}],
-['كانت النتيجة صدمة حقيقية [b|للعلماء والخبراء]',{fx:'glass'}],
-['خلال اشهر قليلة، تراجعت الحوادث في [w|المحطات الزرقاء]',{v:'نتائج صادمة'}],
-['بنسبة مذهلة بلغت [b|84 بالمئة] دفعة واحدة',{fx:'counter',f:100,t:84,u:'%'}],
-['دون اي حاجز مادي... فقط [k|تغيير اللون]',{sp:'v3'}],
-['السبب لم يكن سحرا، بل [b|علم اعصاب خالص]',{fx:'radar',ry:'40%'}],
-['الضوء الازرق يهدئ [k|الجهاز العصبي] فورا',{v:'علم الاعصاب'}],
-['ويبطئ نبضات القلب المتسارعة في [w|لحظات التوتر]',{fx:'chart'}],
-['ويكسر حالة [a|الاندفاع والياس] في الدماغ',{}],
-['في تلك اللحظة الحاسمة، يمنح اللون الازرق [b|العقل]',{sp:'h3'}],
-['من الوعي الصافي والانتباه',{fx:'counter',f:0,t:2,u:'s'}],
-['ثانيتين كافيتين ليتراجع الانسان [k|خطوة الى الخلف]',{v:'ثانيتان فقط'}],
-['ويستعيد سيطرته الكاملة على [b|قراره]',{}],
-['والحقيقة المدهشة ان هذه الخدعة [b|تحيط بك] في كل مكان',{fx:'glass'}],
-['دون ان تشعر، الالوان والاضاءة [w|تصنع مزاجك]',{v:'وهم الاختيار',fx:'radar',ry:'55%'}],
-['وتوجه قراراتك اليومية [a|قبل ان تفكر فيها]',{sp:'v3'}],
-['عينك تلتقط الاشارة... وعقلك [k|ينفذ بصمت]',{}],
-['لهذا تستخدم مطاعم الوجبات السريعة [k|الاحمر والاصفر]',{}],
-['لتجعلك تاكل بسرعة وتغادر... عكس [b|اللون الازرق]',{fx:'strike',items:['البقاء','الهدوء']}],
-['بينما تضع المتاجر الفاخرة [a|اضاءة دافئة]',{v:'تسويق خفي',fx:'toggle',c1:'b',c2:'a',l1:'COOL',l2:'WARM'}],
-['تبطئ خطواتك داخل الممرات [k|لتشتري اكثر]',{}],
-['نحن نظن ان كل قرار نتخذه نابع من [b|ارادتنا الحرة]',{sp:'c'}],
-['بينما في الواقع، [k|البيئة المصممة] حولنا',{fx:'radar',ry:'45%'}],
-['هي التي تقود سلوكنا [b|في صمت تام]',{v:'الحقيقة'}],
-['بمجرد تغيير [a|زاوية الضوء] يتغير السلوك',{fx:'toggle',c1:'k',c2:'b',l1:'OFF',l2:'ON'}],
-['الدرس الحقيقي من محطات طوكيو [b|بسيط وعميق]',{fx:'glass'}],
-['اذا اردت تغيير عاداتك... لا تحارب نفسك [a|بالقوة]',{v:'القاعدة الذهبية'}],
-['بل غير [w|الاضاءة والبيئة] من حولك اولا',{sp:'v3'}],
-['وعندها... سيتغير [b|طريقك بالكامل]',{fx:'hook',h:'غير بيئتك'}]
+[0,'في عام الفين وتسعة، واجهت محطات القطارات في طوكيو [a|ازمة مرعبة]',{fx:'hook',h:'طوكيو 2009',k:3.96}],
+[5.1,'لم تضع الشرطة حراسا اضافيين، ولم تبن [k|جدرانا زجاجية]',{v:'ملف طوكيو',k:8.74}],
+[9.85,'بل غيرت لون [b|مصابيح الاضاءة] فقط',{sp:'v3',k:11.72}],
+[14,'فانخفضت الحوادث بنسبة [b|اربعة وثمانين بالمئة]',{fx:'counter',f:0,t:84,u:'%',e:15.5,d:1.8,k:15.9}],
+[18.35,'لسنوات طويلة، جربت شركات القطارات [a|كل الحلول التقليدية]',{k:21.5}],
+[22.75,'وضعوا كاميرات مراقبة، وزادوا عدد الحراس',{fx:'strike',items:['كاميرات','حراس'],e:[23.9,25.7]}],
+[26,'لكن الازدحام والضغط النفسي استمرا [a|بلا توقف]',{v:'بلا جدوى',k:29.26}],
+[30.35,'حتى قرروا تجربة فكرة بدت [b|ساذجة] في البداية',{sp:'h3',k:33.1}],
+[34.3,'تركيب [b|مصابيح ليد]',{fx:'toggle',c1:'a',c2:'b',l1:'OFF',l2:'ON',e:35.4,k:35.44}],
+[36.45,'تبعث [b|ضوءا ازرق عميقا]',{v:'الضوء الازرق',fx:'radar',e:37.5,k:37.52}],
+[39.05,'في نهايات [w|الارصفة المظلمة]',{sp:'c',k:40.18}],
+[41.65,'كانت النتيجة صدمة حقيقية [b|للعلماء]',{fx:'chart',e:42.9,k:44.1}],
+[44.6,'خلال اشهر قليلة، تراجعت الحوادث',{fx:'glass'}],
+[47.65,'في المحطات [w|المضاءة بالازرق]',{v:'نتائج صادمة',k:48.3}],
+[49.2,'بنسبة [b|اربعة وثمانين بالمئة]',{fx:'counter',f:100,t:84,u:'%',e:49.9,d:1.6,k:50.02}],
+[51.75,'[k|دفعة واحدة]',{sp:'v3',k:51.9}],
+[53.9,'السبب لم يكن سحرا، بل [b|علم اعصاب خالص]',{fx:'radar',ry:'40%',e:56.1,k:56.12}],
+[57.55,'الضوء الازرق يهدئ [k|الجهاز العصبي]',{v:'علم الاعصاب',k:59.7}],
+[60.5,'يبطئ [w|نبضات القلب]',{fx:'chart',e:61.5,k:61.56}],
+[62.4,'ويكسر حالة [a|الاندفاع والياس] في الدماغ',{k:64.08}],
+[66,'في تلك اللحظة الحاسمة، يمنح اللون الازرق [b|العقل]',{sp:'h3',k:69.6}],
+[70.05,'ثانيتين من [b|الوعي الصافي]',{fx:'counter',f:0,t:2,u:'s',e:70.2,d:1,k:71.28}],
+[72.05,'ثانيتين كافيتين ليتراجع الانسان [k|خطوة الى الخلف]',{v:'ثانيتان فقط',k:75.6}],
+[76.85,'ويستعيد [b|سيطرته]',{k:77.92}],
+[79.3,'والحقيقة المدهشة ان هذه الخدعة البصرية',{fx:'glass'}],
+[82.4,'[b|تحيط بك] في كل مكان دون ان تشعر',{v:'وهم الاختيار',fx:'radar',ry:'55%',e:82.5,k:82.52}],
+[85.55,'الالوان والاضاءة [w|تصنع مزاجك]',{sp:'v3',k:87.38}],
+[88.65,'وقراراتك [k|قبل ان تفكر فيها]',{k:89.66}],
+[91.1,'لهذا تستخدم مطاعم الوجبات السريعة [k|الاحمر والاصفر]',{k:94.62}],
+[95.85,'لتجعلك تاكل [b|بسرعة] وتغادر',{fx:'strike',items:['البقاء','الهدوء'],e:[97.4,98.1],k:97.46}],
+[99.25,'بينما تضع المتاجر الفاخرة [a|اضاءة دافئة]',{v:'تسويق خفي',fx:'toggle',c1:'b',c2:'a',l1:'COOL',l2:'WARM',e:101.2,k:101.3}],
+[103,'تبطئ خطواتك [k|لتشتري اكثر]',{k:104.2}],
+[106.3,'نحن نظن ان كل قرار نتخذه نابع من [b|ارادتنا الحرة]',{sp:'c',k:110.02}],
+[111.45,'بينما في الواقع، [k|البيئة المصممة] حولنا',{fx:'radar',ry:'45%',e:112.7,k:112.7}],
+[114.75,'هي التي تقودنا [b|في صمت]',{v:'الحقيقة',k:116}],
+[116.5,'الدرس الحقيقي من محطات طوكيو',{fx:'toggle',c1:'k',c2:'b',l1:'OFF',l2:'ON',e:117.4}],
+[119.85,'[b|بسيط وعميق]',{fx:'glass',k:119.98}],
+[121.75,'اذا اردت تغيير عاداتك وحياتك، لا تحارب نفسك [a|بالقوة]',{v:'القاعدة الذهبية',k:125.4}],
+[126.15,'بل غير [w|الاضاءة والبيئة] من حولك اولا',{sp:'v3',k:126.88}],
+[129.35,'[b|غير بيئتك اولا]',{fx:'hook',h:'طوكيو',k:129.9}]
 ];
 const CLIP={v3:['inset(0 66.6% 0 0)','inset(0 33.3% 0 33.3%)','inset(0 0 0 66.6%)'],h3:['inset(0 0 66.6% 0)','inset(33.3% 0 33.3% 0)','inset(66.6% 0 0 0)'],c:['inset(0 50% 0 0)','inset(0 0 0 50%)']};
-const st=document.getElementById('stage'),D=8*10,tl=gsap.timeline({paused:true,onUpdate:upd});
+const st=document.getElementById('stage'),D=132.3,tl=gsap.timeline({paused:true,onUpdate:upd});
 const fmt=(s,v)=>s.u=='%'?Math.round(v)+'%':v.toFixed(1).padStart(4,'0')+'s';
-const shots=S.map(([txt,o],i)=>{
-  const sc=i>>2,q=i%4,el=document.createElement('div'),bg=`background-image:url(scene_${sc+1}.jpg);background-position:${POS[q]}`;
+const shots=S.map(([t,txt,o],i)=>{
+  const sc=i>>2,q=i%4,el=document.createElement('div'),bg=`background-image:url(scene_${sc+1}.jpg);background-position:${POS[q]}`,e=i<S.length-1?S[i+1][0]:D;
   el.className='shot '+TH[sc][q]+(o.fx=='hook'?' hk':'');
   const sl=(CLIP[o.sp]||['none']).map(c=>`<div class="sl" style="${bg};clip-path:${c}"></div>`).join('');
   const body=txt.replace(/\[(\w)\|([^\]]+)\]/g,(m,c,w)=>`<span class="kw" style="color:${TX[c]}"><i style="background:${C[c]}"></i>${w}</span>`);
   let fx='';
   if(o.fx=='counter')fx=`<div class="fxa"><div class="cnt">${fmt(o,o.f)}</div></div>`;
   if(o.fx=='strike')fx=`<div class="fxa">${o.items.map(t=>`<div class="it">${t}<s></s></div>`).join('')}</div>`;
-  if(o.fx=='toggle')fx=`<div class="fxa"><div class="tg" style="background:${C[o.c1]}"><em style="right:28px">${o.l2}</em><em style="left:30px;opacity:0">${o.l1}</em><u></u></div></div>`;
+  if(o.fx=='toggle')fx=`<div class="fxa"><div class="tg" style="background:${C[o.c1]}"><em style="right:28px">${o.l1}</em><em style="left:30px;opacity:0">${o.l2}</em><u></u></div></div>`;
   if(o.fx=='chart')fx=`<div class="fxa"><svg width="620" height="280" viewBox="0 0 620 280">${[200,240,180,260,220].map((h,j)=>`<rect x="${40+j*115}" y="${270-h}" width="70" height="${h}" rx="8" fill="#FFB703"/>`).join('')}<path d="M20 120 L160 170 L300 210 L440 235 L600 245" fill="none" stroke="#0066FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="700" stroke-dashoffset="700"/></svg></div>`;
   el.innerHTML=`<div class="bgw">${sl}</div><div class="tint"></div>`+(o.fx=='radar'?`<div class="radar" style="top:${o.ry||'62%'}"><i></i><i></i><i></i></div>`:'')+
     `<div class="safe">${o.fx=='hook'?`<div class="hook"><b></b><span>${o.h}</span></div>`:''}${o.v?`<div class="vt">${o.v}</div>`:''}<div class="body${o.fx=='glass'?' glass':''}">${body}</div>${fx}</div>`;
   st.appendChild(el);
-  const t=i*2,$=s=>el.querySelector(s),$$=s=>el.querySelectorAll(s);
+  const $=s=>el.querySelector(s),$$=s=>el.querySelectorAll(s),a=o.e;
   tl.set(el,{autoAlpha:1,zIndex:i+1},t);
   if(i)tl.set(st.children[i+1],{autoAlpha:0},t+.65); // previous shot (pill + overlay are children 0,1)
   if(o.sp){
     $$('.sl').forEach((x,j)=>tl.from(x,{[o.sp=='v3'?'yPercent':'xPercent']:(o.sp=='c'?(j?100:-100):(j%2?100:-100)),duration:.6,ease:'power4.out'},t+j*.05));
-    tl.fromTo($('.bgw'),{scale:1.03},{scale:1.09,duration:2,ease:'none'},t);
+    tl.fromTo($('.bgw'),{scale:1.03},{scale:1.1,duration:e-t,ease:'none'},t);
   }else{
     tl.from($('.bgw'),{autoAlpha:0,duration:.25},t);
-    tl.fromTo($('.bgw'),{scale:1.16},{scale:1.04,duration:2,ease:'power2.out'},t);
+    tl.fromTo($('.bgw'),{scale:1.16},{scale:1.03,duration:e-t,ease:'power2.out'},t);
   }
-  tl.from($('.body'),{y:o.fx=='glass'?90:40,autoAlpha:0,duration:.45,ease:'power3.out'},t+.15);
-  $$('.kw i').forEach(x=>{gsap.set(x,{rotation:-1.8,scaleX:0});tl.to(x,{scaleX:1,duration:.45,ease:'power2.inOut'},t+.6)});
+  tl.from($('.body'),{y:o.fx=='glass'?90:40,autoAlpha:0,duration:.45,ease:'power3.out'},t+.1);
+  $$('.kw i').forEach(x=>{gsap.set(x,{rotation:-1.8,scaleX:0});tl.to(x,{scaleX:1,duration:.45,ease:'power2.inOut'},Math.max(t+.3,(o.k||t+.6)-.1))});
   if(o.v)tl.from($('.vt'),{y:-60,autoAlpha:0,duration:.45,ease:'back.out(2)'},t+.25);
   if(o.fx=='hook'){tl.from($('.hook b'),{scaleX:0,duration:.35,ease:'expo.out'},t+.05);tl.from($('.hook span'),{xPercent:-40,autoAlpha:0,duration:.5,ease:'expo.out'},t+.1)}
-  if(o.fx=='counter'){const n=$('.cnt'),v={v:o.f};tl.from(n,{scale:.5,autoAlpha:0,duration:.3,ease:'back.out(2)'},t+.25);tl.to(v,{v:o.t,duration:1.1,ease:'power3.out',onUpdate:()=>n.textContent=fmt(o,v.v)},t+.3)}
-  if(o.fx=='strike'){tl.from($$('.it'),{y:30,autoAlpha:0,stagger:.08,duration:.3},t+.3);tl.from($$('.it s'),{scaleX:0,stagger:.12,duration:.25,ease:'power2.in'},t+.85)}
-  if(o.fx=='toggle'){const g=$('.tg'),tn=$('.tint');tl.from(g,{y:30,autoAlpha:0,duration:.3},t+.25);
-    tl.fromTo(tn,{background:C[o.c1],opacity:.45},{opacity:.45,duration:.01},t+.25);
-    tl.to($('.tg u'),{x:150,duration:.35,ease:'power3.inOut'},t+.8).to(g,{background:C[o.c2],duration:.35},t+.8).to(tn,{background:C[o.c2],duration:.35},t+.8)
-      .to($$('.tg em')[0],{opacity:0,duration:.2},t+.8).to($$('.tg em')[1],{opacity:1,duration:.2},t+.9).to(tn,{opacity:0,duration:.6},t+1.3);
-    $$('.tg em')[0].textContent=o.l1;$$('.tg em')[1].textContent=o.l2;}
-  if(o.fx=='chart'){tl.from($$('rect'),{scaleY:0,transformOrigin:'50% 100%',stagger:.05,duration:.3},t+.3).to($$('rect'),{scaleY:.12,opacity:.25,stagger:.03,duration:.4},t+.9).to($('path'),{strokeDashoffset:0,duration:.6,ease:'power2.out'},t+1)}
-  if(o.fx=='radar')tl.fromTo($$('.radar i'),{scale:0,opacity:.95},{scale:1,opacity:0,duration:1.3,stagger:.25,ease:'power2.out'},t+.2);
-  if(i<S.length-1)tl.to($('.safe'),{autoAlpha:0,y:-20,duration:.2},t+1.8);
+  if(o.fx=='counter'){const n=$('.cnt'),v={v:o.f};tl.from(n,{scale:.5,autoAlpha:0,duration:.3,ease:'back.out(2)'},t+.2);tl.to(v,{v:o.t,duration:o.d,ease:'power3.out',onUpdate:()=>n.textContent=fmt(o,v.v)},a)}
+  if(o.fx=='strike'){tl.from($$('.it'),{y:30,autoAlpha:0,stagger:.08,duration:.3},t+.2);$$('.it s').forEach((x,j)=>tl.from(x,{scaleX:0,duration:.25,ease:'power2.in'},a[j]))}
+  if(o.fx=='toggle'){const g=$('.tg'),tn=$('.tint'),em=$$('.tg em');tl.from(g,{y:30,autoAlpha:0,duration:.3},t+.2);
+    tl.fromTo(tn,{background:C[o.c1],opacity:.45},{opacity:.45,duration:.01},t+.2);
+    tl.to($('.tg u'),{x:150,duration:.35,ease:'power3.inOut'},a).to(g,{background:C[o.c2],duration:.35},a).to(tn,{background:C[o.c2],duration:.35},a)
+      .to(em[0],{opacity:0,duration:.2},a).to(em[1],{opacity:1,duration:.2},a+.1).to(tn,{opacity:0,duration:.6},a+.5)}
+  if(o.fx=='chart'){tl.from($$('rect'),{scaleY:0,transformOrigin:'50% 100%',stagger:.05,duration:.3},t+.2).to($$('rect'),{scaleY:.12,opacity:.25,stagger:.03,duration:.4},a).to($('path'),{strokeDashoffset:0,duration:.6,ease:'power2.out'},a+.1)}
+  if(o.fx=='radar')tl.fromTo($$('.radar i'),{scale:0,opacity:.95},{scale:1,opacity:0,duration:1.3,stagger:.25,ease:'power2.out'},a);
+  if(i<S.length-1)tl.to($('.safe'),{autoAlpha:0,y:-20,duration:.2},e-.22);
   return el;
 });
 tl.to({},{duration:.01},D-.01);
 const pill=document.getElementById('pill'),tm=document.getElementById('tm');
-function upd(){const T=tl.time(),sc=Math.min(9,Math.floor(T/8));pill.querySelector('.n').textContent=String(sc+1).padStart(2,'0')+' /';pill.querySelector('.t').textContent=PILL[sc];pill.querySelector('.p').style.width=(T/D*100)+'%';tm.textContent=(au.duration?au.currentTime:T).toFixed(1)+'s'}
+function upd(){const T=tl.time(),sc=S.findLastIndex(x=>x[0]<=T+.001)>>2;pill.querySelector('.n').textContent=String(sc+1).padStart(2,'0')+' /';pill.querySelector('.t').textContent=PILL[sc];pill.querySelector('.p').style.width=(T/D*100)+'%';tm.textContent=T.toFixed(1)+'s'}
 function fit(){st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1080,innerHeight/1920)})`}
 addEventListener('resize',fit);fit();
-// audio sync: the 80s timeline is stretched to the voiceover length
+// audio sync: timeline runs on the voiceover clock (seconds); outro plays on after audio ends
 const au=document.getElementById('au');let hasAu=false,playing=false;
 au.addEventListener('loadedmetadata',()=>hasAu=true);
 const bp=document.getElementById('bp');
-function play(){playing=true;bp.textContent='❚❚ إيقاف';if(hasAu){if(tl.time()>=D-.02)tl.time(0);au.currentTime=tl.time()*au.duration/D;au.play()}else{if(tl.progress()==1)tl.time(0);tl.play()}}
+function play(){playing=true;bp.textContent='❚❚ إيقاف';if(hasAu){if(tl.time()>=D-.02)tl.time(0);if(tl.time()<au.duration){au.currentTime=tl.time();au.play()}else tl.play()}else{if(tl.progress()==1)tl.time(0);tl.play()}}
 function pause(){playing=false;bp.textContent='▶ تشغيل';au.pause();tl.pause()}
-gsap.ticker.add(()=>{if(playing&&hasAu)tl.time(Math.min(D,au.currentTime*D/au.duration))});
-au.addEventListener('ended',pause);tl.eventCallback('onComplete',()=>{if(!hasAu)pause()});
+gsap.ticker.add(()=>{if(playing&&hasAu&&!au.paused)tl.time(au.currentTime)});
+au.addEventListener('ended',()=>{if(playing)tl.play()});tl.eventCallback('onComplete',pause);
 bp.onclick=()=>playing?pause():play();
 document.getElementById('br').onclick=()=>{pause();au.currentTime=0;tl.time(0)};
 document.getElementById('bt').onclick=()=>{const x=document.getElementById('tt');x.style.display=x.style.display=='block'?'none':'block'};
