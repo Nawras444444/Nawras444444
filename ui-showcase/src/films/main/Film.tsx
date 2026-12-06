@@ -580,7 +580,7 @@ export const Film: React.FC = () => {
       </Life>
       {f < T.expand + 40 && <Pointer xs={CLICK_X} ys={CLICK_Y} clicks={[T.click]} from={T.cursorIn} />}
       {f >= T.sweep - 26 && <Pointer xs={SWEEP_X} ys={SWEEP_Y} clicks={[]} from={T.sweep - 26} dark />}
-      <Music src="music/bed.mp3" startFrom={20.63} volume={0.8} fadeOut={40} />
+      <Music src="music/showcase-bed.mp3" startFrom={20.63} volume={0.8} fadeOut={40} />
       <Cues cues={CUES} />
     </AbsoluteFill>
   );
