@@ -90,7 +90,7 @@ const S01: React.FC = () => {
   const push = logScale(1.02, 1.08, clamp(f / 127));
   return (
     <Scene i={0}>
-      <AbsoluteFill style={{ transform: `scale(${push})` }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, willChange: 'transform' }}>
         <Img src={img('s01-portrait.jpg')} style={{ position: 'absolute', inset: 0, width: W, height: H, objectFit: 'cover' }} />
         {/* the giant words land behind his head */}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 300, direction: 'rtl', textAlign: 'center', fontFamily: AR, fontWeight: 800, fontSize: 330, lineHeight: 0.95, color: '#fff' }}>
@@ -284,7 +284,7 @@ const S06: React.FC = () => {
     <Scene i={5}>
       <AbsoluteFill style={{ background: NAVY }} />
       <AbsoluteFill style={{ perspective: 2600 }}>
-        <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translateY(${s * 60}px) scale(${mix(s, 1, 0.56)}) rotateX(${s * 14 + sway * 2}deg) rotateY(${-s * 34 + sway * 4}deg)` }}>
+        <div style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `translate(${s * 70}px, ${s * 40}px) scale(${mix(s, 1, 0.64)}) rotateX(${s * 12 + sway * 2}deg) rotateY(${-s * 24 + sway * 4}deg)` }}>
           <div style={plate(0)}>
             <Img src={img('s06-float-car.jpg')} style={{ width: W, height: H, objectFit: 'cover', filter: `blur(${s * 14}px) brightness(${mix(s, 1, 0.75)})` }} />
             {chip('BG', 0)}
@@ -425,17 +425,17 @@ const S11: React.FC = () => {
   return (
     <Scene i={10}>
       <Photo src="s11-mirror.jpg" i={10} from={1} to={1.05} />
-      <div style={{ position: 'absolute', left: 60, top: 640, width: 470, direction: 'rtl', fontFamily: AR, fontWeight: 800, fontSize: 92, lineHeight: 1.45, color: '#fff' }}>
+      <div style={{ position: 'absolute', left: 20, top: 660, width: 540, direction: 'rtl', fontFamily: AR, fontWeight: 800, fontSize: 72, lineHeight: 1.45, color: '#fff' }}>
         {HL_LINES.map((l, i) => {
           const p = approach(f, B[10] + 10 + i * 9, 4);
           return (
-            <div key={i} style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
-              <div style={{ display: 'flex', gap: 22, transform: `translateY(${(1 - p) * 110}%)` }}>
+            <div key={i} style={{ clipPath: 'inset(-20px -400px 0 -400px)', whiteSpace: 'nowrap' }}>
+              <div style={{ display: 'flex', gap: 10, transform: `translateY(${(1 - p) * 110}%)` }}>
                 {l.words.map((w, k) => {
                   const m = w.mark ? at(f, w.mark, 12, ease.expoOut) : 0;
                   return (
-                    <span key={k} style={{ position: 'relative', display: 'inline-block', padding: '0 10px' }}>
-                      <span style={{ position: 'absolute', left: 0, right: 0, top: '22%', bottom: '14%', background: GOLD, borderRadius: 10, transformOrigin: '100% 50%', transform: `scaleX(${m}) skewX(-6deg)` }} />
+                    <span key={k} style={{ position: 'relative', display: 'inline-block', padding: '0 8px' }}>
+                      <span style={{ position: 'absolute', left: 0, right: 0, top: '14%', bottom: '2%', background: GOLD, borderRadius: 10, transformOrigin: '100% 50%', transform: `scaleX(${m}) skewX(-6deg)` }} />
                       <span style={{ position: 'relative', color: m > 0.5 ? NAVY : '#fff' }}>{w.w}</span>
                     </span>
                   );
@@ -542,8 +542,9 @@ const S15: React.FC = () => {
   return (
     <Scene i={14}>
       <Photo src="s15-phone.jpg" i={14} from={1} to={1.04} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1000 }}>
-        <ArLine text="اكتب «تحول» في التعليقات" start={B[14] + 8} size={80} weight={800} gap={3} accent={['«تحول»']} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 930 }}>
+        <ArLine text="اكتب «تحول»" start={B[14] + 8} size={104} weight={800} gap={3} accent={['«تحول»']} />
+        <ArLine text="في التعليقات" start={B[14] + 14} size={104} weight={800} gap={3} />
       </div>
       <div style={{ position: 'absolute', left: 60, top: 1330, width: 960, height: 130, borderRadius: 65, ...glass(0.1), direction: 'rtl', display: 'flex', alignItems: 'center', gap: 22, padding: '0 22px', opacity: box, transform: `translateY(${mix(box, 120, 0)}px)` }}>
         <div style={{ width: 86, height: 86, borderRadius: 43, background: GOLD, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
