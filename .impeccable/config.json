@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "illusion-video/src/template.html"
+        ],
+        "createdAt": "2026-12-07T23:20:43.900Z",
+        "reason": "user production spec requires metallic gold (#D97706->#F59E0B) reveal typography"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "illusion-video/src/template.html"
+        ],
+        "createdAt": "2026-12-07T23:20:43.909Z",
+        "reason": "user production spec requires electric-violet neon glow identity (التوهج السحري)"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "illusion-video/src/template.html"
+        ],
+        "createdAt": "2026-12-07T23:27:04.345Z",
+        "reason": "user production spec requires electric-violet #5B21B6->#7C3AED identity"
+      }
+    ]
+  }
+}
