@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تمدد الزمن في برج خليفة — Gravitational Time Dilation</title>
+<style>
+/*FONTS_CSS*/
+:root{--ink:#181A1F;--amber:#B8860B;--teal:#1D6F72;--muted:#8C8A82;--ivory:#F3F1E5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#111;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ivory);transform-origin:top left;flex:none;font-family:Cairo,Tajawal,sans-serif;color:var(--ink)}
+#holder{position:relative;flex:none}
+#bg{position:absolute;inset:0}
+.o{position:absolute;left:0;top:0;visibility:hidden;will-change:transform,opacity}
+.card{white-space:nowrap;background:#fff;border-radius:30px;box-shadow:0 12px 30px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);font-family:Tajawal,Cairo,sans-serif}
+.pill{background:#fff;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);font:800 42px/1 Tajawal,Cairo,sans-serif;padding:22px 40px;white-space:nowrap;display:flex;align-items:center;gap:16px}
+.am{color:var(--amber)}.tl{color:var(--teal)}.mu{color:var(--muted)}
+.ok{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;font:900 32px/1 Cairo}
+.no{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#E6E2D6;color:#77746B;font:900 30px/1 Cairo}
+.num{font-family:Cairo;font-weight:900;direction:ltr;unicode-bidi:isolate}
+#cap{position:absolute;font-family:Cairo;font-weight:900;color:var(--ink);text-align:center}
+#cap .seg{position:absolute;inset:0 auto auto 0;width:100%}
+#cap span.w{display:inline-block;will-change:transform,opacity}
+.odo{width:290px;height:290px}
+.odo .digits{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;direction:ltr}
+.odo .col{height:100px;width:58px;overflow:hidden}
+.odo .strip{font:900 88px/100px Cairo;text-align:center}
+.odo .unit{position:absolute;left:0;right:0;top:66%;text-align:center;font:800 34px Tajawal;color:var(--muted)}
+#ui{display:flex;align-items:center;gap:12px;font:700 15px Tajawal,sans-serif;color:#eee;direction:ltr;width:min(560px,95vw)}
+#ui button{background:#2a2a2a;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+#ui input[type=range]{flex:1;accent-color:#B8860B}
+#ui label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+body.render #ui{display:none}
+body.render{background:var(--ivory)}
+body.render #wrap{display:block}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="holder"><div id="stage">
+    <canvas id="bg" width="1080" height="1920"></canvas>
+    <div id="ov"></div>
+    <div id="cap"></div>
+  </div></div>
+  <div id="ui">
+    <button id="pp">▶ Play</button><button id="rp">↺</button>
+    <input id="sc" type="range" min="0" max="70" step="0.01" value="0">
+    <span id="tm">00:00 / 01:10</span>
+    <label><input id="ck" type="checkbox" checked>ticks</label>
+  </div>
+</div>
+<audio id="vo" preload="auto" src="__AUDIO__"></audio>
+<script>
+const IMGS=__IMGS__;
+const SEGS=__SEGS__;
+const T_END=70, W=1080, H=1920;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const E={out:t=>1-Math.pow(1-t,3),inOut:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+  back:t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+const P=(t,t0,d,e=E.out)=>e(clamp((t-t0)/d));
+const lerp=(a,b,k)=>a+(b-a)*k;
+
+/* ---------- panels: scene image, col, row, start, end, art scale, anchor x ---------- */
+const PANELS=[
+ [0,0,0,0,2.2,1,.5],[0,1,0,2.2,4.7,.85,.5],[0,0,1,4.7,6.3,1,1],[0,1,1,6.3,8.0,.78,1],
+ [1,0,0,8.0,9.6,1,.5],[1,0,1,9.6,11.1,1,0],[1,1,0,11.1,12.6,.9,1],[1,1,1,12.6,13.96,1,.5],
+ [2,0,0,13.96,19.28,.78,.5],[2,1,0,19.28,24.12,.68,.5],[2,0,1,24.12,28.6,.72,.5],[2,1,1,28.6,30.88,1,.5],
+ [3,0,0,30.88,32.8,1,.5],[3,1,0,32.8,34.6,1,.5],[3,0,1,34.6,36.34,1,.5],[3,1,1,36.34,39.6,1,.5],
+ [4,0,0,39.6,42.56,1,.5],[4,1,0,42.56,45.68,1,.5],[4,0,1,45.68,48.64,1,.5],[4,1,1,48.64,51.48,1,.5],
+ [5,0,0,51.48,54.9,1,.5],[5,1,0,54.9,56.7,1,.5],[5,0,1,56.7,58.7,1,.5],[5,1,1,58.7,60.7,1,.5],
+ [6,0,0,60.7,62.6,1,.5],[6,1,0,62.6,64.3,.85,.5],[6,0,1,64.3,66.0,1,.5],[6,1,1,66.0,70.5,.68,.5]
+].map(([img,c,r,t0,t1,s,ax])=>({img,c,r,t0,t1,s,ax}));
+
+const imgs=IMGS.map(src=>{const i=new Image();i.src=src;return i});
+const bgCol=[];
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+const PW=384,PH=688,M=6,SW=PW-2*M,SH=PH-2*M,BW=W,BH=W*SH/SW; // base cover size (1080 x ~1966)
+
+function drawPanel(p,t,alpha,clipX){
+  const im=imgs[p.img], col=bgCol[p.img][p.r*2+p.c];
+  const k=clamp((t-p.t0)/(p.t1-p.t0),-.1,1.1), kb=1+.045*E.inOut(clamp(k));
+  const w=BW*p.s*kb,h=BH*p.s*kb,x=p.ax*(W-w),y=H-h;
+  cx.save();cx.globalAlpha=alpha;
+  if(clipX!=null){cx.beginPath();cx.rect(clipX,0,W-clipX,H);cx.clip()}
+  cx.fillStyle=col;cx.fillRect(0,0,W,H);
+  cx.drawImage(im,p.c*PW+M,p.r*PH+M,SW,SH,x,y,w,h);
+  if(p.s<1){ // feather edges that sit inside the frame into the ivory canvas
+    const F=120*p.s,c0=col,c1=col.replace('rgb','rgba').replace(')',',0)');
+    const g=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=cx.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,c0);gr.addColorStop(1,c1);cx.fillStyle=gr;cx.fillRect(rx,ry,rw,rh)};
+    g(0,y,0,y+F,0,y-2,W,F+2);
+    if(p.ax>0)g(x,0,x+F,0,x-2,0,F+2,H);
+    if(p.ax<1)g(x+w,0,x+w-F,0,x+w-F,0,F+2,H);
+  }
+  cx.restore();
+  if(clipX!=null&&clipX>0&&clipX<W){cx.fillStyle='#1D6F72';cx.fillRect(clipX-3,0,6,H)}
+}
+function drawBG(t){
+  const act=PANELS.map((p,i)=>[p,i]).filter(([p])=>t>=p.t0-.3&&t<p.t1+.3);
+  if(!act.length){cx.fillStyle='#F3F1E5';cx.fillRect(0,0,W,H);return}
+  act.forEach(([p,i],j)=>{
+    if(j===0){drawPanel(p,t,1);return}
+    const prev=PANELS[i-1], wipe=prev&&prev.img!==p.img, k=clamp((t-(p.t0-.3))/.55);
+    if(k<=0)return;
+    if(wipe)drawPanel(p,t,1,W*(1-E.inOut(k)));
+    else drawPanel(p,t,E.inOut(k));
+  });
+}
+
+/* ---------- overlay system ---------- */
+const ov=document.getElementById('ov'),items=[],ticks=[];
+function add(html,x,y,tin,tout,opt={}){
+  const el=document.createElement('div');el.className='o';el.innerHTML=html;ov.appendChild(el);
+  el.style.left=x+'px';el.style.top=y+'px';
+  const it={el,tin,tout,kind:opt.kind||'pop',base:`translate(${-(opt.ax??.5)*100}%,${-(opt.ay??.5)*100}%)`,fn:opt.fn};
+  items.push(it);if(opt.tick!==false)ticks.push(tin);return it;
+}
+function upd(it,t){
+  const {el,tin,tout}=it;
+  if(t<tin||t>tout){el.style.visibility='hidden';return}
+  const a=clamp((t-tin)/.5),o=clamp((tout-t)/.3);
+  let tr=it.base,op=Math.min(E.out(Math.min(1,a*1.6)),o);
+  if(it.kind==='pop')tr+=` translateY(${(1-E.out(a))*30}px) scale(${.55+.45*E.back(a)})`;
+  else if(it.kind==='up')tr+=` translateY(${(1-E.out(a))*60}px)`;
+  else if(it.kind==='side')tr+=` translateX(${(1-E.out(a))*-80}px)`;
+  el.style.visibility='visible';el.style.opacity=op;el.style.transform=tr;
+  if(it.fn)it.fn(t,el,a);
+}
+const $=(el,s)=>el.querySelector(s);
+const svg=(w,h,inner,vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||`0 0 ${w} ${h}`}" fill="none" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const STROKE='stroke="#181A1F" stroke-width="5"';
+
+/* dotted line that draws itself: from (x1,y1) to (x2,y2) between t0..t0+d */
+function dots(x1,y1,x2,y2,tin,tout,d=.8,color='#181A1F',head=true){
+  const minX=Math.min(x1,x2)-30,minY=Math.min(y1,y2)-30,w=Math.abs(x2-x1)+60,h=Math.abs(y2-y1)+60;
+  const it=add(svg(w,h,`<line class="ln" x1="${x1-minX}" y1="${y1-minY}" x2="${x1-minX}" y2="${y1-minY}" stroke="${color}" stroke-width="6" stroke-dasharray="2 16"/>${head?`<circle class="hd" r="11" fill="${color}" cx="${x1-minX}" cy="${y1-minY}"/>`:''}`),minX,minY,tin,tout,{kind:'fade',ax:0,ay:0,tick:false,
+    fn:(t,el)=>{const k=P(t,tin,d,E.inOut),X=lerp(x1,x2,k)-minX,Y=lerp(y1,y2,k)-minY;const l=$(el,'.ln');l.setAttribute('x2',X);l.setAttribute('y2',Y);const c=$(el,'.hd');if(c){c.setAttribute('cx',X);c.setAttribute('cy',Y)}}});
+  return it;
+}
+
+/* ===== S1 · sync (0 – 8) ===== */
+add(svg(170,170,`<circle cx="85" cy="85" r="70" fill="#fff" ${STROKE}/>${[...Array(12).keys()].map(i=>{const a=i*Math.PI/6;return `<line x1="${85+58*Math.sin(a)}" y1="${85-58*Math.cos(a)}" x2="${85+64*Math.sin(a)}" y2="${85-64*Math.cos(a)}" stroke="#181A1F" stroke-width="4"/>`}).join('')}<line class="hh" x1="85" y1="85" x2="85" y2="50" ${STROKE} stroke-width="7"/><line class="mh" x1="85" y1="85" x2="85" y2="32" stroke="#B8860B" stroke-width="5"/><circle cx="85" cy="85" r="7" fill="#181A1F"/>`),
+  540,540,.3,2.45,{fn:(t,el)=>{const k=P(t,.3,1.7,E.out);$(el,'.mh').setAttribute('transform',`rotate(${k*1080} 85 85)`);$(el,'.hh').setAttribute('transform',`rotate(${k*90} 85 85)`);
+    const m=P(t,2.05,.4,E.inOut);el.style.transform+=` scale(${1-m*.7})`;el.style.opacity*=1-m}});
+add(`<div class="pill"><span>متزامن</span><span class="ok">✓</span></div>`,540,470,2.2,4.75);
+add(`<div class="pill" style="font-size:34px;padding:16px 28px">ساعتك <span class="num">00:00:00</span></div>`,770,610,2.7,4.75,{kind:'up'});
+add(`<div class="pill" style="font-size:34px;padding:16px 28px">صديقك <span class="num">00:00:00</span></div>`,310,610,2.9,4.75,{kind:'up'});
+dots(220,1760,220,560,4.85,6.35,1.2,'#1D6F72');
+add(`<div class="pill" style="font-size:36px">صعود <span class="tl">↑</span></div>`,220,470,5.6,6.35,{kind:'up'});
+// tower ruler
+add(svg(60,1400,`<line x1="30" y1="10" x2="30" y2="1390" stroke="#181A1F" stroke-width="4" stroke-dasharray="3 14"/>${[...Array(11).keys()].map(i=>`<line x1="12" x2="48" y1="${10+i*138}" y2="${10+i*138}" stroke="#181A1F" stroke-width="4"/>`).join('')}`),600,505,6.4,8.05,{kind:'fade',ax:.5,ay:0,
+  fn:(t,el)=>{const k=P(t,6.4,.9,E.inOut);el.style.clipPath=`inset(${(1-k)*100}% 0 0 0)`}});
+add(`<div class="pill"><span class="num am">828</span> م</div>`,410,520,7.0,8.05);
+add(`<div class="pill" style="font-size:34px;padding:16px 30px"><span class="num">0</span> م</div>`,470,1850,6.6,8.05);
+
+/* ===== S2 · ascent (8 – 13.96) ===== */
+const strip='0123456789'.split('').concat('0').map(d=>`<div>${d}</div>`).join('');
+add(`<div class="odo">${svg(290,290,`<circle cx="145" cy="145" r="128" fill="#fff" stroke="#ECE8DC" stroke-width="16"/><circle class="ring" cx="145" cy="145" r="128" stroke="#B8860B" stroke-width="16" stroke-dasharray="804.2" stroke-dashoffset="804.2" transform="rotate(-90 145 145)"/>`)}<div class="digits">${[0,1,2].map(()=>`<div class="col"><div class="strip">${strip}</div></div>`).join('')}</div><div class="unit">متر ارتفاع</div></div>`,
+  540,545,8.05,11.15,{fn:(t,el)=>{const k=P(t,8.1,1.7,E.out),n=828*k;
+    $(el,'.ring').setAttribute('stroke-dashoffset',804.2*(1-k));
+    const pos=[Math.floor(n/100)%10+Math.max(0,n%100-99),Math.floor(n/10)%10+Math.max(0,n%10-9),n%10];
+    el.querySelectorAll('.strip').forEach((s,i)=>s.style.transform=`translateY(${-pos[i]*100}px)`);}});
+add(`<div class="card" style="padding:26px 40px;width:430px"><div style="font:800 34px Tajawal" class="mu">أنت · الطابق الأرضي</div><div style="font:900 84px/1.1 Cairo"><span class="num tl">0</span> م</div></div>`,85,440,11.15,12.65,{ax:0,ay:0,kind:'side'});
+dots(150,1470,880,760,12.75,14.0,.9,'#B8860B',false);
+add(`<div class="pill"><span class="num am">828</span> م</div>`,880,700,12.7,14.0);
+add(`<div class="pill" style="font-size:34px;padding:16px 30px"><span class="num tl">0</span> م</div>`,150,1440,12.9,14.0);
+
+/* ===== S3 · the reveal (13.96 – 30.88) ===== */
+add(`<div class="pill">⏳ بعد سنوات</div>`,540,520,14.2,15.65);
+add(`<div style="display:flex;flex-direction:column;align-items:center;gap:18px"><div class="ring2" style="width:110px;height:110px;border-radius:50%;background:#B8860B;color:#fff;font:900 70px/110px Cairo;text-align:center;box-shadow:0 0 0 0 rgba(184,134,11,.35)">!</div><div class="pill" style="font-size:38px;padding:16px 32px">حقيقة <span class="am">مذهلة</span></div></div>`,540,520,15.7,19.35,
+  {fn:(t,el)=>{const r=((t-15.7)%1.2)/1.2;$(el,'.ring2').style.boxShadow=`0 0 0 ${r*36}px rgba(184,134,11,${.35*(1-r)})`}});
+const cmp=(lab,n,word,good)=>`<div class="card" style="width:430px;padding:26px 34px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font:800 40px Tajawal">${lab}</span><span style="font:900 52px Cairo"><span class="num ${good?'am':'tl'}">${n}</span>م</span></div><div class="vd" style="margin-top:14px;display:flex;align-items:center;gap:14px;font:800 40px Tajawal;opacity:0">${good?'<span class="ok">✓</span>':'<span class="no">✕</span>'}<span class="${good?'tl':'mu'}">${word}</span></div></div>`;
+add(cmp('القمة',828,'أسرع',1),760,540,19.55,24.15,{fn:(t,el)=>{const k=P(t,21.8,.4,E.back);const v=$(el,'.vd');v.style.opacity=clamp(k);v.style.transform=`scale(${.6+.4*k})`}});
+add(cmp('الأرض',0,'أبطأ',0),320,540,19.95,24.15,{fn:(t,el)=>{const k=P(t,22.7,.4,E.back);const v=$(el,'.vd');v.style.opacity=clamp(k);v.style.transform=`scale(${.6+.4*k})`}});
+add(`<div class="card" style="padding:28px 50px;text-align:center"><div style="font:900 56px/1.2 Cairo">النسبية <span class="am">العامة</span></div><div class="mu" style="font:800 34px Tajawal;margin-top:6px">ألبرت أينشتاين · <span class="num">1915</span></div></div>`,540,545,26.1,28.65);
+add(`<div class="pill">كتلة الأرض <span class="tl">⟵</span> جاذبية</div>`,540,500,28.9,30.95);
+dots(540,580,540,740,29.2,30.95,.6,'#1D6F72');
+
+/* ===== S4 · gravity rule (30.88 – 39.6) ===== */
+add(`<div class="card" style="padding:30px 54px;display:flex;align-items:center;gap:34px;font:900 60px Cairo"><span>الجاذبية <span class="a1 am" style="display:inline-block">↑</span></span><span class="eq mu">=</span><span class="z2">الزمن <span class="a2 tl" style="display:inline-block">↓</span></span></div>`,540,545,31.0,36.4,
+  {fn:(t,el)=>{$(el,'.a1').style.transform=`translateY(${-Math.abs(Math.sin(t*4))*10}px)`;
+    const k=P(t,34.65,.45,E.back);const z=$(el,'.z2');z.style.opacity=clamp(k*1.5);z.style.transform=`scale(${.5+.5*k})`;z.style.display='inline-block';$(el,'.eq').style.opacity=clamp(P(t,33.2,.4));
+    $(el,'.a2').style.transform=`translateY(${Math.abs(Math.sin(t*4))*10}px)`}});
+add(svg(300,300,[90,150,210].map((r,i)=>`<path class="arc" d="M ${150-r*.6} ${150-r*.8} A ${r} ${r} 0 0 0 ${150-r*.6} ${150+r*.8}" stroke="#1D6F72" stroke-width="6" stroke-dasharray="2 14"/>`).join(''),'0 0 300 300'),470,1120,36.6,39.65,{kind:'fade',tick:false,
+  fn:(t,el)=>el.querySelectorAll('.arc').forEach((a,i)=>a.style.opacity=.25+.75*Math.max(0,Math.sin((t*3-i*.7)%(Math.PI*2))))});
+add(`<div class="pill">العلماء أثبتوا ذلك <span class="ok">✓</span></div>`,540,540,36.9,39.65);
+
+/* ===== S5 · atomic clocks (39.6 – 51.48) ===== */
+add(`<div class="card" style="width:820px;padding:30px 40px"><div style="display:flex;justify-content:space-between;align-items:center;font:800 40px Tajawal"><span>تجربة الساعات الذرية</span><span class="st num tl" style="font:900 40px Cairo">0%</span></div><div style="margin-top:20px;height:18px;border-radius:9px;background:#ECE8DC;overflow:hidden"><div class="bar" style="height:100%;width:0;background:linear-gradient(90deg,#1D6F72,#B8860B);border-radius:9px;margin-inline-start:0"></div></div></div>`,540,545,39.8,42.6,
+  {fn:(t,el)=>{const k=P(t,40.0,1.7,E.inOut);$(el,'.bar').style.width=k*100+'%';const s=$(el,'.st');
+    if(k<1){s.textContent=Math.round(k*100)+'%';s.style.fontFamily='Cairo'}else{s.innerHTML='<span style="font:800 38px Tajawal">تم الإثبات</span> <span class="ok" style="width:44px;height:44px;font-size:26px">✓</span>'}}});
+dots(395,1012,575,1012,42.9,45.7,.4,'#181A1F',false);
+dots(650,846,575,846,43.1,45.7,.3,'#181A1F',false);
+add(svg(40,190,`<line x1="20" y1="10" x2="20" y2="180" stroke="#B8860B" stroke-width="6"/><path d="M8 26 L20 10 L32 26 M8 164 L20 180 L32 164" stroke="#B8860B" stroke-width="6"/>`),575,929,43.4,45.7,{kind:'fade',tick:false,fn:(t,el)=>{el.style.clipPath=`inset(${(1-P(t,43.4,.5))*50}% 0)`}});
+add(`<div class="pill"><span class="num am">1</span> م</div>`,455,915,43.8,45.7);
+add(`<div class="pill" style="font-size:36px;padding:18px 30px"><span style="width:22px;height:22px;border-radius:50%;background:#E0A93B"></span>الأعلى: أسرع</div>`,770,545,46.0,48.7,{kind:'up'});
+add(`<div class="pill" style="font-size:36px;padding:18px 30px"><span style="width:22px;height:22px;border-radius:50%;background:#4FA59A"></span>الأسفل: أبطأ</div>`,310,545,46.4,48.7,{kind:'up'});
+add(`<div class="card" style="padding:26px 44px;text-align:center"><div class="tz num" style="font:900 64px Cairo;letter-spacing:1px">0.</div><div class="mu" style="font:800 34px Tajawal">جزء من التريليون من الثانية</div></div>`,540,545,48.9,51.55,
+  {fn:(t,el)=>{const s='0.000000000001',n=Math.round(lerp(2,s.length,P(t,49.0,1.2,x=>x)));$(el,'.tz').innerHTML=s.slice(0,n-1)+(n===s.length?'<span class="am">1</span>':s[n-1])}});
+
+/* ===== S6 · head vs feet (51.48 – 60.7) ===== */
+add(`<div class="card" style="padding:22px 32px;width:430px;display:flex;align-items:center;justify-content:space-between"><div><div style="font:800 34px Tajawal" class="mu">الرأس</div><div style="font:900 46px Cairo">يشيخ <span class="am">أسرع</span></div></div><span class="ok vk">✓</span></div>`,70,470,52.4,54.95,{ax:0,kind:'side',
+  fn:(t,el)=>{const k=P(t,53.2,.4,E.back);$(el,'.vk').style.transform=`scale(${k})`}});
+dots(505,470,700,470,52.6,54.95,.5);
+add(`<div class="card" style="padding:22px 32px;width:430px;display:flex;align-items:center;justify-content:space-between"><div><div style="font:800 34px Tajawal" class="mu">القدم</div><div style="font:900 46px Cairo" class="tl">أبطأ</div></div><span class="no">✕</span></div>`,70,1690,53.9,54.95,{ax:0,kind:'side'});
+dots(505,1690,690,1700,54.0,54.95,.4);
+add(`<div class="pill">الطوابق العليا <span class="am">↑</span></div>`,540,545,55.1,56.75);
+add(`<div style="width:820px"><div style="position:relative;height:16px;border-radius:8px;background:#E6E2D6"><div class="fl" style="position:absolute;right:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(270deg,#1D6F72,#B8860B)"></div><div class="dt" style="position:absolute;top:50%;width:40px;height:40px;border-radius:50%;background:#fff;border:6px solid #B8860B;transform:translate(50%,-50%)"></div></div><div style="display:flex;justify-content:space-between;margin-top:26px;font:800 36px Tajawal"><span class="mu">الحاضر</span><span class="am">المستقبل</span></div></div>`,540,560,56.9,58.75,{kind:'up',
+  fn:(t,el)=>{const k=P(t,57.1,1.4,E.inOut);$(el,'.fl').style.width=k*100+'%';$(el,'.dt').style.right=k*100+'%'}});
+add(`<div class="pill"><span class="am num">+</span> أجزاء مجهرية من الثانية</div>`,540,545,58.9,60.75);
+
+/* ===== S7 · closing (60.7 – 70) ===== */
+add(svg(150,150,`<path d="M75 128 C 20 92 12 52 38 36 C 56 25 70 34 75 48 C 80 34 94 25 112 36 C 138 52 130 92 75 128 Z" fill="#fff" stroke="#B8860B" stroke-width="6"/>`),540,540,60.9,66.2,
+  {fn:(t,el)=>{el.style.transform+=` scale(${1+.08*Math.max(0,Math.sin(t*6))})`}});
+const quote=document.createElement('div');quote.className='o';quote.style.cssText='left:540px;top:150px;width:940px;text-align:center;font:900 82px/1.35 Cairo';
+quote.innerHTML=[['الزمن','ليس','ثابتاً...'],['بل','ينحني','تحت','أقدامنا']].map((l,i)=>`<div class="${i?'am':''}">${l.map(w=>`<span class="qw" style="display:inline-block">${w}</span>`).join(' ')}</div>`).join('');
+ov.appendChild(quote);
+items.push({el:quote,tin:67.0,tout:71,kind:'none',base:'translate(-50%,0)',fn:(t,el)=>{el.querySelectorAll('.qw').forEach((w,i)=>{const k=P(t,67.0+i*.18,.5,E.back);w.style.opacity=clamp(k*1.5);w.style.transform=`translateY(${(1-k)*40}px) scale(${.6+.4*k})`})}});
+ticks.push(67.0);
+add(`<div class="pill" style="font-size:38px">⏳ تمدّد الزمن الجاذبي</div>`,540,600,68.4,71);
+
+/* ---------- captions ---------- */
+const cap=document.getElementById('cap');
+SEGS.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='seg';
+  d.innerHTML=s.w.map(([w])=>{const c=w.startsWith('*')?'am':w.startsWith('_')?'tl':'';return `<span class="w ${c}">${w.replace(/^[*_]|[*_](?=[،؛:!.]*$)/g,'')}</span>`}).join(' ');
+  cap.appendChild(d);s.el=d;s.until=Math.min(SEGS[i+1]?SEGS[i+1].s-.05:99,s.e+1.4);
+});
+function capAt(t){
+  const left=t>=51.4&&t<54.95;
+  cap.style.cssText=left?'left:70px;top:760px;width:470px;font-size:60px;line-height:1.4;text-align:right':'left:85px;top:118px;width:910px;font-size:68px;line-height:1.42;text-align:center';
+  SEGS.forEach(s=>{
+    const on=t>=s.s-.15&&t<s.until;s.el.style.visibility=on?'visible':'hidden';if(!on)return;
+    const o=clamp((s.until-t)/.25);s.el.style.opacity=o;
+    s.el.querySelectorAll('.w').forEach((w,i)=>{const k=P(t,s.w[i][1]-.08,.35,E.back);w.style.opacity=clamp(k*1.8);w.style.transform=`translateY(${(1-k)*26}px) scale(${.7+.3*k})`});
+  });
+}
+
+/* ---------- render ---------- */
+function renderAt(t){drawBG(t);items.forEach(it=>upd(it,t));capAt(t)}
+window.renderAt=renderAt;
+
+/* ---------- player ---------- */
+const vo=document.getElementById('vo'),pp=document.getElementById('pp'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),ck=document.getElementById('ck');
+let T=0,playing=false,t0n=0,t0T=0,ac=null;
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function tick(){if(!ck.checked)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=1700;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)}
+function seek(t){T=clamp(t,0,T_END);t0T=T;t0n=performance.now();if(T<vo.duration){vo.currentTime=T;if(playing)vo.play()}else vo.pause();renderAt(T);ui()}
+function ui(){sc.value=T;tm.textContent=`${fmt(T)} / ${fmt(T_END)}`;pp.textContent=playing?'❚❚ Pause':'▶ Play'}
+function play(){if(T>=T_END)T=0;playing=true;seek(T)}
+function pause(){playing=false;vo.pause();ui()}
+pp.onclick=()=>playing?pause():play();
+document.getElementById('rp').onclick=()=>{playing=true;seek(0)};
+sc.oninput=()=>seek(+sc.value);
+function loop(now){
+  if(playing){let t=t0T+(now-t0n)/1000;
+    if(!vo.paused&&!vo.ended&&Math.abs(vo.currentTime-t)>.12){t=vo.currentTime;t0T=t;t0n=now}
+    ticks.forEach(k=>{if(T<k&&t>=k)tick()});
+    T=t;if(T>=T_END){T=T_END;pause()}renderAt(T);ui()}
+  requestAnimationFrame(loop)}
+function fit(){const s=Math.min(innerWidth/W,(innerHeight-60)/H);const st=document.getElementById('stage'),ho=document.getElementById('holder');st.style.transform=`scale(${s})`;ho.style.width=W*s+'px';ho.style.height=H*s+'px'}
+const isRender=location.search.includes('render');
+if(isRender){document.body.classList.add('render')}else{addEventListener('resize',fit);fit()}
+window.ready=false;
+Promise.all([...imgs.map(i=>i.decode()),document.fonts.ready]).then(()=>{
+  const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');
+  imgs.forEach((im,k)=>{bgCol[k]=[0,1,2,3].map(q=>{g.drawImage(im,(q%2)*PW+24,Math.floor(q/2)*PH+24,2,2,0,0,1,1);const d=g.getImageData(0,0,1,1).data;return `rgb(${d[0]},${d[1]},${d[2]})`})});
+  renderAt(0);window.ready=true;requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
