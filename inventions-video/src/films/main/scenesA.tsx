@@ -190,7 +190,7 @@ export const S1: React.FC = () => {
   const f = useCurrentFrame();
   const t = local('s1');
   const push = logMix(prog(f, -10, t.end), 1, 1.055);
-  const enter = pop(f, -4, 10, 0.75);
+  const enter = pop(f, 0, 10, 0.75);
   const windy = easeInOut(prog(f, t.accent, 30));
   const amp = 5 + 3 * windy;
   const ang = amp * Math.sin(f / (9 - 3 * windy)) * clamp(f / 12);
@@ -199,8 +199,8 @@ export const S1: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.white, overflow: 'hidden' }}>
       <AbsoluteFill style={{ transformOrigin: '540px 1150px', transform: `translateX(${-110 * gust}px) skewX(${6 * gust}deg) scale(${push})` }}>
-        <BigNum n={1} start={-6} x={-40} y={60} dx={-30 * prog(f, 0, t.end)} />
-        <div style={{ position: 'absolute', inset: 0, transform: `translate(${idle.x}px, ${idle.y + (1 - enter) * 260}px)` }}>
+        <BigNum n={1} start={0} x={-40} y={60} dx={-30 * prog(f, 0, t.end)} />
+        <div style={{ position: 'absolute', inset: 0, opacity: clamp(f / 4), transform: `translate(${idle.x}px, ${idle.y + (1 - enter) * 260}px)` }}>
           <Shot name="umbrella" s={1.2} x={-24} y={-56} hide>
             <Cut name="umbrella" clip={UMB_BASE} />
             <div style={{ position: 'absolute', inset: 0, transformOrigin: '483px 960px', transform: `rotate(${ang}deg)` }}>
@@ -319,14 +319,14 @@ export const S2: React.FC = () => {
 export const S3: React.FC = () => {
   const f = useCurrentFrame();
   const t = local('s3');
-  const enter = pop(f, -5, 10, 0.72);
+  const enter = pop(f, 0, 10, 0.72);
   const img = pop(f, 0, 11, 0.8);
   const push = logMix(easeInOut(prog(f, 18, t.end - 18)), 1, 1.13);
   const flips = [t.title + 8, t.sub - 6, t.accent + 4];
   return (
     <AbsoluteFill style={{ background: C.white, overflow: 'hidden' }}>
       <AbsoluteFill style={{ transformOrigin: '700px 1080px', transform: `scale(${push})` }}>
-        <BigNum n={3} start={-6} x={-30} y={420} size={900} dy={-30 * prog(f, 0, t.end)} />
+        <BigNum n={3} start={0} x={-30} y={420} size={900} dy={-30 * prog(f, 0, t.end)} />
         <div
           style={{
             position: 'absolute',
@@ -342,7 +342,7 @@ export const S3: React.FC = () => {
             boxShadow: `10px 14px 0 rgba(21,23,26,0.14)`,
             transformOrigin: '50% 100%',
             transform: `scale(${mix(enter, 0.82, 1)})`,
-            opacity: clamp((f + 5) / 3),
+            opacity: clamp(f / 4),
           }}
         >
           {/* the reading corner: a window and a shelf */}
@@ -424,7 +424,9 @@ const Lock: React.FC<{ f: number; start: number; close: number; x: number; y: nu
 export const S4: React.FC = () => {
   const f = useCurrentFrame();
   const t = local('s4');
-  const e = easeOut(prog(f, 0, 70));
+  const e = easeOut(prog(f, 0, 110));
+  const push = logMix(prog(f, 40, t.end - 40), 1, 1.07);
+  const lockBump = f > t.sub ? 1 + 0.012 * Math.exp(-(f - t.sub) / 6) * Math.cos((f - t.sub) * 0.8) : 1;
   const lines = easeInOut(prog(f, -2, 32));
   const fill = easeInOut(prog(f, 24, 30));
   const m = meta('cage');
@@ -432,9 +434,9 @@ export const S4: React.FC = () => {
   const hud = ['السقوط: 0%', 'الهروب: 0%', 'الراحة: ؟'];
   return (
     <AbsoluteFill style={{ background: C.white, overflow: 'hidden', perspective: 1600 }}>
-      <AbsoluteFill style={{ transformOrigin: '540px 1300px', transform: `translateY(${mix(e, -110, 0)}px) rotateX(${mix(e, 10, 0)}deg)` }}>
+      <AbsoluteFill style={{ transformOrigin: '540px 1300px', transform: `translateY(${mix(e, -110, 0)}px) rotateX(${mix(e, 10, 0)}deg) scale(${push})` }}>
         <BigNum n={4} start={-6} x={560} y={240} size={1000} dy={40 * prog(f, 0, t.end)} />
-        <div style={{ position: 'absolute', inset: 0, transform: `translate(${idle.x}px, ${idle.y}px)` }}>
+        <div style={{ position: 'absolute', inset: 0, transformOrigin: '540px 1700px', transform: `translate(${idle.x}px, ${idle.y}px) scale(${lockBump})` }}>
           <Shot name="cage" s={1.2} x={-24} y={-55} hide>
             <Cut name="cage" style={{ clipPath: `inset(${(1 - fill) * 100}% 0 0 0)` }} />
             <div style={{ position: 'absolute', inset: 0, clipPath: `inset(${(1 - lines) * 100}% 0 0 0)`, opacity: 1 - prog(f, 52, 12) }}>

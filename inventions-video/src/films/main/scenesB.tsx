@@ -49,7 +49,7 @@ export const S6: React.FC = () => {
             <Shot name="mirrors" s={1.2} x={-30} y={-56}>
               <MirrorLife f={f} clip={GLASS_L} x0={70} x1={232} y0={976} y1={1068} white={0} />
               <MirrorLife f={f} clip={GLASS_R} x0={743} x1={886} y0={994} y1={1100} white={white} />
-              <Svg w={941} h={1672}>
+              <Svg w={941} h={1672} style={{ opacity: 1 - white }}>
                 <Draw d="M 590 1026 L 800 1046" p={sight} stroke={C.teal} width={6} dash="14 10" />
                 {sight > 0.98 && <circle cx={812} cy={1047} r={14 * easeOut(prog(f, t.title + 34, 6))} fill="none" stroke={C.teal} strokeWidth={6} />}
               </Svg>

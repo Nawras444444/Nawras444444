@@ -107,8 +107,7 @@ export const Words: React.FC<{
         const marked = tok.tone !== 'ink';
         const lit = marked && (accentAt === undefined || f >= accentAt);
         const tone = lit ? tok.tone : 'ink';
-        const lift = marked && accentAt !== undefined ? pop(f, accentAt, 6) : 1;
-        const accentScale = marked && accentAt !== undefined && f >= accentAt ? 1 + 0.12 * (1 - clamp(lift)) + 0.0 : 1;
+        const accentScale = marked && accentAt !== undefined && f >= accentAt ? 1 + 0.14 * Math.exp(-(f - accentAt) / 5) : 1;
         if (mode === 'type') {
           // type-on: each word's letters appear in order; the full word reserves its space so nothing reflows
           const before = chars.slice(0, i).reduce((a, b) => a + b, 0);
@@ -127,6 +126,7 @@ export const Words: React.FC<{
             key={i}
             style={{
               display: 'inline-block',
+              willChange: 'transform',
               transformOrigin: '50% 85%',
               transform: `translateY(${(1 - p) * size * 0.4}px) scale(${mix(p, 0.3, 1) * accentScale})`,
               opacity: clamp((f - s) / 3),
