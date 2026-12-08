@@ -1,0 +1,22 @@
+{
+  "note": "Word timing map (seconds) measured from source video audio. Pass 1 = on-screen card times; pass 2/3 = 123 BPM beat grid (period 0.4878s). Audio cut at 45.2s (TikTok outro after).",
+  "pass1_slow": [
+    [0.10,"watashi"],[0.70,"atashi"],[1.13,"atai"],[1.67,"asshi"],[2.13,"watakushi"],[2.63,"atakushi"],
+    [3.10,"ore"],[3.53,"ora"],[4.13,"oresama"],[4.53,"boku"],[5.00,"bokuchan"],[5.40,"jibun"],
+    [5.90,"uchi"],[6.30,"ora"],[6.80,"oira"],[7.43,"washi"],[7.93,"ware"],[8.47,"wagahai"],
+    [8.97,"sesshou"],[9.33,"sessha"],[9.87,"soregashi"],[10.37,"wate"],[10.83,"ate"],[11.37,"wai"],
+    [11.77,"achiki"],[12.40,"warawa"],[12.83,"maro"],[13.37,"oidon"],[13.80,"kochira"],[14.27,"touhou"],
+    [14.80,"shousei"],[15.20,"temae"]
+  ],
+  "pass2_fast": {"start": 15.58, "period": 0.4878,
+    "words": ["watashi","atashi","atai","asshi","watakushi","atakushi","ore","ora","oresama","boku","bokuchan","jibun","uchi","ora","oira","washi","ware","wagahai","sesshou","sessha","soregashi","wate","ate","wai","achiki","warawa","maro","oidon","kochira","touhou","shousei","temae"]},
+  "pass3_repeat": [
+    [31.19,"watashi"],[31.68,"atashi"],[32.17,"atai"],[32.66,"asshi"],
+    [33.14,"watashi"],[33.63,"atashi"],[34.12,"atai"],[34.61,"asshi"],
+    [35.09,"watashi"],[35.58,"atashi"],[36.07,"atai"],[36.56,"asshi"],
+    [37.05,"watashi"],[37.53,"atashi"],[38.02,"atashi"],[38.51,"atashi"],[39.00,"atai"],[40.22,"asshi"],
+    [40.95,"watashi"],[41.44,"atashi"],[41.92,"atai"],[42.41,"asshi"],
+    [42.90,"watashi"],[43.39,"atashi"],[43.87,"atai"],[44.36,"asshi"],[44.85,"watashi_finale"]
+  ],
+  "end": 45.2
+}
