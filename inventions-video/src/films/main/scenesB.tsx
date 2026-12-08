@@ -340,11 +340,19 @@ export const Outro: React.FC = () => {
   const back = easeInOut(prog(f, 0, 16));
   const pull = 1;
   const blur = 0;
-  const wide = easeInOut(prog(f, t.follow - 6, 24));
-  const rx = mix(wide, 445, 520);
-  const ry = mix(wide, 690, 760);
+  const wide = easeInOut(prog(f, t.end1 - 8, 24));
+  const rx = 445;
+  const ry = 690;
   const spin = f * mix(wide, 0.011, 0.006);
-  const gone1 = easeInOut(prog(f, t.end1 - 2, 8));
+  // for the call to follow the ring opens into two arcs, above and below the words, each sticker to its nearest slot
+  const fw = t.end1 - 8;
+  const thW = (i: number) => (i / 10) * Math.PI * 2 + fw * 0.011;
+  const byHeight = ORDER.map((_, i) => i).sort((a, b) => Math.cos(thW(b)) - Math.cos(thW(a)));
+  const row = (ids: number[]) => ids.sort((a, b) => Math.sin(thW(a)) - Math.sin(thW(b)));
+  const SLOT: Record<number, { x: number; y: number; r: number }> = {};
+  row(byHeight.slice(0, 5)).forEach((i, k) => (SLOT[i] = { x: 540 + (k - 2) * 205, y: 318 + 22 * (k - 2) ** 2, r: (k - 2) * 5 }));
+  row(byHeight.slice(5)).forEach((i, k) => (SLOT[i] = { x: 540 + (k - 2) * 205, y: 1690 - 22 * (k - 2) ** 2, r: -(k - 2) * 5 }));
+  const gone1 = easeInOut(prog(f, t.end1 - 8, 8));
   const swap = easeInOut(prog(f, t.follow - 4, 6));
   const btn = pop(f, t.follow, 8);
   const pulse = (s: number) => (f > s ? 0.12 * Math.sin(clamp((f - s) / 10) * Math.PI) : 0);
@@ -366,8 +374,11 @@ export const Outro: React.FC = () => {
           const size = 236;
           const sx = 540 + rx * Math.sin(th) * p;
           const sy = 1010 - ry * Math.cos(th) * p;
-          const x = hero ? mix(back, 112, sx) : sx;
-          const y = hero ? mix(back, 1798, sy) : sy;
+          const bob = 7 * Math.sin(f / 15 + i * 1.3);
+          const x = mix(wide, hero ? mix(back, 112, sx) : sx, SLOT[i].x);
+          const y = mix(wide, hero ? mix(back, 1798, sy) : sy, SLOT[i].y + bob);
+          const rot = mix(wide, 8 * Math.sin(th) * (hero ? back : 1), SLOT[i].r);
+          const scale = mix(wide, (0.72 + 0.3 * near) * mix(clamp(p, 0, 1.1), 0.3, 1), 0.74);
           const grow = hero ? logScale(21.3, 1, back) : 1;
           return (
             <div
@@ -377,7 +388,7 @@ export const Outro: React.FC = () => {
                 left: 0,
                 top: 0,
                 zIndex: hero && back < 0.9 ? 15 : Math.round(near * 10),
-                transform: `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${8 * Math.sin(th) * (hero ? back : 1)}deg) scale(${grow * (0.72 + 0.3 * near) * mix(clamp(p, 0, 1.1), 0.3, 1)})`,
+                transform: `translate(${x - size / 2}px, ${y - size / 2}px) rotate(${rot}deg) scale(${grow * scale})`,
               }}
             >
               <Sticker name={name} n={i + 1} size={size} />
@@ -386,9 +397,9 @@ export const Outro: React.FC = () => {
         })}
         <div style={{ position: 'absolute', inset: 0, zIndex: 20, transform: idle.transform }}>
           {/* 1: the smartest invention? you. */}
-          <div style={{ position: 'absolute', top: 700, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - 0.4 * gone1})`, opacity: 1 - gone1 }}>
-            <Words text="الاختراع الأذكى؟" start={t.smart + 6} size={104} align="center" depth={5} width={900} />
-            <Words text="*أنت!*" start={t.you} size={320} align="center" depth={9} style={{ marginTop: -40 }} />
+          <div style={{ position: 'absolute', top: 770, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - 0.4 * gone1})`, opacity: 1 - gone1 }}>
+            <Words text="الاختراع الأذكى؟" start={t.smart + 6} size={82} align="center" depth={5} width={900} />
+            <Words text="*أنت!*" start={t.you} size={270} align="center" depth={9} style={{ marginTop: -30 }} />
           </div>
           {f >= t.you && f < t.end1 + 8 && (
             <Svg>
@@ -402,13 +413,13 @@ export const Outro: React.FC = () => {
           {/* 2: you reached the end */}
           {f >= t.end1 - 2 && (
             <div style={{ position: 'absolute', top: 760, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-              <Words text="وصلت *للنهاية؟*" start={t.end1} size={116} align="center" depth={5} width={940} />
+              <Words text="وصلت *للنهاية؟*" start={t.end1} size={108} align="center" depth={5} width={940} />
               <div style={{ opacity: 1 - swap, transform: `scale(${1 - 0.2 * swap})`, height: 92 }}>
                 <Words text="بدون جهاز يختصر الفيديو" start={t.noDevice} size={64} weight={700} gap={2} align="center" width={940} />
               </div>
               {f >= t.follow - 2 && (
                 <div style={{ marginTop: -92 }}>
-                  <Words text="تابع للمزيد من الاختراعات الغريبة" start={t.follow} size={64} weight={700} gap={2} align="center" width={940} />
+                  <Words text="تابع للمزيد من | الاختراعات الغريبة" start={t.follow} size={58} weight={700} gap={2} align="center" width={940} />
                 </div>
               )}
             </div>
@@ -449,8 +460,8 @@ export const Outro: React.FC = () => {
               <Hand x={mix(hand, 1250, 915) - tap} y={mix(hand, 1420, 1208)} s={1.05} rot={-36} />
             </Svg>
           )}
-          <div style={{ position: 'absolute', top: 1356, left: 220, right: 220 }}>
-            <Words text="الاختراع القادم: زر يتابع بدلًا منك… بس اضغط *متابعة* بنفسك!" start={t.follow + 28} size={46} weight={700} gap={2} align="center" />
+          <div style={{ position: 'absolute', top: 1318, left: 160, right: 160 }}>
+            <Words text="الاختراع القادم: | زر يتابع بدلًا منك… | بس اضغط *متابعة* بنفسك!" start={t.follow + 28} size={44} weight={700} gap={2} align="center" />
           </div>
         </div>
       </AbsoluteFill>
