@@ -5,7 +5,7 @@ const [,, mode, ...rest] = process.argv;
 const url = 'file://' + path.join(__dirname, 'index.html') + '?render';
 (async () => {
   const b = await chromium.launch();
-  const mk = async () => { const p = await b.newPage({viewport:{width:1080, height:1920}}); await p.goto(url); await p.waitForFunction('window.ready', null, {timeout:90000}); return p; };
+  const mk = async () => { const p = await b.newPage({viewport:{width:1080, height:1920}}); p.on('pageerror', e => console.error('pageerror:', e.message)); await p.goto(url); await p.waitForFunction('window.ready', null, {timeout:90000}); return p; };
   const shot = async (p, t, file) => { await p.evaluate(t => seek(t), t); await p.screenshot({path:file, type:'jpeg', quality:92}); };
   if (mode === 'stills') {
     const p = await mk(), dir = path.join(__dirname, 'stills'); fs.mkdirSync(dir, {recursive:true});

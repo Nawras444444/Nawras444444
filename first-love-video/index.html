@@ -6,7 +6,7 @@
 <title>لماذا نتذكر أول حب؟</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@900&family=Tajawal:wght@700;800&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@500;700;800&display=block" rel="stylesheet">
 <style>
 :root{--ink:#120A1E;--rose:#E11D48;--amber:#F59E0B;--plum:#7E22CE;--white:#FFFFFF}
 *{box-sizing:border-box}
@@ -18,42 +18,74 @@ html,body{margin:0;height:100%;background:#07040c;color:#fff;font-family:Tajawal
 .scene,.panel{visibility:hidden}
 .panel{background-size:202% 202%;background-repeat:no-repeat}
 .full{overflow:visible;pointer-events:none}
-/* caption: comic narration box */
+/* top scrim: keeps the text band legible over the art */
+#scrim{pointer-events:none;background:linear-gradient(180deg,rgba(18,10,30,.94) 0%,rgba(18,10,30,.84) 12%,rgba(18,10,30,.52) 24%,rgba(18,10,30,0) 36%)}
+/* chapter header bar with progress line */
+#hdr{position:absolute;left:60px;right:60px;top:150px;height:56px;border-radius:28px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);overflow:hidden;transform-origin:right center}
+#hdr .prog{position:absolute;right:0;bottom:0;height:5px;width:100%;background:linear-gradient(270deg,var(--rose),var(--amber));transform-origin:right center;transform:scaleX(0);box-shadow:0 0 12px var(--rose)}
+.chap{position:absolute;right:26px;top:0;height:100%;display:flex;align-items:center;gap:14px;font:800 27px/1 Tajawal,sans-serif;color:#fff;white-space:nowrap;visibility:hidden;direction:rtl}
+.chap b{font:900 27px/1 Cairo,sans-serif;color:var(--amber)}
+/* vertical side tag */
+.side{position:absolute;left:46px;top:290px;writing-mode:vertical-rl;padding:20px 9px;border:2.5px solid rgba(255,255,255,.8);border-radius:12px;font:800 30px/1 Tajawal,sans-serif;color:#fff;visibility:hidden;white-space:nowrap}
+.side i{font-style:normal;color:var(--amber)}
+/* captions: plain text, keywords on colour blocks */
 #caps{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
-.capwrap{position:absolute;left:0;top:200px;width:1080px}
-.cap{position:absolute;top:0;left:0;right:0;margin-inline:auto;width:fit-content;max-width:900px;visibility:hidden;
-  background:var(--white);color:var(--ink);border:6px solid var(--ink);border-radius:8px;box-shadow:12px 12px 0 var(--ink);
-  padding:20px 38px 24px;font:800 58px/1.42 Tajawal,sans-serif;text-align:center;direction:rtl}
-.cap .w{display:inline-block;opacity:0;margin:0 .13em}
-.cap .k{color:var(--rose)}.cap .k2{color:var(--plum)}
-.tag{position:absolute;top:-64px;left:0;right:0;margin-inline:auto;width:fit-content;visibility:hidden;z-index:2;display:flex;align-items:center;gap:14px;
-  background:var(--rose);color:#fff;border:5px solid var(--ink);border-radius:10px;box-shadow:7px 7px 0 var(--ink);padding:4px 26px 8px 16px;font:900 46px/1.25 Cairo,sans-serif}
-.tag b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--amber);color:var(--ink);border:4px solid var(--ink);font:900 36px/1 Cairo,sans-serif}
-/* closing quote */
-#quote{position:absolute;left:70px;right:70px;top:96px;text-align:center;font:900 82px/1.32 Cairo,sans-serif;color:#fff;direction:rtl;
-  text-shadow:-5px -5px 0 var(--ink),5px -5px 0 var(--ink),-5px 5px 0 var(--ink),5px 5px 0 var(--ink),0 6px 0 var(--ink),0 -6px 0 var(--ink),6px 0 0 var(--ink),-6px 0 0 var(--ink),12px 14px 0 rgba(18,10,30,.85)}
-#quote .w{display:inline-block;opacity:0;margin:0 .1em}#quote .k{color:var(--rose)}#quote .k2{color:var(--amber)}
+.cap{position:absolute;right:70px;width:860px;top:262px;visibility:hidden;direction:rtl;text-align:right;color:#fff;font:700 46px/1.66 Tajawal,sans-serif;text-shadow:0 2px 14px rgba(10,5,18,.75)}
+.cap.big{left:70px;right:70px;width:auto;top:270px;text-align:center;font-size:62px;line-height:1.6}
+.w{display:inline-block;opacity:0}
+.hl{position:relative;display:inline-block;padding:0 .24em;margin:0 .04em;font:900 60px/1.28 Cairo,sans-serif;text-shadow:none;vertical-align:baseline}
+.big .hl{font-size:84px}
+.hl .bg{position:absolute;left:0;right:0;top:.1em;bottom:.02em;border-radius:6px;transform-origin:right center;transform:scaleX(0)}
+.hl .w{position:relative}
+.hl.r{color:#fff}.hl.r .bg{background:var(--rose);box-shadow:0 10px 30px rgba(225,29,72,.45)}
+.hl.a{color:var(--ink)}.hl.a .bg{background:var(--amber);box-shadow:0 10px 30px rgba(245,158,11,.4)}
+.hl.wt{color:var(--ink)}.hl.wt .bg{background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.caret{position:absolute;left:0;top:0;width:5px;height:58px;border-radius:3px;background:var(--rose);box-shadow:0 0 12px var(--rose)}
+/* reason tag: number box + rose block */
+.tag{position:absolute;right:70px;top:252px;display:flex;align-items:center;gap:16px;direction:rtl;visibility:hidden}
+.tag b{display:grid;place-items:center;height:78px;padding:0 18px 4px;border-radius:10px;background:var(--amber);color:var(--ink);font:900 50px/1 Cairo,sans-serif}
+.tag .hl{font-size:56px}
 /* motion-graphics parts */
 .mg{position:absolute;visibility:hidden}
-.glass{background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);border:5px solid var(--ink);box-shadow:9px 9px 0 var(--ink);border-radius:20px}
-.obs{background:linear-gradient(160deg,#2a1a3d,#120A1E 60%);color:#fff;border:5px solid var(--plum);box-shadow:9px 9px 0 rgba(0,0,0,.65),0 0 40px rgba(126,34,206,.45);border-radius:20px}
-.card{display:flex;align-items:center;gap:18px;padding:16px 26px 18px 30px;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
-.card svg{width:74px;height:74px;flex:none}
-.pill{padding:8px 30px 12px;border-radius:999px;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
-.lbl{font:800 40px/1.2 Tajawal,sans-serif;color:var(--ink);white-space:nowrap}
+.glass{background:rgba(18,10,30,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;border:1.5px solid rgba(255,255,255,.18);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.obs{background:rgba(18,10,30,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;border:2px solid rgba(225,29,72,.75);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 34px rgba(225,29,72,.35)}
+.card{display:flex;align-items:center;gap:18px;padding:16px 28px 18px 30px;font:800 48px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
+.card svg{width:66px;height:66px;flex:none}
+.st{position:absolute;left:14px;right:14px;top:50%;height:7px;margin-top:-3px;border-radius:4px;background:var(--amber);transform-origin:right center;transform:scaleX(0);box-shadow:0 0 0 3px rgba(18,10,30,.85)}
+.pill{padding:8px 30px 12px;border-radius:999px;font:800 44px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
+.lbl{font:800 38px/1.2 Tajawal,sans-serif;color:#fff;white-space:nowrap}
+.note{position:relative;display:flex;align-items:center;gap:18px;padding:14px 24px;direction:rtl;visibility:hidden}
+.note i{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--rose);color:#fff;font:900 30px/1 Cairo,sans-serif;font-style:normal}
+.note b{display:block;font:800 36px/1.2 Tajawal,sans-serif}.note small{display:block;font:700 27px/1.3 Tajawal,sans-serif;color:var(--amber)}
+.list{padding:12px 0;direction:rtl}
+.li{display:flex;align-items:center;gap:18px;padding:10px 30px;font:800 38px/1.25 Tajawal,sans-serif;opacity:.36;white-space:nowrap}
+.li b{font:900 30px/1 Cairo,sans-serif;color:var(--amber)}
+.list .mark{position:absolute;right:-3px;top:0;width:7px;border-radius:4px;background:var(--rose);box-shadow:0 0 14px var(--rose)}
+.chips{position:absolute;display:flex;align-items:center;gap:18px;direction:rtl;white-space:nowrap}
+.chip{position:relative;display:inline-block;padding:8px 26px 14px;border-radius:12px;font:900 50px/1.2 Cairo,sans-serif;visibility:hidden}
+.chip.wt{background:#fff;color:var(--ink)}.chip.r{background:var(--rose);color:#fff}.chip.a{background:var(--amber);color:var(--ink)}
+.chip .st{left:-12px;right:-12px;height:9px;margin-top:-4px;transform:rotate(-5deg) scaleX(0)}
+.tog{display:flex;align-items:center;gap:24px;padding:16px 22px 16px 32px;direction:rtl;font:800 44px/1.2 Tajawal,sans-serif;white-space:nowrap}
+.sw{position:relative;flex:none;width:150px;height:78px;border-radius:39px;background:rgba(255,255,255,.2)}
+.sw i{position:absolute;right:9px;top:9px;width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hud{position:absolute;visibility:hidden}
+.hud .cn{position:absolute;width:96px;height:96px;border:0 solid rgba(255,255,255,.92)}
+.hud .rec{position:absolute;left:36px;top:34px;display:flex;align-items:center;gap:12px;font:700 30px/1 ui-monospace,Menlo,monospace;color:#fff;direction:ltr;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.hud .rec i{width:20px;height:20px;border-radius:50%;background:var(--rose);box-shadow:0 0 10px var(--rose)}
+.hud .meta{position:absolute;right:36px;bottom:34px;font:700 26px/1 ui-monospace,Menlo,monospace;color:rgba(255,255,255,.85);direction:ltr;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .cube{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.cube i{position:absolute;left:0;top:0;display:grid;place-items:center;border:6px solid var(--ink);font:900 120px/1 Cairo,sans-serif;font-style:normal;color:#fff;
-  text-shadow:4px 4px 0 var(--ink);backface-visibility:visible}
-.emblem{width:500px;height:300px;border-radius:26px;border:7px solid var(--ink);box-shadow:14px 14px 0 var(--ink),0 0 70px rgba(245,158,11,.55);overflow:hidden;
+.cube i{position:absolute;left:0;top:0;display:grid;place-items:center;border:3px solid rgba(255,255,255,.55);font:900 120px/1 Cairo,sans-serif;font-style:normal;color:#fff;
+  text-shadow:0 4px 18px rgba(0,0,0,.35);backface-visibility:visible}
+.emblem{width:500px;height:300px;border-radius:26px;border:3px solid rgba(255,255,255,.6);box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 70px rgba(245,158,11,.5);overflow:hidden;
   background:linear-gradient(135deg,#B45309 0%,#F59E0B 30%,#FDE68A 50%,#F59E0B 70%,#B45309 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
 .emblem span{font:900 92px/1.05 Cairo,sans-serif}
 .emblem .shine{position:absolute;top:-40px;bottom:-40px;width:120px;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg)}
-.capsule{padding:14px 40px 18px;border-radius:999px;background:var(--ink);border:4px solid var(--amber);color:#fff;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl;
-  box-shadow:0 0 0 6px rgba(18,10,30,.6),0 0 46px rgba(245,158,11,.45)}
+.capsule{padding:14px 40px 18px;border-radius:999px;background:rgba(18,10,30,.8);border:2px solid var(--amber);color:#fff;font:800 48px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl;
+  box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 46px rgba(245,158,11,.4)}
 .capsule .dot{color:var(--rose);display:inline-block}
 .capsule .sl{color:var(--amber)}
 /* frame finish */
-#wipe{position:absolute;top:-10px;left:0;width:2200px;height:1940px;background:var(--ink);transform:translateX(1500px) skewX(-12deg);border-left:22px solid var(--rose);box-shadow:-34px 0 0 var(--amber)}
+#wipe{position:absolute;top:-10px;left:0;width:2200px;height:1940px;background:var(--ink);transform:translateX(1500px) skewX(-8deg);border-left:18px solid var(--rose);box-shadow:-30px 0 0 var(--amber),-60px 0 80px rgba(225,29,72,.35)}
 #fx{pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,5,18,.55) 100%)}
 #grain{pointer-events:none;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
 /* player UI */
@@ -68,7 +100,8 @@ html,body{margin:0;height:100%;background:#07040c;color:#fff;font-family:Tajawal
 <body>
 <div id="wrap"><div id="stage">
   <div id="scenes" class="abs"></div>
-  <div id="caps"><div id="quote" aria-hidden="true"></div></div>
+  <div id="scrim" class="abs"></div>
+  <div id="caps" aria-hidden="true"><div id="hdr"><i class="prog"></i></div></div>
   <div id="wipe"></div>
   <div id="fx" class="abs"></div>
   <div id="grain" class="abs"></div>
@@ -89,51 +122,52 @@ const TIMING = {"dur": 94.98, "scenes": [[["هل", 0.0, 0], ["لاحظت", 0.2, 
 const DUR = 98.5;
 const ROSE='#E11D48', AMBER='#F59E0B', PLUM='#7E22CE', INK='#120A1E';
 const POS = ['0% 0%','100% 0%','0% 100%','100% 100%'];
-// keyword colours in captions (k = rose, k2 = plum)
-const K1 = new Set('حب المشاعر القوية الهوية الأوائل تقوّي المؤلمة أنعم نافذة بناؤها الوضوح الدقة مختص تفهم نعيد كتابته تثبّت'.split(' '));
-const K2 = new Set('سنوات الأسبوع الماضي مهم المراهقة العلماء يناقشون الحلوة للتحديث نقاش كتسجيل واضحة دقيقة نفسي ذكرياتك استعدناه صدفة'.split(' '));
-const NUM = {'الأول':'١','الثاني':'٢','الثالث':'٣','الرابع':'٤','الخامس':'٥','السادس':'٦'};
+const NUM = {'الأول':1,'الثاني':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6};
 
-// ---------- scene config: caption box top per panel, motion graphics per panel ----------
-// cap: y of the caption box per panel (or {y,x,w}); mg: {p:panel, at:seconds after panel start | word:word index, type, ...}
+// ---------- scene config ----------
+// ch: chapter title in the header bar; side: vertical side tag; hl: keyword phrases on colour blocks (r rose, a amber, wt white)
+// mg: motion graphics {p:panel, at:seconds after panel start | word:word index, type, ...}
 const SC = [
- {img:'img/01.png', cap:[200,200,200,200], mg:[
+ {img:'img/01.png', ch:'سؤال الذاكرة', side:'ملف <i>أول حب</i>', hl:'أول حب:r|سنوات:a|الأسبوع الماضي:wt|ليس صدفة:r', mg:[
    {p:1, at:.1, type:'arc', d:'M150 1090 Q 480 470 840 1020', pill:{x:480, y:690, text:'سنوات'}},
-   {p:2, at:.5, type:'days', x:600, y:1240, w:430, label:'الأسبوع الماضي'},
+   {p:2, at:.4, type:'notes', x:560, y:1130, w:450, items:[['موعد الثلاثاء','نُسي'],['رسالة صديق','نُسيت'],['اسم الكتاب','نُسي']]},
    {p:3, at:0, type:'glow', x:893, y:1077, r:190, color:AMBER}]},
- {img:'img/02.png', cap:[200,200,1180,{y:200,x:30,w:810}], mg:[
+ {img:'img/02.png', ch:'المشاعر والهوية', side:'علم <i>الذاكرة</i>', hl:'المشاعر القوية:r|مهم:a|المراهقة:a|بناء الهوية:r|بتفاصيل أكثر:wt', mg:[
    {p:0, at:.2, type:'pulse', x:850, y:690, r0:70, r1:270, color:ROSE, n:3, gap:.42},
    {p:1, at:0, type:'glow', x:770, y:920, r:200, color:AMBER},
-   {p:3, at:.2, type:'timeline', x:905, y0:160, y1:1018, hi:578, pill:{x:660, y:578, text:'من ١٠ إلى ٣٠ سنة'}},
-   {p:3, word:22, type:'ring', x:300, y:800, r:150, to:.86, label:'تفاصيل<br>أكثر'}]},
- {img:'img/03.png', cap:[200,200,150,600], mg:[
+   {p:3, at:.2, type:'timeline', x:905, y0:560, y1:1018, hi:778, pill:{x:660, y:778, text:'من ١٠ إلى ٣٠ سنة'}},
+   {p:3, word:22, type:'ring', x:300, y:900, r:150, to:.86, label:'تفاصيل<br>أكثر'}]},
+ {img:'img/03.png', ch:'الجديد والتكرار', side:'<i>الأوائل</i>', hl:'الأشياء الجديدة:r|الأوائل:a|يناقشون:wt|تروي القصة:a|تقوّي:r', mg:[
    {p:0, word:8, type:'push', x:790, y:1080, s:1.17, dur:1.3},
-   {p:1, at:.25, type:'cube', x:330, y:720, size:220, faces:['١','؟','١','؟','',''] },
-   {p:2, word:24, type:'card', style:'glass', x:925, y:530, text:'تروي', mark:'check'},
+   {p:1, at:.25, type:'cube', x:330, y:760, size:220, faces:['١','؟','١','؟','',''] },
+   {p:2, word:24, type:'card', style:'glass', x:540, y:700, text:'تروي', mark:'check'},
    {p:3, at:.25, type:'card', style:'glass', x:880, y:1030, text:'تستعيد', mark:'check'}]},
- {img:'img/04.png', cap:[200,200,200,200], mg:[
-   {p:0, at:.6, type:'bars', x:560, y:770, w:470, rows:[['مؤلم',ROSE,.12,1.6],['حلو',AMBER,.78,3.2]]},
+ {img:'img/04.png', ch:'الزمن يُلطّف', side:'<i>الزمن</i>', hl:'المؤلمة:r|الحلوة:a|أنعم:wt|نافذة قصيرة للتحديث:r|موضع نقاش:wt', mg:[
+   {p:0, at:.6, type:'bars', x:560, y:800, w:470, rows:[['مؤلم',ROSE,.12,1.6],['حلو',AMBER,.78,3.2]]},
    {p:1, at:0, type:'glow', x:562, y:696, r:330, color:ROSE},
-   {p:3, at:.1, type:'aperture', x:540, y:560, r:135}]},
- {img:'img/05.png', cap:[200,200,150,200], mg:[
+   {p:3, at:.1, type:'aperture', x:680, y:1140, r:150}]},
+ {img:'img/05.png', ch:'إعادة البناء', side:'ليست <i>تسجيلًا</i>', hl:'كتسجيل:a|تُعاد بناؤها:r|كل مرة:wt', mg:[
    {p:0, at:.1, type:'laser', lines:[[418,568,847,800],[476,824,847,800],[592,1044,847,800]]},
    {p:0, at:.6, type:'pulse', x:847, y:800, r0:40, r1:230, color:AMBER, n:2, gap:.5},
+   {p:1, at:0, type:'hud', x:80, y:600, w:920, h:900},
    {p:1, at:0, type:'pulse', x:493, y:545, r0:90, r1:340, color:AMBER, n:3, gap:.45}]},
- {img:'img/06.png', cap:[200,200,200,120], mg:[
-   {p:1, at:.2, type:'card', style:'glass', x:330, y:575, text:'واضحة', mark:'check'},
-   {p:2, at:.15, type:'card', style:'obs', x:740, y:545, text:'دقيقة دائما', mark:'cross'}]},
- {img:'img/07.png', cap:[200,200,1150,150], mg:[
+ {img:'img/06.png', ch:'الوضوح والدقة', side:'وضوح <i>≠</i> دقة', hl:'واضحة جدا:a|دقيقة تماما:wt|الوضوح:r|الدقة:a', mg:[
+   {p:1, at:.2, type:'card', style:'glass', x:330, y:600, text:'واضحة', mark:'check'},
+   {p:2, at:.15, type:'card', style:'obs', x:740, y:580, text:'دقيقة دائما', mark:'cross', strike:.9}]},
+ {img:'img/07.png', ch:'خطوة مفيدة', side:'دعم <i>نفسي</i>', hl:'تثقل عليك:wt|مختص نفسي:r|خطوة مفيدة:a|حكم قاطع:wt', mg:[
    {p:0, at:0, type:'glow', x:626, y:574, r:200, color:ROSE},
-   {p:2, at:0, type:'track', x:470, y:395, w:590, h:200, labels:['ثقل','حديث','خطوة']},
+   {p:2, at:0, type:'list', x:575, y:480, w:445, step:.45, items:['ثقل الذكرى','حديث مع مختص','خطوة مفيدة']},
    {p:3, at:0, type:'glow', x:534, y:566, r:170, color:AMBER}]},
  // image 8 was not supplied: fallback panels from images 4 and 5 until img/08.png exists
  {img:'img/08.png', fallback:[['img/04.png',POS[0]],['img/05.png',POS[3]],['img/04.png',POS[1]],['img/05.png',POS[1]]],
-  cap:[200,200,200,200], mg:[
-   {p:2, at:.1, type:'drum', x:562, y:696}]},
- {img:'img/09.png', quote:true, mg:[
+  ch:'افهم فقط', side:'بلا <i>تصحيح</i>', hl:'لست مطالبا:wt|بتصحيح ذكرياتك:r|كلها:a|تفهم كيف تعمل:a', mg:[
+   {p:1, at:.15, type:'chips', x:540, y:975, items:[['تصحيح كل الذكريات','wt']], strike:.8},
+   {p:2, at:.1, type:'drum', x:562, y:696},
+   {p:3, at:.2, type:'toggle', x:330, y:900, label:'أن تفهم'}]},
+ {img:'img/09.png', one:true, big:true, ch:'الخلاصة', hl:'أول حب:r|نعيد كتابته:a|استعدناه:wt', mg:[
    {p:1, at:0, type:'glow', x:465, y:548, r:170, color:AMBER},
-   {p:3, at:.15, type:'emblem', x:540, y:640},
-   {p:3, at:1.0, type:'capsule', x:540, y:930}]},
+   {p:3, at:.15, type:'emblem', x:540, y:860},
+   {p:3, at:1.0, type:'capsule', x:540, y:1150}]},
 ];
 
 // ---------- build ----------
@@ -185,64 +219,103 @@ function buildScenes(){
   });
 }
 
+// header bar (chapter number + title + progress line) and the vertical side tag
+function buildChrome(){
+  const hdr = $('#hdr'), prog = hdr.querySelector('.prog'), caps = $('#caps');
+  tl.fromTo(hdr, {scaleX:0, opacity:0}, {scaleX:1, opacity:1, duration:.7, ease:'expo.out', immediateRender:true}, 0);
+  SC.forEach((s,i) => {
+    const c = el(hdr, `<div class="chap"><b dir="ltr">/ ${String(i+1).padStart(2,'0')}</b><span>${s.ch}</span></div>`);
+    const t0 = s.start + (i ? .12 : .35), t1 = s.end - .22;
+    tl.fromTo(c, {autoAlpha:0, y:34}, {autoAlpha:1, y:0, duration:.45, ease:'power3.out', immediateRender:false}, t0);
+    if (i < SC.length-1) tl.fromTo(c, {autoAlpha:1, y:0}, {autoAlpha:0, y:-34, duration:.3, ease:'power2.in', immediateRender:false}, t1);
+    tl.fromTo(prog, {scaleX:0}, {scaleX:1, duration:s.end - s.start, ease:'none', immediateRender:false}, s.start);
+    if (!s.side) return;
+    const sd = el(caps, `<div class="side">${s.side}</div>`);
+    tl.fromTo(sd, {autoAlpha:0, clipPath:'inset(0% 0% 100% 0%)'}, {autoAlpha:1, clipPath:'inset(0% 0% 0% 0%)', duration:.6, ease:'power3.inOut', immediateRender:false}, s.start + .45);
+    if (i < SC.length-1) tl.fromTo(sd, {autoAlpha:1, x:0}, {autoAlpha:0, x:-30, duration:.3, ease:'power2.in', immediateRender:false}, t1);
+  });
+}
+
+// offset of n inside box (offsets ignore the stage scale)
+const rel = (n, box) => { let x = 0, y = 0; while (n && n !== box) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {x, y}; };
+
 function buildCaptions(){
   const caps = $('#caps');
   SC.forEach((s,i) => {
-    if (s.quote) return buildQuote(s);
-    const wrap = el(caps, `<div class="capwrap"></div>`);
-    const place = j => { const c = s.cap[j]; return typeof c === 'number' ? {y:c, x:0, w:1080} : {x:0, w:1080, ...c}; };
-    s.ps.forEach((t,j) => { const c = place(j); tl.set(wrap, {y:c.y - 200, x:c.x, width:c.w}, t); });
-    gsap.set(wrap, {y:place(0).y - 200});
-    // chunks: tag words ("السبب X:") become a chip; break on punctuation, 6 words max
-    const chunks = []; let cur = null, tag = null; const tags = [];
-    s.words.forEach((w,k) => {
-      const nx = s.words[k+1];
-      if (w[0] === 'السبب' && nx && nx[0].endsWith(':')) { tag = {n:NUM[clean(nx[0])], text:'السبب ' + clean(nx[0]), t:w[1]}; tags.push(tag); cur = null; return; }
-      if (tag && w === s.words[s.words.indexOf(s.words.find(x => x[1] === tag.t)) + 1] && w[0].endsWith(':')) return;
-      if (!cur) { cur = {words:[], t:w[1]}; chunks.push(cur); }
-      cur.words.push(w);
-      if (/[،.؟:]$/.test(w[0]) || cur.words.length >= 6) cur = null;
+    const W = s.words.map(w => ({w:w[0].replace(/"/g,''), t:w[1], c:clean(w[0])}));
+    // "السبب X:" becomes a numbered tag, not caption text
+    const tags = [];
+    W.forEach((w,k) => { if (w.c === 'السبب' && W[k+1] && W[k+1].w.endsWith(':')) { tags.push({t:w.t, ord:W[k+1].c}); w.skip = W[k+1].skip = true; } });
+    // keyword phrases: first unclaimed match of each, in order
+    (s.hl || '').split('|').forEach((h,g) => {
+      const [ph, col] = h.split(':'), pw = ph.split(' ').map(clean);
+      for (let k = 0; k + pw.length <= W.length; k++)
+        if (!W[k].g && !W[k].skip && pw.every((x,j) => W[k+j].c === x)) { pw.forEach((_,j) => Object.assign(W[k+j], {g:g+1, col})); break; }
     });
+    // chunks: one sentence at a time; break on . ؟ : , on ، after 5+ words, or at 14 words; never inside a keyword phrase
+    const chunks = []; let cur = null;
+    W.forEach((w,k) => {
+      if (w.skip) { cur = null; return; }
+      if (!cur) { cur = {words:[], t:w.t}; chunks.push(cur); }
+      cur.words.push(w);
+      const n = cur.words.length, inGroup = w.g && W[k+1] && W[k+1].g === w.g;
+      if (!s.one && !inGroup && (/[.؟:]$/.test(w.w) || (/،$/.test(w.w) && n >= 5) || n >= 14)) cur = null;
+    });
+    const top = tags.length ? 356 : 262;
     chunks.forEach((c,k) => {
-      const box = el(wrap, `<div class="cap">${c.words.map(w => { const b = clean(w[0]); return `<span class="w${K1.has(b)?' k':K2.has(b)?' k2':''}">${w[0].replace(/"/g,'')}</span>`; }).join(' ')}</div>`);
-      const t0 = c.t - .1, t1 = k < chunks.length-1 ? chunks[k+1].t - .1 : s.end + .05;
-      const sps = [...box.children], H = box.offsetHeight, lh = sps[0].offsetHeight;
-      const tops = [...new Set(sps.map(x => x.offsetTop))].sort((a,b) => a - b), line = x => tops.indexOf(x.offsetTop);
-      const clip = n => {   // RTL: reveal the box from the right, line by line
-        const L = line(sps[n]), b = L < tops.length - 1 ? H - (tops[L] + lh) - 22 : -40;
-        const last0 = L > 0 || !sps[n+1] || line(sps[n+1]) > 0;
-        const left = last0 ? -40 : Math.min(...sps.slice(0, n+1).map(x => x.offsetLeft)) - 26;
-        return `inset(-40px -40px ${b}px ${left}px)`;
-      };
-      tl.fromTo(box, {autoAlpha:0, scale:.86, rotation:-2.5, clipPath:clip(0)}, {autoAlpha:1, scale:1, rotation:-1, clipPath:clip(0), duration:.32, ease:'back.out(2.4)', immediateRender:false}, t0);
-      tl.set(box, {autoAlpha:0}, t1);
+      let html = '';
+      c.words.forEach((w,n) => {
+        const prev = c.words[n-1], next = c.words[n+1];
+        if (w.g && !(prev && prev.g === w.g)) html += `<span class="hl ${w.col}"><i class="bg"></i>`;
+        html += `<span class="w">${w.w}</span>`;
+        if (w.g && !(next && next.g === w.g)) html += '</span>';
+        html += ' ';
+      });
+      const box = el(caps, `<div class="cap${s.big ? ' big' : ''}" style="${s.big ? '' : `top:${top}px`}">${html}<i class="caret"></i></div>`);
+      const sps = [...box.querySelectorAll('.w')], caret = box.querySelector('.caret');
+      const t0 = Math.max(0, c.t - .12), last = k === chunks.length-1, t1 = last ? s.end + .05 : chunks[k+1].t - .12;
+      tl.set(box, {visibility:'visible'}, t0);
+      if (!(last && i === SC.length-1)) {
+        tl.fromTo(box, {opacity:1, y:0, filter:'blur(0px)'}, {opacity:0, y:-20, filter:'blur(8px)', duration:.26, ease:'power2.in', immediateRender:false}, t1 - .26);
+        tl.set(box, {visibility:'hidden'}, t1);
+      }
+      const tw = sps.map((sp,n) => Math.max(c.words[n].t - .05, t0 + .02));
       sps.forEach((sp,n) => {
-        const tw = Math.max(c.words[n][1] - .04, t0 + .02);
-        tl.fromTo(sp, {opacity:0, y:26, scale:.7}, {opacity:1, y:0, scale:1, duration:.3, ease:'back.out(2.2)', immediateRender:false}, tw);
-        if (n) tl.fromTo(box, {clipPath:clip(n-1)}, {clipPath:clip(n), duration:.24, ease:'power2.out', immediateRender:false}, tw - .03);
+        tl.fromTo(sp, {opacity:0, y:22, filter:'blur(10px)'}, {opacity:1, y:0, filter:'blur(0px)', duration:.42, ease:'power3.out', immediateRender:false}, tw[n]);
+        const r = rel(sp, box);   // caret sits at the word's left edge (RTL end)
+        const pos = {x:r.x - 14, y:r.y + (sp.offsetHeight - 58)/2};
+        if (!n) gsap.set(caret, pos); else tl.set(caret, pos, tw[n]);
+      });
+      // caret blinks while typing, gone shortly after the last word
+      const cEnd = Math.min(tw.at(-1) + .9, t1);
+      tl.set(caret, {visibility:'visible'}, t0); tl.set(caret, {visibility:'hidden'}, cEnd);
+      tl.fromTo(caret, {opacity:1}, {opacity:.15, duration:.28, ease:'steps(1)', repeat:Math.max(1, Math.floor((cEnd - t0)/.28)), yoyo:true, immediateRender:false}, t0);
+      box.querySelectorAll('.hl').forEach(h => {
+        const n = sps.indexOf(h.querySelector('.w')), th = Math.max(tw[n] - .06, t0);
+        tl.fromTo(h.querySelector('.bg'), {scaleX:0}, {scaleX:1, duration:.5, ease:'expo.out', immediateRender:false}, th);
+        tl.fromTo(h, {scale:.9}, {scale:1, duration:.55, ease:'back.out(2.2)', immediateRender:false}, th);
+        POPS.push(th);
       });
     });
     tags.forEach((g,k) => {
-      const chip = el(wrap, `<div class="tag"><b>${g.n}</b>${g.text}</div>`);
-      const t1 = k < tags.length-1 ? tags[k+1].t - .1 : s.end + .05;
-      tl.fromTo(chip, {autoAlpha:0, scale:.3, rotation:-12}, {autoAlpha:1, scale:1, rotation:2, duration:.5, ease:'back.out(2.6)', immediateRender:false}, g.t - .05);
-      tl.set(chip, {autoAlpha:0}, t1);
-      POPS.push(g.t - .05);
+      const chip = el(caps, `<div class="tag"><b dir="ltr">0${NUM[g.ord]}</b><span class="hl r"><i class="bg"></i><span class="w">السبب ${g.ord}</span></span></div>`);
+      const t0 = g.t - .08, last = k === tags.length-1, t1 = last ? s.end + .05 : tags[k+1].t - .1;
+      tl.set(chip, {visibility:'visible'}, t0);
+      tl.fromTo(chip.querySelector('b'), {scale:0, rotation:-90}, {scale:1, rotation:0, duration:.55, ease:'back.out(2)', immediateRender:false}, t0);
+      tl.fromTo(chip.querySelector('.bg'), {scaleX:0}, {scaleX:1, duration:.55, ease:'expo.out', immediateRender:false}, t0 + .12);
+      tl.fromTo(chip.querySelector('.w'), {opacity:0, x:40, filter:'blur(8px)'}, {opacity:1, x:0, filter:'blur(0px)', duration:.45, ease:'power3.out', immediateRender:false}, t0 + .2);
+      tl.fromTo(chip, {opacity:1, y:0}, {opacity:0, y:-20, duration:.25, ease:'power2.in', immediateRender:false}, t1 - .25);
+      tl.set(chip, {visibility:'hidden'}, t1);
+      POPS.push(t0);
     });
   });
 }
 
-function buildQuote(s){
-  const q = $('#quote');
-  q.innerHTML = s.words.map(w => { const b = clean(w[0]); return `<span class="w${b==='أول'||b==='حب'?' k':b==='نعيد'||b==='كتابته'?' k2':''}">${w[0]}</span>`; }).join(' ');
-  [...q.children].forEach((sp,n) => tl.fromTo(sp, {opacity:0, y:40, scale:.6}, {opacity:1, y:0, scale:1, duration:.4, ease:'back.out(2)', immediateRender:false}, s.words[n][1] - .05));
-}
-
 // ---------- motion-graphics arsenal ----------
-const pop = (n, T, extra={}) => { POPS.push(T); return tl.fromTo(n, {autoAlpha:0, scale:.3, rotation:-10}, {autoAlpha:1, scale:1, rotation:extra.rot ?? -2, duration:.55, ease:'back.out(2.2)', immediateRender:false}, T); };
+const pop = (n, T) => { POPS.push(T); return tl.fromTo(n, {autoAlpha:0, scale:.72, y:40, filter:'blur(10px)'}, {autoAlpha:1, scale:1, y:0, filter:'blur(0px)', duration:.6, ease:'back.out(1.7)', immediateRender:false}, T); };
 const markSVG = (kind) => kind === 'check'
-  ? `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="${AMBER}" stroke="${INK}" stroke-width="6"/><path class="mk" d="M22 41 L35 54 L59 28" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`
-  : `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="${ROSE}" stroke="#fff" stroke-width="5"/><path class="mk" d="M26 26 L54 54 M54 26 L26 54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+  ? `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="${AMBER}" /><path class="mk" d="M22 41 L35 54 L59 28" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`
+  : `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="${ROSE}"/><path class="mk" d="M26 26 L54 54 M54 26 L26 54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
 const centerAt = (n, x, y) => gsap.set(n, {left:x, top:y, xPercent:-50, yPercent:-50});
 const draw = (path, T, dur, ease='power2.inOut') => tl.fromTo(path, {strokeDashoffset:1}, {strokeDashoffset:0, duration:dur, ease, immediateRender:false}, T);
 
@@ -253,18 +326,11 @@ const MG = {
     const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><path d="${m.d}" stroke="#fff" stroke-width="40" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></mask></defs>
       <path class="ln" d="${m.d}" stroke="${AMBER}" stroke-width="10" fill="none" stroke-dasharray="28 22" stroke-linecap="round" mask="url(#${id})" style="filter:drop-shadow(0 0 12px ${AMBER})"/></svg>`);
     const [a,b] = m.d.match(/M\s*([\d.]+)\s+([\d.]+)|([\d.]+)\s+([\d.]+)$/g).map(s => s.replace('M','').trim().split(/\s+/).map(Number));
-    [a,b].forEach((p,k) => { const c = el(svg, `<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${ROSE}" stroke="${INK}" stroke-width="6"/>`); tl.fromTo(c, {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.4, ease:'back.out(3)', immediateRender:false}, T + k*1.1); });
+    [a,b].forEach((p,k) => { const c = el(svg, `<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${ROSE}" stroke="#fff" stroke-width="5"/>`); tl.fromTo(c, {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.4, ease:'back.out(3)', immediateRender:false}, T + k*1.1); });
     gsap.set(svg.querySelector('.ln'), {strokeDashoffset:0});
     draw(svg.querySelector('mask path'), T, 1.1);
     tl.to(svg.querySelector('.ln'), {strokeDashoffset:-200, duration:D, ease:'none'}, T);
-    if (m.pill) { const p = el(ov, `<div class="mg glass pill">◉ ${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + .7); }
-  },
-  // glass card with 7 day cells that dissolve one by one (forgetting)
-  days(m, ov, T){
-    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;padding:18px 22px 22px"><div class="lbl" style="text-align:center;margin-bottom:12px">${m.label}</div><div style="display:flex;gap:10px;justify-content:center">${'<i style="width:44px;height:58px;border-radius:9px;border:4px solid #120A1E;background:#E11D48;display:block"></i>'.repeat(7)}</div></div>`);
-    gsap.set(c, {left:m.x, top:m.y});
-    pop(c, T, {rot:2});
-    tl.to(c.querySelectorAll('i'), {opacity:.12, scale:.55, duration:.3, stagger:{each:.2, from:'end'}, ease:'power2.in'}, T + .7);
+    if (m.pill) { const p = el(ov, `<div class="mg glass pill"><span style="color:${AMBER}">◉</span> ${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + .7); }
   },
   // soft radial glow that breathes
   glow(m, ov, T, D){
@@ -289,9 +355,9 @@ const MG = {
     const w = el(ov, `<div class="mg" style="width:${S}px;height:${S}px"><svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><defs><linearGradient id="${id}"><stop offset="0" stop-color="${ROSE}"/><stop offset="1" stop-color="${AMBER}"/></linearGradient></defs>
       <circle cx="${S/2}" cy="${S/2}" r="${R}" fill="rgba(18,10,30,.72)" stroke="rgba(255,255,255,.18)" stroke-width="30"/>
       <circle class="fill" cx="${S/2}" cy="${S/2}" r="${R}" fill="none" stroke="url(#${id})" stroke-width="30" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 ${S/2} ${S/2})" style="filter:drop-shadow(0 0 12px ${AMBER})"/>
-      <circle cx="${S/2}" cy="${S/2}" r="${R+21}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${S/2}" cy="${S/2}" r="${R-21}" fill="none" stroke="${INK}" stroke-width="6"/></svg>
-      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 46px/1.15 Cairo,sans-serif;color:#fff;text-shadow:3px 3px 0 #120A1E">${m.label}</div></div>`);
-    centerAt(w, m.x, m.y); pop(w, T, {rot:0});
+      </svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 46px/1.15 Cairo,sans-serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)">${m.label}</div></div>`);
+    centerAt(w, m.x, m.y); pop(w, T);
     tl.fromTo(w.querySelector('.fill'), {strokeDashoffset:1}, {strokeDashoffset:1 - m.to, duration:1.6, ease:'power2.out', immediateRender:false}, T + .3);
   },
   // glow running along a drawn vertical timeline, a highlighted band and a label
@@ -299,12 +365,12 @@ const MG = {
     const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"><defs><linearGradient id="tb${uid}" x1="0" x2="1"><stop offset="0" stop-color="${AMBER}" stop-opacity="0"/><stop offset=".5" stop-color="${AMBER}" stop-opacity=".9"/><stop offset="1" stop-color="${AMBER}" stop-opacity="0"/></linearGradient></defs>
       <rect class="band" x="${m.x-170}" y="${m.hi-34}" width="340" height="68" fill="url(#tb${uid++})"/>
       <line class="tr" x1="${m.x}" y1="${m.y0}" x2="${m.x}" y2="${m.y1}" stroke="${AMBER}" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 14px ${AMBER})"/>
-      <circle class="dot" cx="${m.x}" cy="${m.hi}" r="30" fill="${AMBER}" stroke="${INK}" stroke-width="7"/></svg>`);
+      <circle class="dot" cx="${m.x}" cy="${m.hi}" r="30" fill="${AMBER}" stroke="#fff" stroke-width="6"/></svg>`);
     draw(svg.querySelector('.tr'), T, 1.0, 'power1.inOut');
     tl.fromTo(svg.querySelector('.band'), {opacity:0, scaleX:.2, transformOrigin:'50% 50%'}, {opacity:1, scaleX:1, duration:.5, ease:'power2.out', immediateRender:false}, T + .8);
     tl.fromTo(svg.querySelector('.dot'), {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.45, ease:'back.out(3)', immediateRender:false}, T + .8);
     tl.to(svg.querySelector('.band'), {opacity:.45, duration:.5, yoyo:true, repeat:Math.max(1, Math.floor((D-1.3)/.5)), ease:'sine.inOut'}, T + 1.3);
-    if (m.pill) { const p = el(ov, `<div class="mg obs pill" style="font-size:42px">${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + 1.0, {rot:0}); }
+    if (m.pill) { const p = el(ov, `<div class="mg glass pill" style="font-size:42px;border-color:rgba(245,158,11,.8)">${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + 1.0); }
   },
   // slow push-in on the panel
   push(m, ov, T, D, panel){
@@ -326,13 +392,14 @@ const MG = {
   // UI card (glass / obsidian) with a check or cross that draws in
   card(m, ov, T){
     const c = el(ov, `<div class="mg card ${m.style}">${markSVG(m.mark)}<span>${m.text}</span></div>`);
-    centerAt(c, m.x, m.y); pop(c, T, {rot:m.style === 'obs' ? 2 : -2});
+    centerAt(c, m.x, m.y); pop(c, T);
     draw(c.querySelector('.mk'), T + .35, .35, 'power2.out');
+    if (m.strike) { const st = el(c, `<s class="st" style="background:${ROSE}"></s>`); tl.fromTo(st, {scaleX:0}, {scaleX:1, duration:.4, ease:'power3.inOut', immediateRender:false}, T + m.strike); tl.to(c.querySelector('span'), {opacity:.55, duration:.3}, T + m.strike + .2); POPS.push(T + m.strike); }
   },
   // energy bars that drain at different speeds
   bars(m, ov, T){
-    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;padding:18px 24px 22px;display:grid;gap:14px">${m.rows.map(r => `<div style="display:flex;align-items:center;gap:14px"><span class="lbl" style="width:84px">${r[0]}</span><div style="flex:1;height:40px;border:4px solid #120A1E;border-radius:12px;background:rgba(18,10,30,.12);overflow:hidden"><div class="bf" style="height:100%;background:${r[1]};transform-origin:right center"></div></div></div>`).join('')}</div>`);
-    gsap.set(c, {left:m.x, top:m.y}); pop(c, T, {rot:1.5});
+    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;padding:18px 24px 22px;display:grid;gap:14px">${m.rows.map(r => `<div style="display:flex;align-items:center;gap:14px"><span class="lbl" style="width:84px">${r[0]}</span><div style="flex:1;height:34px;border-radius:17px;background:rgba(255,255,255,.14);overflow:hidden"><div class="bf" style="height:100%;background:${r[1]};transform-origin:right center"></div></div></div>`).join('')}</div>`);
+    gsap.set(c, {left:m.x, top:m.y}); pop(c, T);
     c.querySelectorAll('.bf').forEach((b,k) => tl.fromTo(b, {scaleX:1}, {scaleX:m.rows[k][2], duration:m.rows[k][3], ease:'power2.inOut', immediateRender:false}, T + .6));
   },
   // aperture HUD: iris opens then closes
@@ -340,7 +407,7 @@ const MG = {
     const R = m.r, S = R*2 + 120, c = S/2;
     const w = el(ov, `<div class="mg" style="width:${S}px;height:${S}px"><svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">
       <circle class="rot" cx="${c}" cy="${c}" r="${R+40}" fill="none" stroke="${AMBER}" stroke-width="6" stroke-dasharray="14 12" style="filter:drop-shadow(0 0 8px ${AMBER})"/>
-      <circle cx="${c}" cy="${c}" r="${R}" fill="rgba(18,10,30,.55)" stroke="${INK}" stroke-width="10"/><g class="bl"></g>
+      <circle cx="${c}" cy="${c}" r="${R}" fill="rgba(18,10,30,.55)"/><g class="bl"></g>
       <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${AMBER}" stroke-width="5"/></svg></div>`);
     centerAt(w, m.x, m.y);
     const g = w.querySelector('.bl'), st = {p:.12};
@@ -354,7 +421,7 @@ const MG = {
       g.innerHTML = out;
     };
     render();
-    pop(w, T, {rot:0});
+    pop(w, T);
     tl.to(w.querySelector('.rot'), {rotation:120, transformOrigin:'50% 50%', duration:D, ease:'none'}, T);
     tl.to(st, {p:.92, duration:1.1, ease:'power2.inOut', onUpdate:render}, T + .5);
     tl.to(st, {p:.12, duration:.9, ease:'power2.inOut', onUpdate:render}, T + Math.max(1.8, D - 1.1));
@@ -366,35 +433,74 @@ const MG = {
       const id = 'l' + (uid++), d = `M${L[0]} ${L[1]} L${L[2]} ${L[3]}`;
       el(svg, `<g><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><path d="${d}" stroke="#fff" stroke-width="30" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></mask>
         <path d="${d}" stroke="${AMBER}" stroke-width="8" stroke-dasharray="20 14" stroke-linecap="round" mask="url(#${id})" style="filter:drop-shadow(0 0 10px ${AMBER})"/>
-        <circle cx="${L[0]}" cy="${L[1]}" r="12" fill="${AMBER}" stroke="${INK}" stroke-width="4"/></g>`);
+        <circle cx="${L[0]}" cy="${L[1]}" r="12" fill="${AMBER}" stroke="#fff" stroke-width="3"/></g>`);
       draw(svg.querySelector(`#${id} path`), T + k*.25, .6);
       tl.fromTo(svg.lastChild.querySelector('circle'), {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.35, ease:'back.out(3)', immediateRender:false}, T + k*.25);
     });
   },
-  // progress track with three nodes that fills slowly
-  track(m, ov, T, D){
-    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;height:${m.h}px;padding:30px 50px 0"><div style="position:relative;height:60px">
-      <div style="position:absolute;top:24px;left:30px;right:30px;height:12px;background:rgba(18,10,30,.18);border-radius:6px"></div>
-      <div class="tf" style="position:absolute;top:24px;left:30px;right:30px;height:12px;background:${AMBER};border-radius:6px;transform-origin:right center;box-shadow:0 0 14px ${AMBER}"></div>
-      ${[0,1,2].map(k => `<b class="nd" style="position:absolute;top:0;right:${k*50}%;margin-right:${k===0?0:k===2?-60:-30}px;width:60px;height:60px;border-radius:50%;border:6px solid #120A1E;background:#fff"></b>`).join('')}</div>
-      <div style="display:flex;justify-content:space-between;margin-top:14px">${m.labels.map(l => `<span class="lbl" style="font-size:36px;width:120px;text-align:center;margin:0 -30px">${l}</span>`).join('')}</div></div>`);
-    gsap.set(c, {left:m.x, top:m.y}); pop(c, T, {rot:0});
-    const nd = c.querySelectorAll('.nd'), span = Math.max(1.2, D - .5);
-    tl.fromTo(c.querySelector('.tf'), {scaleX:0}, {scaleX:1, duration:span, ease:'none', immediateRender:false}, T + .3);
-    nd.forEach((n,k) => tl.to(n, {backgroundColor:AMBER, boxShadow:`0 0 26px ${AMBER}`, scale:1.15, duration:.3, ease:'back.out(3)'}, T + .3 + span*k/2));
+  // notification stack: rows slide in, then get struck through and dim (forgetting)
+  notes(m, ov, T){
+    const c = el(ov, `<div style="position:absolute;left:${m.x}px;top:${m.y}px;width:${m.w}px;display:grid;gap:14px">${m.items.map(it => `<div class="note glass"><i>!</i><div><b>${it[0]}</b><small>${it[1]}</small></div><s class="st"></s></div>`).join('')}</div>`);
+    [...c.children].forEach((r,k) => {
+      const t = T + k*.32;
+      tl.fromTo(r, {autoAlpha:0, x:-70, filter:'blur(8px)'}, {autoAlpha:1, x:0, filter:'blur(0px)', duration:.5, ease:'power3.out', immediateRender:false}, t);
+      POPS.push(t);
+      tl.fromTo(r.querySelector('.st'), {scaleX:0}, {scaleX:1, duration:.35, ease:'power2.inOut', immediateRender:false}, T + 1.5 + k*.28);
+      tl.to(r, {opacity:.4, duration:.4, ease:'power1.out'}, T + 1.7 + k*.28);
+    });
+  },
+  // numbered list: the active row lights up and a rose marker slides to it
+  list(m, ov, T){
+    const c = el(ov, `<div class="mg glass list" style="width:${m.w}px">${m.items.map((t,k) => `<div class="li"><b dir="ltr">0${k+1}</b><span>${t}</span></div>`).join('')}<i class="mark"></i></div>`);
+    gsap.set(c, {left:m.x, top:m.y}); pop(c, T);
+    const rows = [...c.querySelectorAll('.li')], mk = c.querySelector('.mark');
+    gsap.set(mk, {y:rows[0].offsetTop, height:rows[0].offsetHeight});
+    rows.forEach((r,k) => {
+      const t = T + .45 + k*m.step;
+      tl.to(r, {opacity:1, x:-10, duration:.3, ease:'power2.out'}, t);
+      if (k) { tl.to(rows[k-1], {opacity:.5, x:0, duration:.3}, t); tl.to(mk, {y:r.offsetTop, duration:.35, ease:'power3.inOut'}, t); }
+    });
+  },
+  // label chips; optional amber strike-through
+  chips(m, ov, T){
+    const c = el(ov, `<div class="chips">${m.items.map(it => `<span class="chip ${it[1]}">${it[0]}<s class="st"></s></span>`).join('')}</div>`);
+    centerAt(c, m.x, m.y);
+    [...c.children].forEach((ch,k) => pop(ch, T + k*.22));
+    if (m.strike) c.querySelectorAll('.st').forEach(st => { tl.fromTo(st, {scaleX:0, rotation:-5}, {scaleX:1, rotation:-5, duration:.4, ease:'power3.inOut', immediateRender:false}, T + m.strike); POPS.push(T + m.strike); });
+  },
+  // switch that flips on (RTL: knob travels left, track fills amber)
+  toggle(m, ov, T){
+    const c = el(ov, `<div class="mg glass tog"><span>${m.label}</span><div class="sw"><i></i></div></div>`);
+    centerAt(c, m.x, m.y); pop(c, T);
+    tl.to(c.querySelector('.sw'), {backgroundColor:AMBER, boxShadow:`0 0 26px ${AMBER}`, duration:.3, ease:'power2.out'}, T + .7);
+    tl.to(c.querySelector('.sw i'), {x:-72, duration:.4, ease:'back.out(2)'}, T + .7);
+    POPS.push(T + .7);
+  },
+  // camera HUD: corner brackets, blinking REC dot, running timecode
+  hud(m, ov, T, D){
+    const L = 6, cn = [['left','top'],['right','top'],['left','bottom'],['right','bottom']];
+    const c = el(ov, `<div class="hud" style="left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px">${cn.map(([a,b]) => `<i class="cn" style="${a}:0;${b}:0;border-${a}-width:${L}px;border-${b}-width:${L}px"></i>`).join('')}
+      <div class="rec"><i></i>REC <span>00:00:00:00</span></div><div class="meta">MEMORY · 24 FPS · 1:1</div></div>`);
+    tl.set(c, {visibility:'visible'}, T);
+    c.querySelectorAll('.cn').forEach((k,j) => tl.fromTo(k, {opacity:0, x:j%2 ? 60 : -60, y:j<2 ? -60 : 60}, {opacity:1, x:0, y:0, duration:.5, ease:'expo.out', immediateRender:false}, T));
+    tl.fromTo(c.querySelectorAll('.rec,.meta'), {opacity:0}, {opacity:1, duration:.3, stagger:.1, immediateRender:false}, T + .25);
+    tl.fromTo(c.querySelector('.rec i'), {opacity:1}, {opacity:.1, duration:.4, ease:'steps(1)', repeat:Math.max(1, Math.floor(D/.4)), yoyo:true, immediateRender:false}, T);
+    const tc = c.querySelector('.rec span'), st = {f:0};
+    tl.fromTo(st, {f:0}, {f:Math.round(D*24), duration:D, ease:'none', immediateRender:false, onUpdate:() => { const f = Math.round(st.f); tc.textContent = `00:00:${String(Math.floor(f/24)).padStart(2,'0')}:${String(f%24).padStart(2,'0')}`; }}, T);
+    POPS.push(T);
   },
   // drum counter with symbols (no numerals): rolls, lands, jumps
   drum(m, ov, T){
     const sy = ['◉','♥','✦','◉','♥','✦','◉','♥','✦','◉','♥','✓'], H = 150;
     const c = el(ov, `<div class="mg obs" style="width:200px;height:${H+30}px;padding:15px 0;overflow:hidden"><div style="height:${H}px;overflow:hidden;position:relative"><div class="strip">${sy.map((s,k) => `<div style="height:${H}px;display:grid;place-items:center;font:900 110px/1 Cairo,sans-serif;color:${s==='✓'?AMBER:s==='♥'?ROSE:'#fff'}">${s}</div>`).join('')}</div></div></div>`);
-    centerAt(c, m.x, m.y); pop(c, T, {rot:0});
+    centerAt(c, m.x, m.y); pop(c, T);
     tl.fromTo(c.querySelector('.strip'), {y:0}, {y:-(sy.length-1)*H, duration:1.4, ease:'power4.out', immediateRender:false}, T + .25);
     tl.to(c, {scale:1.18, duration:.16, yoyo:true, repeat:1, ease:'power2.out'}, T + 1.5);
     POPS.push(T + 1.5);
   },
   // gold emblem card, 3D tilt in
   emblem(m, ov, T, D){
-    const e = el(ov, `<div class="mg" style="perspective:900px"><div class="emblem"><svg viewBox="0 0 100 90" width="110" height="99"><path d="M50 84 C20 62 6 46 6 28 C6 14 17 5 29 5 C38 5 45 10 50 18 C55 10 62 5 71 5 C83 5 94 14 94 28 C94 46 80 62 50 84Z" fill="${ROSE}" stroke="${INK}" stroke-width="7"/></svg><span>أول حب</span><i class="shine"></i></div></div>`);
+    const e = el(ov, `<div class="mg" style="perspective:900px"><div class="emblem"><svg viewBox="0 0 100 90" width="110" height="99"><path d="M50 84 C20 62 6 46 6 28 C6 14 17 5 29 5 C38 5 45 10 50 18 C55 10 62 5 71 5 C83 5 94 14 94 28 C94 46 80 62 50 84Z" fill="${ROSE}" stroke="#fff" stroke-width="5"/></svg><span>أول حب</span><i class="shine"></i></div></div>`);
     centerAt(e, m.x, m.y);
     const card = e.firstChild;
     POPS.push(T);
@@ -460,8 +566,8 @@ const load = src => new Promise(r => { const i = new Image(); i.onload = () => i
 (async () => {
   for (const s of SC) if (!(await load(s.img))) s.use = s.fallback;
   await Promise.all(SC.flatMap(s => (s.use || []).map(u => load(u[0]))));
-  await Promise.all(['900 80px Cairo', '800 58px Tajawal', '700 40px Tajawal'].map(f => document.fonts.load(f, 'أول حب')));
-  sceneTimes(); buildScenes(); buildCaptions();
+  await Promise.all(['900 80px Cairo', '700 40px Cairo', '800 58px Tajawal', '700 40px Tajawal', '500 40px Tajawal'].map(f => document.fonts.load(f, 'أول حب')));
+  sceneTimes(); buildScenes(); buildChrome(); buildCaptions();
   POPS.sort((a,b) => a - b);
   show(0);
   window.DUR = DUR; window.POPS = POPS; window.seek = t => { tl.time(t); }; window.ready = true;
