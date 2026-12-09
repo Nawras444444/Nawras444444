@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "first-love-video/index.html"
+        ],
+        "createdAt": "2026-12-09T18:11:34.009Z",
+        "reason": "spec: amber #F59E0B is defined for glow/memory, and the supplied illustrations use neon glowing icons that the overlays must match"
+      }
+    ]
+  }
+}

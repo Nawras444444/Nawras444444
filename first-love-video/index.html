@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لماذا نتذكر أول حب؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@900&family=Tajawal:wght@700;800&display=block" rel="stylesheet">
+<style>
+:root{--ink:#120A1E;--rose:#E11D48;--amber:#F59E0B;--plum:#7E22CE;--white:#FFFFFF}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#07040c;color:#fff;font-family:Tajawal,sans-serif;overflow:hidden}
+#wrap{position:absolute;inset:0 0 78px 0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--ink);flex:none;transform-origin:center center}
+.render #wrap{inset:0;display:block}.render #stage{transform:none}.render #ui{display:none}
+.abs,.scene,.kb,.panel,.ov,.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.scene,.panel{visibility:hidden}
+.panel{background-size:202% 202%;background-repeat:no-repeat}
+.full{overflow:visible;pointer-events:none}
+/* caption: comic narration box */
+#caps{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+.capwrap{position:absolute;left:0;top:200px;width:1080px}
+.cap{position:absolute;top:0;left:0;right:0;margin-inline:auto;width:fit-content;max-width:900px;visibility:hidden;
+  background:var(--white);color:var(--ink);border:6px solid var(--ink);border-radius:8px;box-shadow:12px 12px 0 var(--ink);
+  padding:20px 38px 24px;font:800 58px/1.42 Tajawal,sans-serif;text-align:center;direction:rtl}
+.cap .w{display:inline-block;opacity:0;margin:0 .13em}
+.cap .k{color:var(--rose)}.cap .k2{color:var(--plum)}
+.tag{position:absolute;top:-64px;left:0;right:0;margin-inline:auto;width:fit-content;visibility:hidden;z-index:2;display:flex;align-items:center;gap:14px;
+  background:var(--rose);color:#fff;border:5px solid var(--ink);border-radius:10px;box-shadow:7px 7px 0 var(--ink);padding:4px 26px 8px 16px;font:900 46px/1.25 Cairo,sans-serif}
+.tag b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--amber);color:var(--ink);border:4px solid var(--ink);font:900 36px/1 Cairo,sans-serif}
+/* closing quote */
+#quote{position:absolute;left:70px;right:70px;top:96px;text-align:center;font:900 82px/1.32 Cairo,sans-serif;color:#fff;direction:rtl;
+  text-shadow:-5px -5px 0 var(--ink),5px -5px 0 var(--ink),-5px 5px 0 var(--ink),5px 5px 0 var(--ink),0 6px 0 var(--ink),0 -6px 0 var(--ink),6px 0 0 var(--ink),-6px 0 0 var(--ink),12px 14px 0 rgba(18,10,30,.85)}
+#quote .w{display:inline-block;opacity:0;margin:0 .1em}#quote .k{color:var(--rose)}#quote .k2{color:var(--amber)}
+/* motion-graphics parts */
+.mg{position:absolute;visibility:hidden}
+.glass{background:rgba(255,255,255,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);border:5px solid var(--ink);box-shadow:9px 9px 0 var(--ink);border-radius:20px}
+.obs{background:linear-gradient(160deg,#2a1a3d,#120A1E 60%);color:#fff;border:5px solid var(--plum);box-shadow:9px 9px 0 rgba(0,0,0,.65),0 0 40px rgba(126,34,206,.45);border-radius:20px}
+.card{display:flex;align-items:center;gap:18px;padding:16px 26px 18px 30px;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
+.card svg{width:74px;height:74px;flex:none}
+.pill{padding:8px 30px 12px;border-radius:999px;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl}
+.lbl{font:800 40px/1.2 Tajawal,sans-serif;color:var(--ink);white-space:nowrap}
+.cube{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.cube i{position:absolute;left:0;top:0;display:grid;place-items:center;border:6px solid var(--ink);font:900 120px/1 Cairo,sans-serif;font-style:normal;color:#fff;
+  text-shadow:4px 4px 0 var(--ink);backface-visibility:visible}
+.emblem{width:500px;height:300px;border-radius:26px;border:7px solid var(--ink);box-shadow:14px 14px 0 var(--ink),0 0 70px rgba(245,158,11,.55);overflow:hidden;
+  background:linear-gradient(135deg,#B45309 0%,#F59E0B 30%,#FDE68A 50%,#F59E0B 70%,#B45309 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+.emblem span{font:900 92px/1.05 Cairo,sans-serif}
+.emblem .shine{position:absolute;top:-40px;bottom:-40px;width:120px;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg)}
+.capsule{padding:14px 40px 18px;border-radius:999px;background:var(--ink);border:4px solid var(--amber);color:#fff;font:800 50px/1.2 Tajawal,sans-serif;white-space:nowrap;direction:rtl;
+  box-shadow:0 0 0 6px rgba(18,10,30,.6),0 0 46px rgba(245,158,11,.45)}
+.capsule .dot{color:var(--rose);display:inline-block}
+.capsule .sl{color:var(--amber)}
+/* frame finish */
+#wipe{position:absolute;top:-10px;left:0;width:2200px;height:1940px;background:var(--ink);transform:translateX(1500px) skewX(-12deg);border-left:22px solid var(--rose);box-shadow:-34px 0 0 var(--amber)}
+#fx{pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,5,18,.55) 100%)}
+#grain{pointer-events:none;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+/* player UI */
+#ui{position:fixed;left:0;right:0;bottom:0;height:78px;display:flex;align-items:center;gap:12px;padding:0 18px;background:#120A1E;border-top:2px solid #2a1a3d;direction:ltr}
+#ui button{font:800 16px Tajawal,sans-serif;background:#E11D48;color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#ui button.alt{background:#2a1a3d}
+#ui button:focus-visible,#scrub:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+#scrub{flex:1;accent-color:#F59E0B}
+#time{font:700 16px ui-monospace,monospace;min-width:116px;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="scenes" class="abs"></div>
+  <div id="caps"><div id="quote" aria-hidden="true"></div></div>
+  <div id="wipe"></div>
+  <div id="fx" class="abs"></div>
+  <div id="grain" class="abs"></div>
+</div></div>
+<div id="ui">
+  <button id="play">▶ Play</button>
+  <button id="pause" class="alt">❚❚ Pause</button>
+  <button id="replay" class="alt">↺ Replay</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub timeline">
+  <span id="time">00:00 / 00:00</span>
+</div>
+<audio id="vo" src="vo.wav" preload="auto"></audio>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>window.gsap||document.write('<script src="lib/gsap.min.js"><\/script>')</script>
+<script>
+// ---------- timing (from tools/align.py: whisper words snapped to pauses in vo.wav) ----------
+const TIMING = {"dur": 94.98, "scenes": [[["هل", 0.0, 0], ["لاحظت", 0.2, 0], ["أن", 0.63, 0], ["أول", 0.76, 0], ["حب", 1.1, 0], ["يبقى", 1.43, 1], ["في", 1.93, 1], ["ذاكرتك", 2.02, 1], ["سنوات،", 2.71, 1], ["بينما", 3.43, 2], ["تنسى", 4.03, 2], ["أشياء", 4.36, 2], ["حدثت", 4.66, 2], ["الأسبوع", 5.1, 2], ["الماضي؟", 5.46, 2], ["الأمر", 7.07, 3], ["ليس", 7.42, 3], ["صدفة.", 7.6, 3], 7.94], [["السبب", 8.77, 0], ["الأول:", 9.15, 0], ["المشاعر", 9.57, 0], ["القوية", 10.62, 0], ["تثبّت", 11.15, 0], ["الذكرى،", 11.71, 0], ["فالدماغ", 12.62, 1], ["يحفظ", 13.47, 1], ["ما", 13.98, 1], ["يشعر", 14.15, 1], ["أنه", 14.49, 1], ["مهم.", 14.75, 1], ["السبب", 15.81, 2], ["الثاني:", 16.55, 2], ["سنوات", 17.19, 2], ["المراهقة", 17.58, 2], ["وبداية", 18.08, 2], ["الشباب", 18.57, 2], ["هي", 19.04, 3], ["سنوات", 19.46, 3], ["بناء", 19.86, 3], ["الهوية،", 20.2, 3], ["والذاكرة", 21.58, 3], ["تحتفظ", 22.06, 3], ["بها", 22.64, 3], ["بتفاصيل", 22.92, 3], ["أكثر.", 23.49, 3], 23.82], [["السبب", 24.79, 0], ["الثالث:", 25.18, 0], ["الأشياء", 25.99, 0], ["الجديدة", 26.42, 0], ["تلفت", 26.88, 0], ["الانتباه،", 27.43, 0], ["فقد", 28.59, 0], ["تبرز", 29.34, 0], ["\"الأوائل\"", 29.99, 0], ["في", 30.36, 0], ["ذهنك.", 30.5, 0], ["لكن", 31.59, 1], ["العلماء", 32.17, 1], ["ما", 32.56, 1], ["زالوا", 32.56, 1], ["يناقشون", 32.85, 1], ["وزن", 33.28, 1], ["هذا", 33.51, 1], ["السبب", 33.63, 1], ["وحده.", 33.88, 1], ["السبب", 35.59, 2], ["الرابع:", 36.1, 2], ["كل", 36.93, 2], ["مرة", 37.2, 2], ["تروي", 37.57, 2], ["القصة", 38.06, 2], ["أو", 38.52, 3], ["تستعيدها،", 38.7, 3], ["تقوّي", 39.61, 3], ["مسارها", 40.14, 3], ["في", 40.64, 3], ["الذاكرة.", 40.76, 3], 41.16], [["السبب", 42.04, 0], ["الخامس:", 42.38, 0], ["مع", 43.1, 0], ["الوقت", 43.26, 0], ["تخفت", 43.64, 0], ["المشاعر", 44.1, 0], ["المؤلمة", 44.57, 0], ["أسرع", 45.13, 0], ["من", 45.52, 0], ["الحلوة،", 45.67, 0], ["فتعود", 46.97, 1], ["الذكرى", 47.39, 1], ["أنعم", 47.87, 1], ["مما", 48.19, 1], ["كانت.", 48.57, 1], ["السبب", 49.74, 2], ["السادس:", 50.14, 2], ["تشير", 50.9, 2], ["بعض", 51.25, 2], ["الأبحاث", 51.48, 2], ["إلى", 51.92, 2], ["أن", 52.07, 2], ["استعادة", 52.23, 2], ["الذكرى", 52.72, 2], ["قد", 53.28, 2], ["تفتح", 53.59, 2], ["لها", 53.84, 2], ["نافذة", 54.15, 3], ["قصيرة", 54.64, 3], ["للتحديث،", 55.13, 3], ["وهذا", 56.94, 3], ["ما", 57.24, 3], ["زال", 57.44, 3], ["موضع", 57.6, 3], ["نقاش.", 57.92, 3], 58.35], [["الذاكرة", 59.56, 0], ["لا", 60.2, 0], ["تعمل", 60.7, 0], ["كتسجيل", 61.02, 1], ["يُعاد", 61.51, 1], ["تشغيله،", 61.9, 1], ["بل", 63.13, 2], ["تُعاد", 63.53, 2], ["بناؤها", 63.97, 2], ["في", 64.39, 3], ["كل", 64.54, 3], ["مرة.", 64.78, 3], 65.27], [["وقد", 65.91, 0], ["تكون", 66.55, 0], ["واضحة", 66.79, 0], ["جدا", 67.25, 0], ["وتشعر", 67.52, 1], ["أنها", 68.26, 1], ["دقيقة", 68.55, 1], ["تماما،", 69.04, 1], ["لكن", 70.27, 2], ["الوضوح", 70.74, 2], ["لا", 71.23, 2], ["يعني", 71.62, 2], ["الدقة", 71.84, 3], ["دائما.", 72.1, 3], 72.52], [["إن", 73.61, 0], ["كانت", 74.24, 0], ["هذه", 74.5, 0], ["الذكرى", 74.66, 0], ["ما", 75.02, 0], ["زالت", 75.02, 0], ["تثقل", 75.25, 0], ["عليك،", 75.58, 0], ["فالحديث", 76.17, 1], ["مع", 76.62, 1], ["مختص", 76.77, 1], ["نفسي", 77.16, 1], ["خطوة", 77.64, 2], ["مفيدة،", 78.11, 2], ["ولا", 79.5, 3], ["تحتاج", 79.82, 3], ["إلى", 80.22, 3], ["حكم", 80.44, 3], ["قاطع", 80.76, 3], ["على", 81.36, 3], ["ماضيك.", 81.61, 3], 82.05], [["أنت", 82.73, 0], ["لست", 83.68, 0], ["مطالبا", 83.85, 0], ["بتصحيح", 84.29, 1], ["ذكرياتك", 84.99, 1], ["كلها.", 85.53, 2], ["يكفي", 86.92, 3], ["أن", 87.34, 3], ["تفهم", 87.42, 3], ["كيف", 87.6, 3], ["تعمل.", 87.73, 3], 88.41], [["نحن", 89.46, 0], ["لا", 89.74, 0], ["نتذكر", 89.86, 0], ["أول", 90.28, 0], ["حب", 90.7, 0], ["فقط،", 91.04, 0], ["بل", 92.21, 1], ["نعيد", 92.53, 1], ["كتابته", 93.21, 1], ["كلما", 93.86, 2], ["استعدناه.", 94.52, 2], 94.98]]};
+const DUR = 98.5;
+const ROSE='#E11D48', AMBER='#F59E0B', PLUM='#7E22CE', INK='#120A1E';
+const POS = ['0% 0%','100% 0%','0% 100%','100% 100%'];
+// keyword colours in captions (k = rose, k2 = plum)
+const K1 = new Set('حب المشاعر القوية الهوية الأوائل تقوّي المؤلمة أنعم نافذة بناؤها الوضوح الدقة مختص تفهم نعيد كتابته تثبّت'.split(' '));
+const K2 = new Set('سنوات الأسبوع الماضي مهم المراهقة العلماء يناقشون الحلوة للتحديث نقاش كتسجيل واضحة دقيقة نفسي ذكرياتك استعدناه صدفة'.split(' '));
+const NUM = {'الأول':'١','الثاني':'٢','الثالث':'٣','الرابع':'٤','الخامس':'٥','السادس':'٦'};
+
+// ---------- scene config: caption box top per panel, motion graphics per panel ----------
+// cap: y of the caption box per panel (or {y,x,w}); mg: {p:panel, at:seconds after panel start | word:word index, type, ...}
+const SC = [
+ {img:'img/01.png', cap:[200,200,200,200], mg:[
+   {p:1, at:.1, type:'arc', d:'M150 1090 Q 480 470 840 1020', pill:{x:480, y:690, text:'سنوات'}},
+   {p:2, at:.5, type:'days', x:600, y:1240, w:430, label:'الأسبوع الماضي'},
+   {p:3, at:0, type:'glow', x:893, y:1077, r:190, color:AMBER}]},
+ {img:'img/02.png', cap:[200,200,1180,{y:200,x:30,w:810}], mg:[
+   {p:0, at:.2, type:'pulse', x:850, y:690, r0:70, r1:270, color:ROSE, n:3, gap:.42},
+   {p:1, at:0, type:'glow', x:770, y:920, r:200, color:AMBER},
+   {p:3, at:.2, type:'timeline', x:905, y0:160, y1:1018, hi:578, pill:{x:660, y:578, text:'من ١٠ إلى ٣٠ سنة'}},
+   {p:3, word:22, type:'ring', x:300, y:800, r:150, to:.86, label:'تفاصيل<br>أكثر'}]},
+ {img:'img/03.png', cap:[200,200,150,600], mg:[
+   {p:0, word:8, type:'push', x:790, y:1080, s:1.17, dur:1.3},
+   {p:1, at:.25, type:'cube', x:330, y:720, size:220, faces:['١','؟','١','؟','',''] },
+   {p:2, word:24, type:'card', style:'glass', x:925, y:530, text:'تروي', mark:'check'},
+   {p:3, at:.25, type:'card', style:'glass', x:880, y:1030, text:'تستعيد', mark:'check'}]},
+ {img:'img/04.png', cap:[200,200,200,200], mg:[
+   {p:0, at:.6, type:'bars', x:560, y:770, w:470, rows:[['مؤلم',ROSE,.12,1.6],['حلو',AMBER,.78,3.2]]},
+   {p:1, at:0, type:'glow', x:562, y:696, r:330, color:ROSE},
+   {p:3, at:.1, type:'aperture', x:540, y:560, r:135}]},
+ {img:'img/05.png', cap:[200,200,150,200], mg:[
+   {p:0, at:.1, type:'laser', lines:[[418,568,847,800],[476,824,847,800],[592,1044,847,800]]},
+   {p:0, at:.6, type:'pulse', x:847, y:800, r0:40, r1:230, color:AMBER, n:2, gap:.5},
+   {p:1, at:0, type:'pulse', x:493, y:545, r0:90, r1:340, color:AMBER, n:3, gap:.45}]},
+ {img:'img/06.png', cap:[200,200,200,120], mg:[
+   {p:1, at:.2, type:'card', style:'glass', x:330, y:575, text:'واضحة', mark:'check'},
+   {p:2, at:.15, type:'card', style:'obs', x:740, y:545, text:'دقيقة دائما', mark:'cross'}]},
+ {img:'img/07.png', cap:[200,200,1150,150], mg:[
+   {p:0, at:0, type:'glow', x:626, y:574, r:200, color:ROSE},
+   {p:2, at:0, type:'track', x:470, y:395, w:590, h:200, labels:['ثقل','حديث','خطوة']},
+   {p:3, at:0, type:'glow', x:534, y:566, r:170, color:AMBER}]},
+ // image 8 was not supplied: fallback panels from images 4 and 5 until img/08.png exists
+ {img:'img/08.png', fallback:[['img/04.png',POS[0]],['img/05.png',POS[3]],['img/04.png',POS[1]],['img/05.png',POS[1]]],
+  cap:[200,200,200,200], mg:[
+   {p:2, at:.1, type:'drum', x:562, y:696}]},
+ {img:'img/09.png', quote:true, mg:[
+   {p:1, at:0, type:'glow', x:465, y:548, r:170, color:AMBER},
+   {p:3, at:.15, type:'emblem', x:540, y:640},
+   {p:3, at:1.0, type:'capsule', x:540, y:930}]},
+];
+
+// ---------- build ----------
+const $ = s => document.querySelector(s);
+const el = (parent, html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstElementChild; parent.appendChild(n); return n; };
+const clean = w => w.replace(/[،.؟:"]/g, '');
+const tl = gsap.timeline({paused:true});
+const POPS = [];               // times of card pops: soft clicks
+let uid = 0;
+
+function sceneTimes(){
+  SC.forEach((s,i) => {
+    const words = TIMING.scenes[i].slice(0,-1);
+    s.words = words; s.vend = TIMING.scenes[i].at(-1);
+    s.start = i ? words[0][1] - .3 : 0;
+  });
+  SC.forEach((s,i) => {
+    s.end = i < SC.length-1 ? SC[i+1].start : DUR;
+    s.ps = [0,1,2,3].map(j => { if (!j) return s.start; const w = s.words.find(w => w[2] === j); return w ? w[1] - .12 : s.vend + .3; });
+    s.pe = s.ps.map((t,j) => j < 3 ? s.ps[j+1] : s.end);
+  });
+}
+
+function buildScenes(){
+  const root = $('#scenes');
+  SC.forEach((s,i) => {
+    s.el = el(root, `<div class="scene"><div class="kb"></div></div>`);
+    const kb = s.el.firstChild;
+    s.panels = [0,1,2,3].map(j => {
+      const [src,pos] = s.use ? s.use[j] : [s.img, POS[j]];
+      const p = el(kb, `<div class="panel" style="background-image:url('${src}');background-position:${pos}"><div class="ov"></div></div>`);
+      return p;
+    });
+    const {start, end, ps, pe} = s;
+    tl.set(s.el, {visibility:'visible'}, start);
+    if (i < SC.length-1) tl.set(s.el, {visibility:'hidden'}, end + .32);
+    tl.fromTo(kb, {scale:1.02}, {scale:1.07, duration:end - start + .3, ease:'none', immediateRender:i===0}, start);
+    s.panels.forEach((p,j) => {
+      tl.set(p, {visibility:'visible'}, ps[j]);
+      if (j < 3) tl.set(p, {visibility:'hidden'}, pe[j]);
+      if (j) tl.fromTo(p, {scale:1.07}, {scale:1, duration:.55, ease:'power3.out', immediateRender:false}, ps[j]);
+    });
+    if (i) tl.fromTo('#wipe', {x:1500}, {x:-2620, duration:.62, ease:'power2.inOut', immediateRender:false}, start - .31);
+    (s.mg||[]).forEach(m => {
+      const T = m.word !== undefined ? s.words[m.word][1] - .05 : ps[m.p] + m.at;
+      const D = pe[m.p] - T;
+      MG[m.type](m, s.panels[m.p].firstChild, T, D, s.panels[m.p]);
+    });
+  });
+}
+
+function buildCaptions(){
+  const caps = $('#caps');
+  SC.forEach((s,i) => {
+    if (s.quote) return buildQuote(s);
+    const wrap = el(caps, `<div class="capwrap"></div>`);
+    const place = j => { const c = s.cap[j]; return typeof c === 'number' ? {y:c, x:0, w:1080} : {x:0, w:1080, ...c}; };
+    s.ps.forEach((t,j) => { const c = place(j); tl.set(wrap, {y:c.y - 200, x:c.x, width:c.w}, t); });
+    gsap.set(wrap, {y:place(0).y - 200});
+    // chunks: tag words ("السبب X:") become a chip; break on punctuation, 6 words max
+    const chunks = []; let cur = null, tag = null; const tags = [];
+    s.words.forEach((w,k) => {
+      const nx = s.words[k+1];
+      if (w[0] === 'السبب' && nx && nx[0].endsWith(':')) { tag = {n:NUM[clean(nx[0])], text:'السبب ' + clean(nx[0]), t:w[1]}; tags.push(tag); cur = null; return; }
+      if (tag && w === s.words[s.words.indexOf(s.words.find(x => x[1] === tag.t)) + 1] && w[0].endsWith(':')) return;
+      if (!cur) { cur = {words:[], t:w[1]}; chunks.push(cur); }
+      cur.words.push(w);
+      if (/[،.؟:]$/.test(w[0]) || cur.words.length >= 6) cur = null;
+    });
+    chunks.forEach((c,k) => {
+      const box = el(wrap, `<div class="cap">${c.words.map(w => { const b = clean(w[0]); return `<span class="w${K1.has(b)?' k':K2.has(b)?' k2':''}">${w[0].replace(/"/g,'')}</span>`; }).join(' ')}</div>`);
+      const t0 = c.t - .1, t1 = k < chunks.length-1 ? chunks[k+1].t - .1 : s.end + .05;
+      const sps = [...box.children], H = box.offsetHeight, lh = sps[0].offsetHeight;
+      const tops = [...new Set(sps.map(x => x.offsetTop))].sort((a,b) => a - b), line = x => tops.indexOf(x.offsetTop);
+      const clip = n => {   // RTL: reveal the box from the right, line by line
+        const L = line(sps[n]), b = L < tops.length - 1 ? H - (tops[L] + lh) - 22 : -40;
+        const last0 = L > 0 || !sps[n+1] || line(sps[n+1]) > 0;
+        const left = last0 ? -40 : Math.min(...sps.slice(0, n+1).map(x => x.offsetLeft)) - 26;
+        return `inset(-40px -40px ${b}px ${left}px)`;
+      };
+      tl.fromTo(box, {autoAlpha:0, scale:.86, rotation:-2.5, clipPath:clip(0)}, {autoAlpha:1, scale:1, rotation:-1, clipPath:clip(0), duration:.32, ease:'back.out(2.4)', immediateRender:false}, t0);
+      tl.set(box, {autoAlpha:0}, t1);
+      sps.forEach((sp,n) => {
+        const tw = Math.max(c.words[n][1] - .04, t0 + .02);
+        tl.fromTo(sp, {opacity:0, y:26, scale:.7}, {opacity:1, y:0, scale:1, duration:.3, ease:'back.out(2.2)', immediateRender:false}, tw);
+        if (n) tl.fromTo(box, {clipPath:clip(n-1)}, {clipPath:clip(n), duration:.24, ease:'power2.out', immediateRender:false}, tw - .03);
+      });
+    });
+    tags.forEach((g,k) => {
+      const chip = el(wrap, `<div class="tag"><b>${g.n}</b>${g.text}</div>`);
+      const t1 = k < tags.length-1 ? tags[k+1].t - .1 : s.end + .05;
+      tl.fromTo(chip, {autoAlpha:0, scale:.3, rotation:-12}, {autoAlpha:1, scale:1, rotation:2, duration:.5, ease:'back.out(2.6)', immediateRender:false}, g.t - .05);
+      tl.set(chip, {autoAlpha:0}, t1);
+      POPS.push(g.t - .05);
+    });
+  });
+}
+
+function buildQuote(s){
+  const q = $('#quote');
+  q.innerHTML = s.words.map(w => { const b = clean(w[0]); return `<span class="w${b==='أول'||b==='حب'?' k':b==='نعيد'||b==='كتابته'?' k2':''}">${w[0]}</span>`; }).join(' ');
+  [...q.children].forEach((sp,n) => tl.fromTo(sp, {opacity:0, y:40, scale:.6}, {opacity:1, y:0, scale:1, duration:.4, ease:'back.out(2)', immediateRender:false}, s.words[n][1] - .05));
+}
+
+// ---------- motion-graphics arsenal ----------
+const pop = (n, T, extra={}) => { POPS.push(T); return tl.fromTo(n, {autoAlpha:0, scale:.3, rotation:-10}, {autoAlpha:1, scale:1, rotation:extra.rot ?? -2, duration:.55, ease:'back.out(2.2)', immediateRender:false}, T); };
+const markSVG = (kind) => kind === 'check'
+  ? `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="${AMBER}" stroke="${INK}" stroke-width="6"/><path class="mk" d="M22 41 L35 54 L59 28" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`
+  : `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="${ROSE}" stroke="#fff" stroke-width="5"/><path class="mk" d="M26 26 L54 54 M54 26 L26 54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+const centerAt = (n, x, y) => gsap.set(n, {left:x, top:y, xPercent:-50, yPercent:-50});
+const draw = (path, T, dur, ease='power2.inOut') => tl.fromTo(path, {strokeDashoffset:1}, {strokeDashoffset:0, duration:dur, ease, immediateRender:false}, T);
+
+const MG = {
+  // dashed laser line that draws itself, with end nodes and a glass pill
+  arc(m, ov, T, D){
+    const id = 'm' + (uid++);
+    const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><path d="${m.d}" stroke="#fff" stroke-width="40" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></mask></defs>
+      <path class="ln" d="${m.d}" stroke="${AMBER}" stroke-width="10" fill="none" stroke-dasharray="28 22" stroke-linecap="round" mask="url(#${id})" style="filter:drop-shadow(0 0 12px ${AMBER})"/></svg>`);
+    const [a,b] = m.d.match(/M\s*([\d.]+)\s+([\d.]+)|([\d.]+)\s+([\d.]+)$/g).map(s => s.replace('M','').trim().split(/\s+/).map(Number));
+    [a,b].forEach((p,k) => { const c = el(svg, `<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="${ROSE}" stroke="${INK}" stroke-width="6"/>`); tl.fromTo(c, {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.4, ease:'back.out(3)', immediateRender:false}, T + k*1.1); });
+    gsap.set(svg.querySelector('.ln'), {strokeDashoffset:0});
+    draw(svg.querySelector('mask path'), T, 1.1);
+    tl.to(svg.querySelector('.ln'), {strokeDashoffset:-200, duration:D, ease:'none'}, T);
+    if (m.pill) { const p = el(ov, `<div class="mg glass pill">◉ ${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + .7); }
+  },
+  // glass card with 7 day cells that dissolve one by one (forgetting)
+  days(m, ov, T){
+    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;padding:18px 22px 22px"><div class="lbl" style="text-align:center;margin-bottom:12px">${m.label}</div><div style="display:flex;gap:10px;justify-content:center">${'<i style="width:44px;height:58px;border-radius:9px;border:4px solid #120A1E;background:#E11D48;display:block"></i>'.repeat(7)}</div></div>`);
+    gsap.set(c, {left:m.x, top:m.y});
+    pop(c, T, {rot:2});
+    tl.to(c.querySelectorAll('i'), {opacity:.12, scale:.55, duration:.3, stagger:{each:.2, from:'end'}, ease:'power2.in'}, T + .7);
+  },
+  // soft radial glow that breathes
+  glow(m, ov, T, D){
+    const g = el(ov, `<div class="mg" style="width:${m.r*2}px;height:${m.r*2}px;border-radius:50%;background:radial-gradient(circle,${m.color}88 0%,${m.color}33 40%,transparent 70%);mix-blend-mode:screen"></div>`);
+    centerAt(g, m.x, m.y);
+    tl.fromTo(g, {autoAlpha:0, scale:.6}, {autoAlpha:1, scale:1, duration:.5, ease:'power2.out', immediateRender:false}, T);
+    const n = Math.max(1, Math.floor((D - .5) / .9));
+    tl.to(g, {scale:1.18, opacity:.55, duration:.45, ease:'sine.inOut', yoyo:true, repeat:n*2-1}, T + .5);
+  },
+  // radar rings
+  pulse(m, ov, T, D){
+    const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"></svg>`);
+    for (let i = 0; i < m.n; i++) {
+      const c = el(svg, `<circle cx="${m.x}" cy="${m.y}" r="${m.r0}" fill="none" stroke="${m.color}" stroke-width="7" opacity="0" style="filter:drop-shadow(0 0 10px ${m.color})"/>`);
+      const per = 1.25, start = T + i*m.gap, rep = Math.max(0, Math.floor((D - i*m.gap) / per) - 1);
+      tl.fromTo(c, {attr:{r:m.r0}, opacity:.95}, {attr:{r:m.r1}, opacity:0, duration:per, ease:'power1.out', repeat:rep, immediateRender:false}, start);
+    }
+  },
+  // ring gauge that fills
+  ring(m, ov, T){
+    const id = 'g' + (uid++), R = m.r, S = R*2 + 60;
+    const w = el(ov, `<div class="mg" style="width:${S}px;height:${S}px"><svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><defs><linearGradient id="${id}"><stop offset="0" stop-color="${ROSE}"/><stop offset="1" stop-color="${AMBER}"/></linearGradient></defs>
+      <circle cx="${S/2}" cy="${S/2}" r="${R}" fill="rgba(18,10,30,.72)" stroke="rgba(255,255,255,.18)" stroke-width="30"/>
+      <circle class="fill" cx="${S/2}" cy="${S/2}" r="${R}" fill="none" stroke="url(#${id})" stroke-width="30" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 ${S/2} ${S/2})" style="filter:drop-shadow(0 0 12px ${AMBER})"/>
+      <circle cx="${S/2}" cy="${S/2}" r="${R+21}" fill="none" stroke="${INK}" stroke-width="6"/><circle cx="${S/2}" cy="${S/2}" r="${R-21}" fill="none" stroke="${INK}" stroke-width="6"/></svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:900 46px/1.15 Cairo,sans-serif;color:#fff;text-shadow:3px 3px 0 #120A1E">${m.label}</div></div>`);
+    centerAt(w, m.x, m.y); pop(w, T, {rot:0});
+    tl.fromTo(w.querySelector('.fill'), {strokeDashoffset:1}, {strokeDashoffset:1 - m.to, duration:1.6, ease:'power2.out', immediateRender:false}, T + .3);
+  },
+  // glow running along a drawn vertical timeline, a highlighted band and a label
+  timeline(m, ov, T, D){
+    const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"><defs><linearGradient id="tb${uid}" x1="0" x2="1"><stop offset="0" stop-color="${AMBER}" stop-opacity="0"/><stop offset=".5" stop-color="${AMBER}" stop-opacity=".9"/><stop offset="1" stop-color="${AMBER}" stop-opacity="0"/></linearGradient></defs>
+      <rect class="band" x="${m.x-170}" y="${m.hi-34}" width="340" height="68" fill="url(#tb${uid++})"/>
+      <line class="tr" x1="${m.x}" y1="${m.y0}" x2="${m.x}" y2="${m.y1}" stroke="${AMBER}" stroke-width="10" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 14px ${AMBER})"/>
+      <circle class="dot" cx="${m.x}" cy="${m.hi}" r="30" fill="${AMBER}" stroke="${INK}" stroke-width="7"/></svg>`);
+    draw(svg.querySelector('.tr'), T, 1.0, 'power1.inOut');
+    tl.fromTo(svg.querySelector('.band'), {opacity:0, scaleX:.2, transformOrigin:'50% 50%'}, {opacity:1, scaleX:1, duration:.5, ease:'power2.out', immediateRender:false}, T + .8);
+    tl.fromTo(svg.querySelector('.dot'), {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.45, ease:'back.out(3)', immediateRender:false}, T + .8);
+    tl.to(svg.querySelector('.band'), {opacity:.45, duration:.5, yoyo:true, repeat:Math.max(1, Math.floor((D-1.3)/.5)), ease:'sine.inOut'}, T + 1.3);
+    if (m.pill) { const p = el(ov, `<div class="mg obs pill" style="font-size:42px">${m.pill.text}</div>`); centerAt(p, m.pill.x, m.pill.y); pop(p, T + 1.0, {rot:0}); }
+  },
+  // slow push-in on the panel
+  push(m, ov, T, D, panel){
+    tl.fromTo(panel, {scale:1}, {scale:m.s, transformOrigin:`${m.x}px ${m.y}px`, duration:Math.min(m.dur, D), ease:'power2.inOut', immediateRender:false}, T);
+  },
+  // isometric 3D cube: elastic scale 0.3 > 1.15 > 1.0 while it rotates
+  cube(m, ov, T, D){
+    const s = m.size, h = s/2, cols = [ROSE, PLUM, ROSE, PLUM, AMBER, AMBER];
+    const tf = [`translateZ(${h}px)`, `rotateY(90deg) translateZ(${h}px)`, `rotateY(180deg) translateZ(${h}px)`, `rotateY(-90deg) translateZ(${h}px)`, `rotateX(90deg) translateZ(${h}px)`, `rotateX(-90deg) translateZ(${h}px)`];
+    const w = el(ov, `<div class="mg" style="width:${s}px;height:${s}px;transform-style:preserve-3d"><div class="cube" style="width:${s}px;height:${s}px">${tf.map((t,k) => `<i style="width:${s}px;height:${s}px;background:${cols[k]};transform:${t}">${m.faces[k]}</i>`).join('')}</div></div>`);
+    centerAt(w, m.x, m.y);
+    const cube = w.firstChild;
+    POPS.push(T);
+    tl.fromTo(w, {autoAlpha:0, scale:.3}, {autoAlpha:1, scale:1.15, duration:.35, ease:'power2.out', immediateRender:false}, T)
+      .to(w, {scale:1, duration:.7, ease:'elastic.out(1,.4)'}, T + .35);
+    tl.fromTo(cube, {rotationX:-32, rotationY:-45}, {rotationX:-32, rotationY:-45 + 90*Math.max(1, Math.round(D/1.2)), duration:D, ease:'power1.inOut', immediateRender:false}, T);
+    gsap.set(cube, {rotationX:-32, rotationY:-45});
+  },
+  // UI card (glass / obsidian) with a check or cross that draws in
+  card(m, ov, T){
+    const c = el(ov, `<div class="mg card ${m.style}">${markSVG(m.mark)}<span>${m.text}</span></div>`);
+    centerAt(c, m.x, m.y); pop(c, T, {rot:m.style === 'obs' ? 2 : -2});
+    draw(c.querySelector('.mk'), T + .35, .35, 'power2.out');
+  },
+  // energy bars that drain at different speeds
+  bars(m, ov, T){
+    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;padding:18px 24px 22px;display:grid;gap:14px">${m.rows.map(r => `<div style="display:flex;align-items:center;gap:14px"><span class="lbl" style="width:84px">${r[0]}</span><div style="flex:1;height:40px;border:4px solid #120A1E;border-radius:12px;background:rgba(18,10,30,.12);overflow:hidden"><div class="bf" style="height:100%;background:${r[1]};transform-origin:right center"></div></div></div>`).join('')}</div>`);
+    gsap.set(c, {left:m.x, top:m.y}); pop(c, T, {rot:1.5});
+    c.querySelectorAll('.bf').forEach((b,k) => tl.fromTo(b, {scaleX:1}, {scaleX:m.rows[k][2], duration:m.rows[k][3], ease:'power2.inOut', immediateRender:false}, T + .6));
+  },
+  // aperture HUD: iris opens then closes
+  aperture(m, ov, T, D){
+    const R = m.r, S = R*2 + 120, c = S/2;
+    const w = el(ov, `<div class="mg" style="width:${S}px;height:${S}px"><svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">
+      <circle class="rot" cx="${c}" cy="${c}" r="${R+40}" fill="none" stroke="${AMBER}" stroke-width="6" stroke-dasharray="14 12" style="filter:drop-shadow(0 0 8px ${AMBER})"/>
+      <circle cx="${c}" cy="${c}" r="${R}" fill="rgba(18,10,30,.55)" stroke="${INK}" stroke-width="10"/><g class="bl"></g>
+      <circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${AMBER}" stroke-width="5"/></svg></div>`);
+    centerAt(w, m.x, m.y);
+    const g = w.querySelector('.bl'), st = {p:.12};
+    const render = () => {
+      const r = R * st.p, ph = (1 - st.p) * 60 * Math.PI/180; let out = '';
+      for (let k = 0; k < 6; k++) {
+        const a0 = k*Math.PI/3 + ph, a1 = a0 + Math.PI/3;
+        const P = (rr,a) => `${(c + rr*Math.cos(a)).toFixed(1)},${(c + rr*Math.sin(a)).toFixed(1)}`;
+        out += `<polygon points="${P(r,a0)} ${P(r,a1)} ${P(R,a1+.9)} ${P(R,a0+.9)}" fill="${k%2?'#2a1a3d':'#3b2357'}" stroke="${AMBER}" stroke-width="4" stroke-linejoin="round"/>`;
+      }
+      g.innerHTML = out;
+    };
+    render();
+    pop(w, T, {rot:0});
+    tl.to(w.querySelector('.rot'), {rotation:120, transformOrigin:'50% 50%', duration:D, ease:'none'}, T);
+    tl.to(st, {p:.92, duration:1.1, ease:'power2.inOut', onUpdate:render}, T + .5);
+    tl.to(st, {p:.12, duration:.9, ease:'power2.inOut', onUpdate:render}, T + Math.max(1.8, D - 1.1));
+  },
+  // self-drawing dashed laser lines
+  laser(m, ov, T){
+    const svg = el(ov, `<svg class="full" viewBox="0 0 1080 1920"></svg>`);
+    m.lines.forEach((L,k) => {
+      const id = 'l' + (uid++), d = `M${L[0]} ${L[1]} L${L[2]} ${L[3]}`;
+      el(svg, `<g><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><path d="${d}" stroke="#fff" stroke-width="30" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></mask>
+        <path d="${d}" stroke="${AMBER}" stroke-width="8" stroke-dasharray="20 14" stroke-linecap="round" mask="url(#${id})" style="filter:drop-shadow(0 0 10px ${AMBER})"/>
+        <circle cx="${L[0]}" cy="${L[1]}" r="12" fill="${AMBER}" stroke="${INK}" stroke-width="4"/></g>`);
+      draw(svg.querySelector(`#${id} path`), T + k*.25, .6);
+      tl.fromTo(svg.lastChild.querySelector('circle'), {scale:0, transformOrigin:'50% 50%'}, {scale:1, duration:.35, ease:'back.out(3)', immediateRender:false}, T + k*.25);
+    });
+  },
+  // progress track with three nodes that fills slowly
+  track(m, ov, T, D){
+    const c = el(ov, `<div class="mg glass" style="width:${m.w}px;height:${m.h}px;padding:30px 50px 0"><div style="position:relative;height:60px">
+      <div style="position:absolute;top:24px;left:30px;right:30px;height:12px;background:rgba(18,10,30,.18);border-radius:6px"></div>
+      <div class="tf" style="position:absolute;top:24px;left:30px;right:30px;height:12px;background:${AMBER};border-radius:6px;transform-origin:right center;box-shadow:0 0 14px ${AMBER}"></div>
+      ${[0,1,2].map(k => `<b class="nd" style="position:absolute;top:0;right:${k*50}%;margin-right:${k===0?0:k===2?-60:-30}px;width:60px;height:60px;border-radius:50%;border:6px solid #120A1E;background:#fff"></b>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px">${m.labels.map(l => `<span class="lbl" style="font-size:36px;width:120px;text-align:center;margin:0 -30px">${l}</span>`).join('')}</div></div>`);
+    gsap.set(c, {left:m.x, top:m.y}); pop(c, T, {rot:0});
+    const nd = c.querySelectorAll('.nd'), span = Math.max(1.2, D - .5);
+    tl.fromTo(c.querySelector('.tf'), {scaleX:0}, {scaleX:1, duration:span, ease:'none', immediateRender:false}, T + .3);
+    nd.forEach((n,k) => tl.to(n, {backgroundColor:AMBER, boxShadow:`0 0 26px ${AMBER}`, scale:1.15, duration:.3, ease:'back.out(3)'}, T + .3 + span*k/2));
+  },
+  // drum counter with symbols (no numerals): rolls, lands, jumps
+  drum(m, ov, T){
+    const sy = ['◉','♥','✦','◉','♥','✦','◉','♥','✦','◉','♥','✓'], H = 150;
+    const c = el(ov, `<div class="mg obs" style="width:200px;height:${H+30}px;padding:15px 0;overflow:hidden"><div style="height:${H}px;overflow:hidden;position:relative"><div class="strip">${sy.map((s,k) => `<div style="height:${H}px;display:grid;place-items:center;font:900 110px/1 Cairo,sans-serif;color:${s==='✓'?AMBER:s==='♥'?ROSE:'#fff'}">${s}</div>`).join('')}</div></div></div>`);
+    centerAt(c, m.x, m.y); pop(c, T, {rot:0});
+    tl.fromTo(c.querySelector('.strip'), {y:0}, {y:-(sy.length-1)*H, duration:1.4, ease:'power4.out', immediateRender:false}, T + .25);
+    tl.to(c, {scale:1.18, duration:.16, yoyo:true, repeat:1, ease:'power2.out'}, T + 1.5);
+    POPS.push(T + 1.5);
+  },
+  // gold emblem card, 3D tilt in
+  emblem(m, ov, T, D){
+    const e = el(ov, `<div class="mg" style="perspective:900px"><div class="emblem"><svg viewBox="0 0 100 90" width="110" height="99"><path d="M50 84 C20 62 6 46 6 28 C6 14 17 5 29 5 C38 5 45 10 50 18 C55 10 62 5 71 5 C83 5 94 14 94 28 C94 46 80 62 50 84Z" fill="${ROSE}" stroke="${INK}" stroke-width="7"/></svg><span>أول حب</span><i class="shine"></i></div></div>`);
+    centerAt(e, m.x, m.y);
+    const card = e.firstChild;
+    POPS.push(T);
+    tl.fromTo(e, {autoAlpha:0, scale:.4}, {autoAlpha:1, scale:1, duration:.6, ease:'back.out(1.8)', immediateRender:false}, T);
+    tl.fromTo(card, {rotationY:-70, rotationX:18}, {rotationY:-8, rotationX:6, duration:.9, ease:'power3.out', immediateRender:false}, T);
+    tl.to(card, {rotationY:8, rotationX:-4, duration:Math.max(.5, D - 1), ease:'sine.inOut'}, T + .9);
+    tl.fromTo(card.querySelector('.shine'), {x:-200}, {x:700, duration:1.1, ease:'power2.inOut', immediateRender:false}, T + .7);
+  },
+  // closing capsule
+  capsule(m, ov, T, D){
+    const c = el(ov, `<div class="mg capsule">[ <span class="dot">◉</span> أول حب <span class="sl">//</span> مُعاد كتابته ]</div>`);
+    centerAt(c, m.x, m.y);
+    POPS.push(T);
+    tl.fromTo(c, {autoAlpha:0, scaleX:.1, scaleY:.6}, {autoAlpha:1, scaleX:1, scaleY:1, duration:.5, ease:'back.out(2)', immediateRender:false}, T);
+    tl.to(c.querySelector('.dot'), {scale:1.4, opacity:.5, duration:.45, yoyo:true, repeat:Math.max(1, Math.floor((D - .5)/.45)), ease:'sine.inOut'}, T + .5);
+  },
+};
+
+// ---------- player ----------
+const vo = $('#vo'), scrub = $('#scrub'), timeEl = $('#time');
+const fmt = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+let playing = false, clock0 = 0, last = 0, actx = null;
+function click(){
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(700, t + .05);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + .09);
+}
+function show(t){
+  tl.time(Math.min(t, DUR));
+  scrub.value = Math.round(t / DUR * 1000);
+  timeEl.textContent = `${fmt(t)} / ${fmt(DUR)}`;
+}
+function tick(){
+  if (!playing) return;
+  let t = (!vo.paused && !vo.ended && vo.readyState > 1) ? vo.currentTime : (performance.now() - clock0) / 1000;
+  clock0 = performance.now() - t*1000;
+  if (playing) POPS.forEach(p => { if (p > last && p <= t) click(); });
+  last = t;
+  if (t >= DUR) { show(DUR); pause(); return; }
+  show(t); requestAnimationFrame(tick);
+}
+function play(){
+  if (playing) return;
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (tl.time() >= DUR - .01) show(0);
+  const t = tl.time(); last = t; clock0 = performance.now() - t*1000; playing = true;
+  if (t < (vo.duration || TIMING.dur)) { vo.currentTime = t; vo.play().catch(() => {}); }
+  requestAnimationFrame(tick);
+}
+function pause(){ playing = false; vo.pause(); }
+$('#play').onclick = play; $('#pause').onclick = pause;
+$('#replay').onclick = () => { pause(); show(0); play(); };
+scrub.oninput = () => { const t = scrub.value / 1000 * DUR; show(t); last = t; if (playing) { clock0 = performance.now() - t*1000; if (t < vo.duration) vo.currentTime = t; else vo.pause(); } };
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); } });
+function fit(){ const W = innerWidth, H = innerHeight - 78; $('#stage').style.transform = `scale(${Math.min(W/1080, H/1920)})`; }
+
+// ---------- boot ----------
+const RENDER = new URLSearchParams(location.search).has('render');
+if (RENDER) document.documentElement.classList.add('render'); else { addEventListener('resize', fit); fit(); }
+const load = src => new Promise(r => { const i = new Image(); i.onload = () => i.decode().then(() => r(true), () => r(true)); i.onerror = () => r(false); i.src = src; });
+(async () => {
+  for (const s of SC) if (!(await load(s.img))) s.use = s.fallback;
+  await Promise.all(SC.flatMap(s => (s.use || []).map(u => load(u[0]))));
+  await Promise.all(['900 80px Cairo', '800 58px Tajawal', '700 40px Tajawal'].map(f => document.fonts.load(f, 'أول حب')));
+  sceneTimes(); buildScenes(); buildCaptions();
+  POPS.sort((a,b) => a - b);
+  show(0);
+  window.DUR = DUR; window.POPS = POPS; window.seek = t => { tl.time(t); }; window.ready = true;
+})();
+</script>
+</body>
+</html>
