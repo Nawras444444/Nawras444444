@@ -19,5 +19,5 @@ wav = f'{frames}/mix.wav'
 with wave.open(wav, 'w') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((mix.clip(-1, 1) * 32767).astype(np.int16).tobytes())
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{frames}/f%05d.jpg', '-i', wav,
-                '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+                '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
                 '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', out], check=True)
