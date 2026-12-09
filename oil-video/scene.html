@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W=1080,H=1920,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const END=73;window.END=END;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,prog=(t,a,b)=>clamp((t-a)/(b-a));
+const E={out:x=>1-Math.pow(1-x,3),io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,back:x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`};
+const RED='#ff4a3d',YEL='#ffd23f',LGREEN='#9dff7a',ORANGE='#ff9a2e',GOLD='#ffc43d',GREEN='#5ee35a',WHITE='#ffffff',INK='#141210';
+// scene boundaries: cut in the voice pauses (whisper + silencedetect on voice.wav)
+const SC=[0,8.8,16.9,24.3,32.6,42.6,48.7,55.5,END];
+const Y1=1430,Y2=1575,BIG=132,SMALL=82;
+// [text, color, size, appear time, y, hide time (default scene end)]
+const TX=[
+ [['زيت مستعمل',RED,BIG,6.0,Y1],['يبدو مقرفًا…',WHITE,SMALL,0.4,Y2]],
+ [['يسدّ الأنابيب',YEL,BIG,11.5,Y1],['ويلوّث الماء',WHITE,SMALL,12.7,Y2]],
+ [['لكن هناك من اكتشف…',WHITE,SMALL,17.0,Y1],['له مشترون!',LGREEN,BIG,21.8,Y2]],
+ [['سيارة صغيرة',ORANGE,BIG,25.4,Y1],['وعدة براميل نظيفة',WHITE,SMALL,26.6,Y2]],
+ [['كل يوم',RED,BIG,39.4,Y1],['دون توقف',WHITE,SMALL,40.6,Y2]],
+ [['يُنقّى ويتحوّل',WHITE,SMALL,43.8,Y1],['وقود حيوي',GOLD,BIG,46.8,Y2]],
+ [['شركات الطاقة تشتريه',WHITE,SMALL,49.6,Y1],['وقود أنظف',GREEN,BIG,53.6,Y2]],
+ [['ما يراه الناس نفاية',WHITE,SMALL,57.3,Y1,64.6],['مصدر دخل',YEL,BIG,60.8,Y2,64.6],
+  ['ما يرميه الآخرون',WHITE,SMALL,66.4,Y1],['فرصتك القادمة',YEL,BIG,69.7,Y2]],
+];
+// image, crop centre (source px) start->end, zoom start->end
+const IM=[
+ {src:'s1.jpg',c0:[560,656],c1:[620,600],z0:1,z1:1.08,zs:2},
+ {src:'s2.jpg',c0:[496,793],c1:[496,793],z0:1.06,z1:1},
+ {src:'s3.jpg',c0:[496,760],c1:[530,640],z0:1,z1:1.07},
+ {src:'s4.jpg',c0:[520,793],c1:[470,793],z0:1.06,z1:1},
+ {src:'s5.jpg',c0:[500,793],c1:[540,760],z0:1,z1:1.06},
+ {src:'s6.jpg',c0:[496,793],c1:[496,700],z0:1,z1:1.07},
+ {src:'s7.jpg',c0:[496,793],c1:[496,793],z0:1.06,z1:1},
+ {src:'s8.jpg',c0:[520,793],c1:[560,760],z0:1,z1:1.08},
+];
+let loaded=0;IM.forEach(m=>{m.img=new Image();m.img.onload=()=>{loaded++;if(loaded===IM.length)fontsReady()};m.img.src=m.src});
+function fontsReady(){Promise.all([document.fonts.load('900 100px Cairo'),document.fonts.load('700 100px Cairo')]).then(()=>{draw(0);window.ready=true})}
+
+function camera(i,t){const m=IM[i],iw=m.img.width,ih=m.img.height,k=E.io(prog(t,SC[i]+(m.zs||0),SC[i+1]));
+ const s=Math.max(W/iw,H/ih)*lerp(m.z0,m.z1,k),hw=W/(2*s),hh=H/(2*s);
+ const cx=clamp(lerp(m.c0[0],m.c1[0],k),hw,iw-hw),cy=clamp(lerp(m.c0[1],m.c1[1],k),hh,ih-hh);
+ return {s,cx,cy}}
+const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function stroke(col,w,a){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.globalAlpha=a;ctx.lineCap='round';ctx.lineJoin='round'}
+// ---------- overlays in image (source) coordinates ----------
+const SRC=[
+ function(t){// steam on the right + oil drops from the hood
+  for(let k=0;k<12;k++){const p=(t*.22+k/12)%1,x=910+Math.sin(p*6+k)*45+(k%3)*30,y=760-p*560,r=30+p*80;
+   const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=Math.sin(p*Math.PI)*.42;ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  [[310,0],[405,.8],[495,1.5],[360,2.2]].forEach(([x,o])=>{const p=((t+o)%2.6)/2.6,y=250+E.io(clamp(p*1.4-.25))*230,s=lerp(.4,1,clamp(p*4));ctx.globalAlpha=.85*(1-prog(p,.75,1));
+   ctx.fillStyle='#8a5a12';ctx.beginPath();ctx.moveTo(x,y-14*s);ctx.bezierCurveTo(x+9*s,y-2*s,x+9*s,y+9*s,x,y+9*s);ctx.bezierCurveTo(x-9*s,y+9*s,x-9*s,y-2*s,x,y-14*s);ctx.fill();
+   ctx.fillStyle='rgba(255,230,160,.8)';ctx.beginPath();ctx.arc(x-3*s,y+1*s,2.5*s,0,7);ctx.fill()})},
+ null,
+ function(t){// bulb glow pulse + rays
+  const k=prog(t,21.2,22.6);if(k<=0||k>=1)return;const b=Math.sin(k*Math.PI),x=612,y=150;
+  const g=ctx.createRadialGradient(x,y,0,x,y,260);g.addColorStop(0,'rgba(255,240,170,.95)');g.addColorStop(1,'rgba(255,200,80,0)');ctx.globalAlpha=b*.8;ctx.fillStyle=g;ctx.fillRect(x-260,y-260,520,520);
+  stroke('#fff4b8',5,(1-k)*.9);for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*(100+k*90),y+Math.sin(a)*(100+k*90));ctx.lineTo(x+Math.cos(a)*(140+k*170),y+Math.sin(a)*(140+k*170));ctx.stroke()}},
+ null,
+ function(t){// collection-point rings above each barrel, left to right
+  [[325,462,50],[462,475,70],[655,500,95],[886,535,130]].forEach(([x,y,w],i)=>{const r=w*.28,cy=y-w*.6,st=33.4+i*.55;if(t<st)return;
+   const p=((t-st)%2.6)/2.6,a=E.out(prog(t,st,st+.3));
+   stroke(WHITE,4,a*.8);ctx.beginPath();ctx.arc(x,cy,r,0,7);ctx.stroke();
+   stroke(YEL,3,a*(1-p)*.8);ctx.beginPath();ctx.arc(x,cy,r*(1+p*1.4),0,7);ctx.stroke();
+   ctx.globalAlpha=a*.9;ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(x,cy,r*.35,0,7);ctx.fill()})},
+ function(t){// dots flowing through the pipes, brown -> gold
+  if(t<43.2)return;const P=[[110,515],[265,515],[305,548],[320,600],[300,700],[300,900],[380,905],[640,912],[675,945],[680,995]];
+  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1];
+  const a=E.out(prog(t,43.2,43.8));for(let n=0;n<16;n++){const u=((t-43.2)*.16+n/16)%1,d=u*tot;let i=1;while(i<L.length-1&&L[i]<d)i++;
+   const f=(d-L[i-1])/(L[i]-L[i-1]),x=lerp(P[i-1][0],P[i][0],f),y=lerp(P[i-1][1],P[i][1],f),c=mix('#6b3a12','#ffd23f',E.io(prog(u,.3,.7)));
+   ctx.globalAlpha=a*.9*Math.min(1,u*10,(1-u)*10);ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill()}ctx.shadowBlur=0},
+ null,
+ function(t){// sparkles around the barrels
+  [[435,470,55],[505,475,55],[607,500,70],[697,515,80],[920,545,115]].forEach(([x,y,w],i)=>{const st=57.6+i*.35;if(t<st)return;
+   for(let j=0;j<3;j++){const ph=(t-st)*1.3+j*.33+rnd(i*7+j),p=ph%1,a=Math.sin(p*Math.PI)*E.out(prog(t,st,st+.3)),ang=rnd(i*3+j+Math.floor(ph))*6.28,rr=w*.55;
+    star(x+Math.cos(ang)*rr,y+Math.sin(ang)*rr*.9,lerp(6,16,a)*(w/80+.4),a)}})},
+];
+function star(x,y,r,a){ctx.globalAlpha=a;ctx.fillStyle='#fff6c8';ctx.shadowColor='#ffd23f';ctx.shadowBlur=12;ctx.beginPath();
+ for(let i=0;i<8;i++){const ang=i*Math.PI/4,rr=i%2?r*.28:r;ctx.lineTo(x+Math.cos(ang-Math.PI/2)*rr,y+Math.sin(ang-Math.PI/2)*rr)}ctx.closePath();ctx.fill();ctx.shadowBlur=0}
+// ---------- overlays in screen coordinates ----------
+function arrowHead(x,y,ang,s){ctx.beginPath();ctx.moveTo(x-Math.cos(ang-.5)*s,y-Math.sin(ang-.5)*s);ctx.lineTo(x,y);ctx.lineTo(x-Math.cos(ang+.5)*s,y-Math.sin(ang+.5)*s);ctx.stroke()}
+const SCR=[null,
+ function(t){// water line drawing itself along the bottom + warning sign
+  const p=E.io(prog(t,10.7,12.3));if(p>0){stroke('#5ab4ff',6,.75);ctx.shadowColor='#5ab4ff';ctx.shadowBlur=10;ctx.beginPath();
+   for(let x=W;x>=W*(1-p);x-=6)ctx.lineTo(x,1790+Math.sin(x/62+t*3)*14);ctx.stroke();ctx.shadowBlur=0}
+  const a=E.out(prog(t,11.5,11.9));if(a>0){const s=1+.08*Math.sin((t-11.5)*6),x=135,y=330;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+   stroke(INK,12,a*.5);tri();stroke(YEL,6,a*.85);tri();ctx.fillStyle=YEL;ctx.font='900 64px Cairo';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,8);ctx.restore()}},
+ null,
+ function(t){// route arrow from the van to the right, three stops
+  const pt=u=>{const a=[110,1730],b=[540,1600],c=[970,1700],v=1-u;return[v*v*a[0]+2*v*u*b[0]+u*u*c[0],v*v*a[1]+2*v*u*b[1]+u*u*c[1]]};
+  const p=E.io(prog(t,25.4,26.8));if(p<=0)return;ctx.setLineDash([22,16]);stroke(INK,10,.35);path(pt,p);stroke(WHITE,5,.85);path(pt,p);ctx.setLineDash([]);
+  const e=pt(p),e2=pt(Math.max(0,p-.02));stroke(WHITE,6,.9);arrowHead(e[0],e[1],Math.atan2(e[1]-e2[1],e[0]-e2[0]),30);
+  [[.28,26.6],[.52,27.5],[.76,28.1]].forEach(([u,st])=>{const a=E.back(prog(t,st,st+.4));if(a<=0)return;const q=pt(u);ctx.globalAlpha=1;
+   ctx.fillStyle=ORANGE;ctx.strokeStyle=WHITE;ctx.lineWidth=5;ctx.beginPath();ctx.arc(q[0],q[1],15*a,0,7);ctx.fill();ctx.stroke()})},
+ null,null,
+ function(t){// hand-drawn rising chart + leaves on the left edge
+  const x0=600,y0=600,w=400,h=300,a=E.out(prog(t,49.6,50));if(a>0){stroke(INK,9,a*.35);axes();stroke(WHITE,4,a*.8);axes();
+   const pts=[[0,.12],[.22,.3],[.42,.24],[.62,.52],[.82,.66],[1,.95]],p=E.io(prog(t,50,52.4)),n=p*(pts.length-1),q=[];
+   for(let i=0;i<=Math.floor(n);i++)q.push(pts[i]);if(n<pts.length-1){const i=Math.floor(n),f=n-i;q.push([lerp(pts[i][0],pts[i+1][0],f),lerp(pts[i][1],pts[i+1][1],f)])}
+   const xy=([u,v])=>[x0+20+u*(w-40),y0-v*h];stroke(INK,11,.4);poly(q.map(xy));stroke(GREEN,8,.95);poly(q.map(xy));
+   if(q.length>1){const e=xy(q[q.length-1]),b=xy(q[q.length-2]);arrowHead(e[0],e[1],Math.atan2(e[1]-b[1],e[0]-b[0]),26)}}
+  function axes(){ctx.beginPath();ctx.moveTo(x0,y0-h-10);ctx.lineTo(x0,y0);ctx.lineTo(x0+w,y0);ctx.stroke()}
+  [760,900,1040,1180].forEach((y,i)=>{const g=E.back(prog(t,51.6+i*.35,52.3+i*.35));if(g<=0)return;const sw=Math.sin(t*2+i)*.12;
+   ctx.save();ctx.translate(-6,y);ctx.rotate(-.5+sw+(i%2)*.3);ctx.scale(g,g);ctx.globalAlpha=.95;ctx.fillStyle='#5cc24a';ctx.strokeStyle='#1d4a17';ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(45,-38,95,0);ctx.quadraticCurveTo(45,38,0,0);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(80,0);ctx.stroke();ctx.restore()})},
+ function(t){// follow call-to-action with arrow from below
+  const a=E.out(prog(t,70.6,71.1));if(a<=0)return;
+  ctx.save();ctx.globalAlpha=a;ctx.font='700 58px Cairo';ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.strokeStyle=INK;ctx.lineWidth=9;ctx.strokeText('تابِعنا لمزيد من الأفكار',W/2,1712);ctx.fillStyle=WHITE;ctx.fillText('تابِعنا لمزيد من الأفكار',W/2,1712);ctx.restore();
+  const p=E.out(prog(t,70.8,71.5)),bob=Math.sin(t*6)*6,yb=1880,ye=lerp(1880,1775,p)+bob;stroke(WHITE,5,a*.9);ctx.beginPath();ctx.moveTo(W/2,yb);ctx.lineTo(W/2,ye);ctx.stroke();arrowHead(W/2,ye,-Math.PI/2,22)},
+];
+function tri(){ctx.beginPath();ctx.moveTo(0,-52);ctx.lineTo(56,44);ctx.lineTo(-56,44);ctx.closePath();ctx.stroke()}
+function path(pt,p){ctx.beginPath();for(let u=0;u<=p;u+=.01){const q=pt(u);ctx.lineTo(q[0],q[1])}ctx.stroke()}
+function poly(q){ctx.beginPath();q.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke()}
+function text(s,col,size,t0,y,t1,t){const p=prog(t,t0,t0+.45);if(p<=0)return;const a=clamp(p*2.2)*(1-prog(t,t1-.3,t1-.06));if(a<=0)return;const e=E.back(p);
+ ctx.save();ctx.font=`${size===BIG?900:700} ${size}px Cairo`;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+ const fit=Math.min(1,960/ctx.measureText(s).width);ctx.translate(W/2,y+(1-e)*36);ctx.scale(fit*lerp(.75,1,e),fit*lerp(.75,1,e));ctx.globalAlpha=a;
+ ctx.lineJoin='round';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;ctx.shadowOffsetY=4;ctx.strokeStyle=INK;ctx.lineWidth=size*.13;ctx.strokeText(s,0,0);
+ ctx.shadowColor='transparent';ctx.fillStyle=col;ctx.fillText(s,0,0);ctx.restore()}
+function scene(i,t,alpha){ctx.save();ctx.globalAlpha=alpha;
+ const c=camera(i,t);ctx.save();ctx.translate(W/2,H/2);ctx.scale(c.s,c.s);ctx.translate(-c.cx,-c.cy);ctx.drawImage(IM[i].img,0,0);
+ if(SRC[i]){ctx.save();SRC[i](t);ctx.restore()}ctx.restore();ctx.restore();
+ if(alpha<1)return;// overlays and text only once the scene owns the frame
+ const g=ctx.createLinearGradient(0,1250,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=g;ctx.fillRect(0,1250,W,H-1250);
+ if(SCR[i]){ctx.save();SCR[i](t);ctx.restore()}
+ TX[i].forEach(l=>text(l[0],l[1],l[2],l[3],l[4],l[5]??SC[i+1],t))}
+const XF=.4;// crossfade length
+function draw(t){ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ let i=0;while(i<SC.length-2&&t>=SC[i+1]-XF/2)i++;
+ const prev=i>0&&t<SC[i]+XF/2;
+ if(prev){scene(i-1,t,1);scene(i,t,E.io(prog(t,SC[i]-XF/2,SC[i]+XF/2)))}else scene(i,t,1);
+ const f=Math.max(1-prog(t,0,.35),prog(t,END-.6,END));if(f>0){ctx.globalAlpha=f;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
+</script></body></html>
