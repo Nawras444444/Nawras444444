@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميكايلا وأغنية عيد الميلاد</title>
+<meta name="claude:search" content="A vertical 9:16 Arabic horror motion comic player: seven inked storyboards play full-bleed with a synced Arabic voiceover, word-by-word captions in comic narration boxes, and cel-shaded 3D motion graphics in the white margins. A dark control deck has play, pause, frame stepping, a timeline with scene chips, safe-zone and white-zone guide overlays, and keyboard shortcuts. Like a short-form video editor preview.">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+/* VOICE: a horror tale told as an inked comic: quiet, tense, then it strikes
+   IDEA: a birthday invitation that turns, page by page (right to left), into a police evidence file
+   PICTURE: the seven storyboards full-bleed; cel-shaded 3D graphics live only in their white margins
+   COLOUR and TYPE: paper white, Royal Ink, violet for facts, crimson for threat, gold for clues; Cairo 800/900 headlines, Tajawal 700/800 captions
+   LAYOUT: 1080×1920 stage fitted to the window, a quiet ink control deck beside it (below it on phones) */
+:root{color-scheme:dark;--ink:#0B0F19;--vio:#6D28D9;--red:#DC2626;--gold:#D97706;--gold2:#F59E0B;--ivory:#F3E9D2;--deck:#10141f;--line:#262e44;--mut:#98a1b6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#070a12;color:#e8ebf4;font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh}
+.view{display:grid;place-items:center;padding:18px;min-height:0;background:radial-gradient(120% 80% at 50% 0,#151b2c,#070a12 70%)}
+.fitbox{position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #262e44}
+#stage{position:absolute;top:0;left:0;width:1080px;height:1920px;transform-origin:0 0;background:#fff;overflow:hidden;color:var(--ink);font-family:Tajawal,sans-serif}
+
+/* panels */
+#shake,#panels{position:absolute;inset:0}
+.pn{position:absolute;inset:0;opacity:0;visibility:hidden;background:#fff}
+.pn>img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
+.pn.s7>img{clip-path:polygon(0 4.5%,100% 0,100% 100%,0 100%)}
+.lock,.el{position:absolute;opacity:0;visibility:hidden}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(5,8,16,.16) 0 2px,transparent 2px 6px);mix-blend-mode:multiply}
+#black{position:absolute;inset:0;background:#03050a;opacity:0;visibility:hidden}
+#redv{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(220,38,38,0) 42%,rgba(220,38,38,.8) 100%);opacity:0;visibility:hidden}
+#wipe{position:absolute;top:-20px;bottom:-20px;left:0;width:1180px;background:#fff;border-left:16px solid var(--ink);box-shadow:-30px 0 0 rgba(11,15,25,.13)}
+#wipe::after{content:'';position:absolute;top:0;bottom:0;right:0;width:10px;background:var(--wc,var(--vio))}
+#grain{position:absolute;inset:-40px;opacity:.07;mix-blend-mode:multiply;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(11,15,25,.16) 100%)}
+
+/* header */
+#hdr{position:absolute;top:38px;left:54px;right:54px;opacity:0;visibility:hidden}
+#hdr .row{display:flex;justify-content:space-between;align-items:center;gap:20px}
+#hdr .ttl{display:flex;align-items:center;gap:12px;font:800 30px/1 Cairo,sans-serif;background:#fff;padding:9px 16px 11px;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--vio)}
+#hdr .dot{width:14px;height:14px;border-radius:50%;background:var(--red);flex:none}
+#hdr .scn{font:800 26px/1 Tajawal,sans-serif;background:var(--ink);color:#fff;padding:10px 14px 9px;white-space:nowrap}
+#hdr .bar{display:flex;gap:6px;margin-top:14px}
+#hdr .seg{height:8px;border:2px solid var(--ink);background:rgba(255,255,255,.85);position:relative;overflow:hidden}
+#hdr .seg i{position:absolute;inset:0;background:var(--ink);transform-origin:100% 50%;transform:scaleX(0)}
+#hdr .seg.on i{background:var(--vio)}
+
+/* motion-graphics box: 900×380 design space, fitted per panel into the white zone */
+#mg{position:absolute;left:90px;top:130px;width:900px;height:380px;transform-origin:50% 0}
+#e-title{left:0;top:20px;width:900px;text-align:center}
+#e-title .t1{display:block;font:900 150px/1 Cairo,sans-serif;letter-spacing:-2px}
+#e-title .t2{display:inline-block;margin-top:14px;font:800 58px/1.1 Cairo,sans-serif;color:#fff;background:var(--ink);padding:6px 22px 14px;box-shadow:9px 9px 0 var(--red)}
+#e-clock{left:610px;top:-6px;width:270px;height:360px;perspective:900px}
+.cpose{position:absolute;left:15px;top:8px;width:240px;height:240px;transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-26deg)}
+.cspin{position:absolute;inset:0;transform-style:preserve-3d}
+.cdisc{position:absolute;inset:0;border-radius:50%;background:var(--gold);border:5px solid var(--ink)}
+.cface{position:absolute;inset:0;border-radius:50%;background:#fff;border:10px solid var(--ink);box-shadow:inset -16px -16px 0 rgba(11,15,25,.09)}
+.tk{position:absolute;left:50%;top:6px;width:6px;height:16px;margin-left:-3px;background:var(--ink);transform-origin:50% 104px}
+.tk.big{width:9px;margin-left:-4.5px;height:24px;background:var(--gold)}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:6px}
+.hh{width:13px;height:62px;margin-left:-6.5px;background:var(--ink)}
+.mh{width:8px;height:90px;margin-left:-4px;background:var(--ink)}
+.sh{width:3px;height:96px;margin-left:-1.5px;background:var(--red)}
+.hub{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--gold2);border:4px solid var(--ink)}
+.clab{position:absolute;left:0;right:0;top:280px;text-align:center}
+.clab b{opacity:0;visibility:hidden;display:inline-block;font:900 42px/1 Cairo,sans-serif;background:var(--ink);color:#fff;padding:8px 18px 12px;box-shadow:6px 6px 0 var(--gold2)}
+#e-wave{left:20px;top:26px;width:540px;height:250px}
+#e-wave .bars{display:flex;justify-content:center;align-items:flex-end;gap:9px;height:140px;padding:0 40px}
+#e-wave .bars i{width:20px;height:10px;background:var(--vio);border:3px solid var(--ink);border-bottom:0}
+#e-wave svg{display:block;width:540px;height:80px}
+#e-wave .lbl{position:absolute;top:174px;right:40px;font:800 28px/1 Tajawal,sans-serif;background:#fff;border:3px solid var(--ink);padding:6px 12px}
+#e-loop{left:70px;top:292px;display:flex;align-items:center;gap:14px;padding:10px 24px 12px;background:#fff;border:4px solid var(--ink);border-radius:44px;box-shadow:8px 8px 0 var(--vio);font:800 34px/1 Tajawal,sans-serif;white-space:nowrap}
+#e-loop svg{width:44px;height:44px}
+#e-loop b{font:900 42px/1 Cairo,sans-serif;color:var(--vio);min-width:70px;text-align:center}
+#e-drum{left:50px;top:0;width:400px;height:370px;text-align:center}
+.dlab{font:800 34px/1 Tajawal,sans-serif;margin-bottom:14px}
+.dwin{position:relative;margin:0 auto;width:250px;height:190px;border:6px solid var(--ink);background:#fff;overflow:hidden;perspective:700px;box-shadow:12px 12px 0 var(--gold2)}
+.dwin::before,.dwin::after{content:'';position:absolute;top:0;bottom:0;width:26px;background:var(--gold);z-index:2}
+.dwin::before{left:0;border-right:5px solid var(--ink)}.dwin::after{right:0;border-left:5px solid var(--ink)}
+.drc{position:absolute;left:26px;right:26px;top:50%;height:150px;margin-top:-75px;transform-style:preserve-3d}
+.df{position:absolute;inset:0;display:grid;place-items:center;font:900 120px/1 Cairo,sans-serif;background:#fff;backface-visibility:hidden;border-block:3px solid #dfe3ec}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(11,15,25,.5) 0 15%,transparent 15% 85%,rgba(11,15,25,.5) 85%)}
+.dtag{display:inline-block;margin-top:20px;font:800 30px/1 Tajawal,sans-serif;background:var(--ink);color:#fff;padding:9px 16px 8px;opacity:0;visibility:hidden}
+#e-eye{left:500px;top:6px;width:370px;height:340px;background:var(--ink);color:#fff;border:5px solid var(--red);box-shadow:12px 12px 0 rgba(220,38,38,.3);padding:22px 26px;--n:#fff}
+#e-eye .r{display:flex;align-items:center;gap:14px;font:800 32px/1 Tajawal,sans-serif}
+#e-eye svg{width:76px;height:48px}
+#e-eye .n{font:900 112px/1.3 Cairo,sans-serif;color:var(--n);text-align:center}
+#e-eye .tm{font:700 28px/1 Tajawal,sans-serif;color:#c4cad8;text-align:center}
+#e-eye .lk{position:absolute;top:-24px;left:22px;font:800 28px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:8px 14px;opacity:0;visibility:hidden}
+#k-ret{left:60px;top:1000px;width:480px;height:210px;--rc:#fff}
+#k-ret .cn{position:absolute;width:74px;height:74px;border:0 solid var(--rc);filter:drop-shadow(0 0 2px #0B0F19) drop-shadow(0 0 1px #0B0F19)}
+#k-ret .a{top:0;right:0;border-top-width:9px;border-right-width:9px}#k-ret .b{top:0;left:0;border-top-width:9px;border-left-width:9px}
+#k-ret .c{bottom:0;right:0;border-bottom-width:9px;border-right-width:9px}#k-ret .d{bottom:0;left:0;border-bottom-width:9px;border-left-width:9px}
+#k-ret .rl{position:absolute;top:-56px;right:0;font:800 30px/1 Tajawal,sans-serif;background:var(--rc);color:var(--ink);padding:9px 14px;border:3px solid var(--ink)}
+#k-ret .lk{position:absolute;bottom:-62px;left:0;font:800 32px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:10px 16px;border:3px solid var(--ink);opacity:0;visibility:hidden}
+#k-imp{left:830px;top:540px;width:300px;height:300px}
+#e-cand{left:300px;top:-10px;width:300px;height:380px}
+#e-cand .fl,#e-cand .fk{transform-box:fill-box;transform-origin:50% 100%}
+.cd3{top:96px;width:270px;height:168px;border:5px solid var(--ink);padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.cd3 .tp{display:flex;align-items:center;gap:12px}
+.cd3 svg{width:58px;height:58px;flex:none}
+.cd3 .t{font:800 40px/1 Tajawal,sans-serif}
+.cd3 .s{font:700 27px/1.1 Tajawal,sans-serif;position:relative;height:30px}
+.cd3 .s span{position:absolute;inset:0}
+.bd{position:absolute;top:-30px;left:-30px;width:66px;height:66px;border-radius:50%;border:5px solid var(--ink);display:grid;place-items:center;font:900 38px/1 Cairo,sans-serif;color:#fff}
+#e-c1{left:612px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);box-shadow:10px 10px 0 rgba(11,15,25,.2)}
+#e-c1 .bd{background:var(--vio)}
+#e-c2{left:316px;background:var(--ink);color:#fff;box-shadow:10px 10px 0 var(--vio)}
+#e-c2 .bd{background:var(--gold2);color:var(--ink)}
+#e-c3{left:20px;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:10px 10px 0 var(--ink)}
+#e-c3 .bd{background:#fff;color:var(--ink)}
+#e-c3 .bd.x{background:var(--red);color:#fff;opacity:0;visibility:hidden}
+#e-ring{left:570px;top:-4px;width:310px;height:380px;text-align:center}
+#e-ring svg{width:300px;height:300px;display:block;margin:0 auto}
+#e-ring .p{font:900 66px/1 Cairo,sans-serif}
+#e-ring .l{font:800 30px/1 Tajawal,sans-serif;margin-top:-6px}
+#e-ring .res{position:absolute;top:118px;left:50%;transform:translateX(-50%);font:800 34px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:10px 18px;border:4px solid var(--ink);white-space:nowrap;opacity:0;visibility:hidden}
+#e-ebar{left:30px;top:70px;width:490px;height:250px}
+#e-ebar .l{font:800 30px/1 Tajawal,sans-serif;display:flex;justify-content:space-between}
+#e-ebar .l b{font:900 30px/1 Cairo,sans-serif;color:var(--vio)}
+#e-ebar .hist{display:flex;align-items:flex-end;gap:5px;height:96px;margin:14px 0 10px}
+#e-ebar .hist i{flex:1;height:4px;background:var(--vio);opacity:.85}
+#e-ebar .trk{position:relative;height:54px;border:5px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+#e-ebar .fill{position:absolute;top:0;bottom:0;right:0;width:0;background:linear-gradient(var(--vio) 0 55%,#5520b4 55%)}
+#e-ebar .trk::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 44px,rgba(11,15,25,.35) 44px 47px)}
+#e-radar{left:190px;top:-6px;width:520px;height:380px}
+#e-radar svg{display:block;width:520px;height:300px}
+#e-radar .rg{transform-box:fill-box;transform-origin:50% 50%}
+#e-radar .rds{display:flex;justify-content:center;gap:14px;margin-top:6px}
+.rd{font:800 30px/1 Tajawal,sans-serif;padding:9px 16px;border:4px solid var(--ink);opacity:0;visibility:hidden;white-space:nowrap}
+.rd.k{background:var(--red);color:#fff}.rd.a{background:var(--gold2)}
+#e-board{left:0;top:0;width:900px;height:380px}
+#e-board svg{position:absolute;inset:0;width:900px;height:380px;overflow:visible}
+#e-board .hubl{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:800 28px/1 Tajawal,sans-serif;background:var(--ink);color:#fff;padding:9px 16px;white-space:nowrap}
+.ev{top:150px;width:230px;height:200px;background:#fff;border:5px solid var(--ink);box-shadow:9px 9px 0 var(--gold2);text-align:center;padding-top:20px}
+.ev svg{width:96px;height:96px}
+.ev .lb{font:800 30px/1.1 Tajawal,sans-serif;margin-top:4px}
+.ev .no{position:absolute;top:-22px;right:14px;font:800 24px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:7px 12px;border:3px solid var(--ink)}
+#e-ev1{left:650px}#e-ev2{left:335px}#e-ev3{left:20px}
+#e-house{left:240px;top:-4px;width:420px;height:380px;text-align:center}
+#e-house svg{width:420px;height:300px;display:block}
+#e-house .l{display:inline-block;font:800 30px/1 Tajawal,sans-serif;background:#fff;border:4px solid var(--ink);padding:8px 14px;box-shadow:6px 6px 0 var(--gold2)}
+#k-cctv{left:105px;top:675px;width:840px;height:825px;color:#fff;font:700 34px/1 ui-monospace,Menlo,Consolas,monospace;direction:ltr}
+#k-cctv .cn{position:absolute;width:110px;height:110px;border:0 solid #fff;filter:drop-shadow(0 0 2px #000)}
+#k-cctv .a{top:0;left:0;border-top-width:10px;border-left-width:10px}#k-cctv .b{top:0;right:0;border-top-width:10px;border-right-width:10px}
+#k-cctv .c{bottom:0;left:0;border-bottom-width:10px;border-left-width:10px}#k-cctv .d{bottom:0;right:0;border-bottom-width:10px;border-right-width:10px}
+#k-cctv .rec{position:absolute;top:40px;left:44px;display:flex;align-items:center;gap:12px;text-shadow:0 0 4px #000}
+#k-cctv .rec i{width:22px;height:22px;border-radius:50%;background:var(--red)}
+#k-cctv .cam{position:absolute;top:40px;right:44px;text-shadow:0 0 4px #000}
+#k-cctv .tc{position:absolute;bottom:40px;right:44px;text-shadow:0 0 4px #000}
+#e-schem{left:40px;top:-6px;width:820px;height:380px}
+#e-schem svg{width:820px;height:380px;display:block;overflow:visible}
+#e-schem text{font:800 26px Tajawal,sans-serif;fill:var(--ink)}
+#e-emb{left:250px;top:-10px;width:400px;height:400px;text-align:center}
+#e-emb svg{width:400px;height:320px;display:block}
+#e-emb .rib{display:inline-block;margin-top:-26px;position:relative;font:800 36px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:12px 28px 14px;border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+#e-cap{left:0;top:50px;width:900px;text-align:center}
+#e-cap span{display:inline-block;font:800 44px/1 Cairo,sans-serif;background:#fff;border:4px solid var(--ink);padding:14px 26px 18px;box-shadow:8px 8px 0 var(--red);white-space:nowrap}
+#e-cap i{font-style:normal;color:var(--red)}
+
+/* captions */
+#caps{position:absolute;left:520px;top:1430px;width:0;height:0}
+.cap{position:absolute;left:0;top:0;width:max-content;max-width:850px;opacity:0;visibility:hidden}
+.box{position:relative;background:#fff;border:5px solid var(--ink);box-shadow:12px 12px 0 var(--vio);padding:22px 34px 26px;font:800 58px/1.4 Tajawal,sans-serif;text-align:center;text-wrap:balance}
+.cap.hot .box{box-shadow:12px 12px 0 var(--red)}
+.w{display:inline-block;position:relative;opacity:0;visibility:hidden}
+.w.r{color:var(--red)}.w.v{color:var(--vio)}
+.w.g{background:linear-gradient(transparent 60%,var(--gold2) 60% 92%,transparent 92%)}
+.w.on::after{content:'';position:absolute;left:2px;right:2px;bottom:4px;height:6px;border-radius:3px;background:var(--vio)}
+.w.r.on::after{background:var(--red)}
+.eq{position:absolute;top:-22px;left:26px;display:flex;align-items:flex-end;gap:4px;height:34px;padding:6px 9px;background:var(--ink)}
+.eq i{width:6px;height:4px;background:var(--gold2)}
+.cap.sp .box{background:var(--ink);color:#fff;border:6px solid var(--red);border-radius:58px;box-shadow:0 0 0 12px rgba(220,38,38,.16),10px 14px 0 rgba(11,15,25,.35);font:800 60px/1.38 Cairo,sans-serif;padding:30px 44px 34px}
+.cap.sp .tail{position:absolute;top:-34px;right:150px;width:60px;height:60px;background:var(--ink);border-top:6px solid var(--red);border-right:6px solid var(--red);transform:rotate(-45deg) skew(12deg,12deg)}
+.cap.sp .tag{position:absolute;top:-30px;left:40px;font:800 26px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:8px 14px;border:3px solid var(--ink)}
+#quote{opacity:0;visibility:hidden;position:absolute;top:140px;left:60px;right:60px;text-align:center;font:900 84px/1.24 Cairo,sans-serif;text-wrap:balance}
+#quote .qw{display:inline-block;opacity:0;visibility:hidden}
+#quote .qw.r{color:var(--red)}
+#quote .qi{display:block;width:96px;height:64px;margin:0 auto 10px}
+
+/* overlays */
+#safe,#guides{position:absolute;inset:0;pointer-events:none;display:none}
+.show-safe #safe,.show-guides #guides{display:block}
+#safe div{position:absolute;background:repeating-linear-gradient(45deg,rgba(220,38,38,.28) 0 14px,rgba(220,38,38,.12) 14px 28px);border:3px dashed var(--red)}
+#safe span{position:absolute;font:800 26px/1 Tajawal,sans-serif;background:var(--red);color:#fff;padding:6px 10px}
+#gz{position:absolute;border:4px dashed var(--vio);background:rgba(109,40,217,.08)}
+#gc{position:absolute;left:95px;width:890px;top:1320px;height:220px;border:4px dashed var(--gold)}
+#guides span{position:absolute;top:6px;right:8px;font:800 24px/1 Tajawal,sans-serif;background:var(--vio);color:#fff;padding:5px 9px}
+#gc span{background:var(--gold);color:var(--ink)}
+
+/* loading */
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#fff;z-index:9;font:800 44px/1.4 Cairo,sans-serif;text-align:center}
+#load small{display:block;font:700 30px Tajawal,sans-serif;color:#5b6378}
+
+/* control deck */
+.deck{background:var(--deck);border-inline-end:1px solid var(--line);padding:22px 22px 28px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.deck h1{font:800 26px/1.2 Cairo,sans-serif;margin:0}
+.meta{margin:6px 0 0;color:var(--mut);font-size:14px}
+.tc{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:baseline;background:#0a0d16;border:1px solid var(--line);padding:12px 14px;direction:ltr}
+.tc b{font:700 26px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;color:#fff}
+.tc span{font:600 13px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+.tr{display:flex;gap:8px;justify-content:center}
+.btn{display:grid;place-items:center;min-width:48px;height:48px;border:1px solid var(--line);background:#161c2b;cursor:pointer;padding:0 10px}
+.btn:hover{background:#1d2436}
+.btn:focus-visible,.chip:focus-visible,.tog:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn svg{width:22px;height:22px;fill:currentColor}
+.btn.main{min-width:120px;background:var(--vio);border-color:var(--vio);font:800 18px/1 Tajawal,sans-serif;gap:8px;grid-auto-flow:column}
+.btn.main:hover{background:#7c3aed}
+.scrub{position:relative;padding-top:4px}
+.scrub input{width:100%;accent-color:var(--vio);height:30px;margin:0}
+.ticks{position:relative;height:10px}
+.ticks i{position:absolute;top:0;width:2px;height:10px;background:var(--gold2)}
+.chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);background:#141a28;padding:8px 12px;cursor:pointer;text-align:start}
+.chip b{font:800 15px/1.2 Tajawal,sans-serif;white-space:nowrap}
+.chip span{font:600 13px/1 ui-monospace,Menlo,monospace;color:var(--mut);direction:ltr}
+.chip.on{border-color:var(--vio);background:#1c1636}
+.chip.on span{color:#c9b6ff}
+.tgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog{min-height:48px;border:1px solid var(--line);background:#141a28;cursor:pointer;font:700 15px/1.2 Tajawal,sans-serif;padding:8px 10px}
+.tog[aria-pressed=true]{background:#2a1f05;border-color:var(--gold2);color:#ffd88a}
+.note{color:var(--mut);font-size:14px;margin:0}
+.keys summary{cursor:pointer;font-weight:800}
+.keys ul{margin:10px 0 0;padding:0 18px 0 0;color:var(--mut);font-size:14px}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);background:#0a0d16;padding:1px 6px;color:#fff}
+.present .deck{display:none}.present .app{grid-template-columns:1fr}
+@media (max-width:900px){.app{grid-template-columns:1fr;height:auto}.view{height:78vh}.deck{border:0}}
+body.render{background:#fff}body.render .deck,body.render #load{display:none}
+body.render .app{display:block;height:auto}body.render .view{display:block;padding:0;background:none}body.render .fitbox{box-shadow:none}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="view" id="view" aria-label="معاينة الفيديو">
+<div class="fitbox" id="fit">
+<div id="stage">
+  <div id="shake">
+    <div id="panels"></div>
+    <div id="black"></div>
+    <div id="redv"></div>
+  </div>
+  <div id="wipe"></div>
+
+  <!-- panel-locked overlays (moved into their panels by script) -->
+  <div class="lock" id="k-ret" data-p="s2br"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="rl">تتبّع العين</span><span class="lk">لا رمش</span></div>
+  <div class="lock" id="k-imp" data-p="s3tr"><svg viewBox="-150 -150 300 300"><g stroke="#0B0F19" stroke-width="7" stroke-linejoin="round"><path d="M0-140 22-40 100-100 40-18 140 0 40 22 100 100 22 42 0 140-22 42-100 100-40 22-140 0-40-18-100-100-22-40z" fill="#DC2626"/><path d="M0-70 10-20 48-48 22-6 70 0 22 10 48 48 10 22 0 70-10 22-48 48-22 10-70 0-22-6-48-48-10-20z" fill="#F59E0B"/></g></svg></div>
+  <div class="lock" id="k-cctv" data-p="s6tr"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="rec"><i></i>REC</span><span class="cam">CAM 03</span><span class="tc" id="cctvT">23:41:07</span></div>
+
+  <div id="mg">
+    <div class="el" id="e-title"><span class="t1">ميكايلا</span><span class="t2">وأغنية عيد الميلاد</span></div>
+
+    <div class="el" id="e-clock"><div class="cpose"><div class="cspin" id="cspin"></div></div><div class="clab"><b id="clab">١٠:٠٠ م</b></div></div>
+
+    <div class="el" id="e-wave"><div class="bars" id="bars"></div>
+      <svg viewBox="0 0 540 80"><g stroke="#0B0F19" stroke-width="4" stroke-linejoin="round"><path d="M40 10H520L490 40H10Z" fill="#fff"/><path d="M10 40H490V70H10Z" fill="#c9cede"/><path d="M490 40 520 10V40L490 70Z" fill="#8f97ad"/></g></svg>
+      <span class="lbl">الشقة العلوية ↑</span></div>
+
+    <div class="el" id="e-loop"><svg viewBox="0 0 48 48" id="loopI"><path d="M38 17A16 16 0 1 0 40 28" fill="none" stroke="#6D28D9" stroke-width="6" stroke-linecap="round"/><path d="M40 5v13H27" fill="none" stroke="#6D28D9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نفس النغمة</span><b id="loopN">×١</b></div>
+
+    <div class="el" id="e-drum"><div class="dlab">تكرار الأغنية</div><div class="dwin"><div class="drc" id="drc"></div><div class="shade"></div></div><span class="dtag" id="dtag">مرّات · بالنغمة نفسها</span></div>
+
+    <div class="el" id="e-eye"><span class="lk" id="eyeLk">لا يرمش أبدًا</span><div class="r"><svg viewBox="0 0 80 50"><path d="M4 25C16 6 64 6 76 25 64 44 16 44 4 25z" fill="#fff" stroke="#DC2626" stroke-width="5"/><circle cx="40" cy="25" r="12" fill="#DC2626"/><circle cx="40" cy="25" r="5" fill="#0B0F19"/></svg>عدد الرمشات</div><div class="n">صفر</div><div class="tm" id="eyeT">منذ ٠٠:٠٠</div></div>
+
+    <div class="el" id="e-cand"><svg viewBox="0 0 300 380" width="300" height="380"><g stroke="#0B0F19" stroke-width="5" stroke-linejoin="round">
+      <path d="M30 290v52a120 34 0 0 0 240 0v-52" fill="#fff"/><path d="M30 300c20 30 40 0 60 22s40-12 60 10 40-14 60 8 40-18 60-30v-10H30z" fill="#6D28D9"/><ellipse cx="150" cy="290" rx="120" ry="34" fill="#fff"/>
+      <g id="cands"></g></g><g id="smoke" fill="none" stroke="#9aa3b8" stroke-width="7" stroke-linecap="round"></g></svg></div>
+
+    <div class="el cd3" id="e-c1"><span class="bd">✓</span><div class="tp"><svg viewBox="0 0 64 64"><path d="M20 28v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#0B0F19" stroke-width="6"/><rect x="12" y="28" width="40" height="28" rx="4" fill="#6D28D9" stroke="#0B0F19" stroke-width="5"/><circle cx="32" cy="41" r="5" fill="#fff"/></svg><span class="t">الباب</span></div><div class="s"><span>أُغلق بالقفل</span></div></div>
+    <div class="el cd3" id="e-c2"><span class="bd">✓</span><div class="tp"><svg viewBox="0 0 64 64"><path d="M18 8h10l4 14-7 5a30 30 0 0 0 12 12l5-7 14 4v10c0 4-3 7-7 7C27 53 11 37 11 15c0-4 3-7 7-7z" fill="#F59E0B" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><span class="t">الشرطة</span></div><div class="s"><span>تمّ الاتصال</span></div></div>
+    <div class="el cd3" id="e-c3"><span class="bd">؟</span><span class="bd x">✕</span><div class="tp"><svg viewBox="0 0 64 64"><circle cx="32" cy="22" r="11" fill="#fff" stroke="#0B0F19" stroke-width="5"/><path d="M12 56c2-12 10-18 20-18s18 6 20 18z" fill="#fff" stroke="#0B0F19" stroke-width="5" stroke-linejoin="round"/></svg><span class="t">الجار</span></div><div class="s"><span id="c3a">يسأل عن الضجيج</span><span id="c3b" style="opacity:0;visibility:hidden">صمت… ولم يعد</span></div></div>
+
+    <div class="el" id="e-ring"><svg viewBox="0 0 300 300"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#DC2626"/></linearGradient></defs>
+      <circle cx="150" cy="160" r="110" fill="none" stroke="#0B0F19" stroke-width="36"/><circle cx="150" cy="150" r="110" fill="none" stroke="#0B0F19" stroke-width="36"/><circle cx="150" cy="150" r="110" fill="none" stroke="#fff" stroke-width="24"/>
+      <circle id="ringArc" cx="150" cy="150" r="110" fill="none" stroke="url(#gr)" stroke-width="24" stroke-dasharray="691.15" stroke-dashoffset="691.15" transform="rotate(-90 150 150) scale(1 -1) translate(0 -300)"/>
+      <foreignObject x="60" y="105" width="180" height="90"><div xmlns="http://www.w3.org/1999/xhtml" class="p" id="ringP">٠٪</div></foreignObject></svg>
+      <div class="l">تحليل الصوت</div><span class="res" id="ringR">صوت بالغ ١٠٠٪</span></div>
+    <div class="el" id="e-ebar"><div class="l"><span>طاقة الصوت</span><b id="ebN">٠</b></div><div class="hist" id="hist"></div><div class="trk"><div class="fill" id="ebF"></div></div></div>
+
+    <div class="el" id="e-radar"><svg viewBox="0 0 520 300"><g stroke="#0B0F19" stroke-width="4" fill="none">
+      <path d="M260 40 470 150 260 260 50 150Z" fill="rgba(109,40,217,.07)" stroke-width="6"/><path d="M190 77 400 187M330 77 120 187M225 58 330 113"/><rect x="300" y="128" width="40" height="22" transform="skewX(-30)" fill="#F3E9D2"/><rect x="215" y="180" width="54" height="20" transform="skewX(30)" fill="#F3E9D2"/></g>
+      <g transform="translate(260 150) scale(1 .52)"><g id="sweep"><path d="M0 0L200 0A200 200 0 0 0 141-141Z" fill="rgba(109,40,217,.22)"/></g></g>
+      <ellipse class="rg" cx="260" cy="150" rx="200" ry="104" fill="none" stroke="#6D28D9" stroke-width="5"/><ellipse class="rg" cx="260" cy="150" rx="200" ry="104" fill="none" stroke="#6D28D9" stroke-width="5"/><ellipse class="rg" cx="260" cy="150" rx="200" ry="104" fill="none" stroke="#6D28D9" stroke-width="5"/>
+      <g id="nokid" opacity="0"><circle cx="260" cy="128" r="11" fill="#F3E9D2" stroke="#0B0F19" stroke-width="4"/><path d="M260 139 245 170h30z" fill="#F3E9D2" stroke="#0B0F19" stroke-width="4" stroke-linejoin="round"/><path d="M232 112 288 176M288 112 232 176" stroke="#DC2626" stroke-width="8" stroke-linecap="round"/></g></svg>
+      <div class="rds"><span class="rd k" id="rdK">أطفال في الشقة: لا أحد</span><span class="rd a" id="rdA">بالغون: ٢</span></div></div>
+
+    <div class="el" id="e-board"><svg viewBox="0 0 900 380"><g fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="14 11"><path class="dash" d="M450 52C560 70 700 90 765 150"/><path class="dash" d="M450 52V150"/><path class="dash" d="M450 52C340 70 200 90 135 150"/></g><circle cx="450" cy="52" r="10" fill="#DC2626" stroke="#0B0F19" stroke-width="4"/></svg><span class="hubl">مسرح الحفلة</span></div>
+    <div class="el ev" id="e-ev1"><span class="no">دليل ١</span><svg viewBox="0 0 90 90"><circle cx="45" cy="22" r="13" fill="#F3E9D2" stroke="#0B0F19" stroke-width="5"/><path d="M45 35 24 78h42z" fill="#F3E9D2" stroke="#0B0F19" stroke-width="5" stroke-linejoin="round"/><path d="M31 48h28" stroke="#0B0F19" stroke-width="4"/><circle cx="40" cy="21" r="2.6"/><circle cx="50" cy="21" r="2.6"/></svg><div class="lb">ألعاب عاجية</div></div>
+    <div class="el ev" id="e-ev2"><span class="no">دليل ٢</span><svg viewBox="0 0 90 90"><path d="M12 18c4 32 19 46 33 46s29-14 33-46" fill="none" stroke="#0B0F19" stroke-width="4"/><g fill="#F3E9D2" stroke="#0B0F19" stroke-width="3"><path d="M20 38c-5 7-5 15 0 19 5-4 5-12 0-19z"/><path d="M31 52c-5 7-5 15 0 19 5-4 5-12 0-19z"/><path d="M45 60c-5 7-5 15 0 19 5-4 5-12 0-19z"/><path d="M59 52c-5 7-5 15 0 19 5-4 5-12 0-19z"/><path d="M70 38c-5 7-5 15 0 19 5-4 5-12 0-19z"/></g></svg><div class="lb">قلادة حُليّ</div></div>
+    <div class="el ev" id="e-ev3"><span class="no">دليل ٣</span><svg viewBox="0 0 90 90"><rect x="16" y="38" width="58" height="40" fill="#F59E0B" stroke="#0B0F19" stroke-width="5"/><rect x="12" y="27" width="66" height="14" fill="#D97706" stroke="#0B0F19" stroke-width="5"/><path d="M45 27v51" stroke="#DC2626" stroke-width="8"/><path d="M45 27c-6-14-22-14-20-4s20 4 20 4c6-14 22-14 20-4s-20 4-20 4" fill="none" stroke="#0B0F19" stroke-width="4"/></svg><div class="lb">«هدايا»</div></div>
+
+    <div class="el" id="e-house"><svg viewBox="0 0 420 300"><g stroke="#0B0F19" stroke-width="5" stroke-linejoin="round">
+      <ellipse cx="210" cy="262" rx="190" ry="22" fill="rgba(11,15,25,.08)" stroke="none"/>
+      <path d="M40 112H130V252H40Z" fill="#c9cede"/><path d="M130 112 160 94V234L130 252Z" fill="#8f97ad"/><path d="M40 112 70 94H160L130 112Z" fill="#fff"/>
+      <g fill="#fff" stroke-width="3"><rect x="54" y="130" width="22" height="22"/><rect x="94" y="130" width="22" height="22"/><rect x="54" y="172" width="22" height="22"/><rect x="94" y="172" width="22" height="22"/><rect x="54" y="214" width="22" height="22"/></g>
+      <path d="M250 172H350V256H250Z" fill="#fff"/><path d="M350 172 382 152V236L350 256Z" fill="#c9cede"/><path d="M238 174 300 112 362 174Z" fill="#F59E0B"/><path d="M300 112 332 92 394 154 362 174Z" fill="#D97706"/>
+      <rect x="270" y="194" width="30" height="30" fill="#F59E0B"/><rect x="314" y="214" width="22" height="42" fill="#0B0F19"/></g>
+      <path class="dash" d="M166 196Q210 120 246 196" fill="none" stroke="#6D28D9" stroke-width="6" stroke-dasharray="12 10" stroke-linecap="round"/></svg><span class="l">بيت الوالدين</span></div>
+
+    <div class="el" id="e-schem"><svg viewBox="0 0 820 380"><g stroke="#0B0F19" stroke-width="5" fill="none">
+      <path d="M40 336H790" stroke-width="7"/><rect x="120" y="24" width="520" height="312" fill="#fff" stroke-width="6"/><path d="M120 130H640M120 236H640"/>
+      <path d="M140 236h22v-20h22v-20h22v-20h22v-20h22v-26" stroke-width="4"/>
+      <rect x="440" y="66" width="36" height="64" fill="#DC2626"/><rect x="440" y="172" width="36" height="64" fill="#F59E0B"/><rect x="628" y="168" width="24" height="42" fill="#dbe7ff" stroke-width="4"/></g>
+      <text x="560" y="104" text-anchor="middle">الطابق العلوي</text><text x="330" y="204" text-anchor="middle">شقة ميكايلا</text><text x="722" y="182" text-anchor="middle">النافذة</text>
+      <g fill="none" stroke-width="6" stroke-dasharray="13 10" stroke-linecap="round"><path class="dash" id="pUp" d="M458 220H250V100H430" stroke="#6D28D9"/><path class="dash" id="pWin" d="M458 220H612L630 200" stroke="#DC2626"/><path class="dash" id="pFall" d="M652 206Q692 236 702 334" stroke="#DC2626"/></g>
+      <g id="sx" opacity="0"><path d="M232 146 268 182M268 146 232 182" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/></g>
+      <circle cx="458" cy="220" r="11" fill="#DC2626" stroke="#0B0F19" stroke-width="4"/><circle id="sRing" cx="702" cy="334" r="16" fill="none" stroke="#DC2626" stroke-width="5" opacity="0"/></svg></div>
+
+    <div class="el" id="e-emb"><svg viewBox="0 0 400 320"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#D97706"/></linearGradient><clipPath id="ec"><polygon id="starC"/></clipPath></defs>
+      <polygon id="star" fill="url(#gg)" stroke="#0B0F19" stroke-width="7" stroke-linejoin="round"/>
+      <g clip-path="url(#ec)"><rect id="shine" x="-120" y="-40" width="60" height="420" fill="rgba(255,255,255,.55)" transform="skewX(-20)"/></g>
+      <circle cx="200" cy="160" r="102" fill="#0B0F19"/><circle cx="200" cy="160" r="88" fill="none" stroke="#F59E0B" stroke-width="4" stroke-dasharray="6 8"/>
+      <path d="M200 84 150 214H250Z" fill="#F59E0B" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><g fill="#DC2626"><circle cx="186" cy="150" r="9"/><circle cx="214" cy="182" r="9"/><circle cx="176" cy="196" r="8"/><circle cx="206" cy="122" r="7"/></g><circle cx="200" cy="80" r="12" fill="#fff" stroke="#0B0F19" stroke-width="4"/></svg>
+      <span class="rib">مكانه الآن: مجهول</span></div>
+
+    <div class="el" id="e-cap"><span dir="ltr">[ <i id="capDot">◉</i> النهاية مفتوحة // ]</span></div>
+  </div>
+
+  <div id="caps"></div>
+  <div id="quote"></div>
+
+  <header id="hdr"><div class="row"><span class="ttl"><span class="dot" id="hdot"></span>ميكايلا وأغنية عيد الميلاد</span><span class="scn" id="hscn">المشهد ١ – الصوت</span></div><div class="bar" id="hbar"></div></header>
+  <div id="grain"></div><div id="vig"></div>
+
+  <div id="safe"><div style="left:0;right:0;top:0;height:150px"><span style="top:12px;left:12px">واجهة التطبيق</span></div><div style="left:920px;right:0;top:760px;height:800px"></div><div style="left:0;right:0;bottom:0;height:340px"><span style="bottom:12px;left:12px">الوصف والأزرار</span></div></div>
+  <div id="guides"><div id="gz"><span>منطقة البياض</span></div><div id="gc"><span>منطقة الكابشن</span></div></div>
+  <div id="load">جارٍ تجهيز المشاهد<small id="loadP">٠٪</small></div>
+</div>
+</div>
+</section>
+
+<aside class="deck" aria-label="أدوات التشغيل">
+  <header><h1>ميكايلا وأغنية عيد الميلاد</h1><p class="meta"><bdi dir="ltr">1080×1920</bdi> · <bdi dir="ltr">30 fps</bdi> · <bdi dir="ltr">02:00</bdi> · <bdi dir="ltr">3600</bdi> إطار · صوت الراوي فقط</p></header>
+  <div class="tc"><b id="smpte">00:00:00:00</b><span id="fno">F 0000 / 3600</span></div>
+  <div class="tr">
+    <button class="btn" id="bNext" title="إطار تالٍ (←)" aria-label="إطار تالٍ"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7z"/><rect x="5" y="5" width="2.5" height="14"/></svg></button>
+    <button class="btn main" id="bPlay" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="iPlay"><path d="M7 4l11 8-11 8z"/></svg><span id="tPlay">تشغيل</span></button>
+    <button class="btn" id="bPrev" title="إطار سابق (→)" aria-label="إطار سابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7z"/><rect x="16.5" y="5" width="2.5" height="14"/></svg></button>
+    <button class="btn" id="bRe" title="إعادة (R)" aria-label="إعادة من البداية"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-7 7h2.4A4.6 4.6 0 1 0 12 7.4V10L7.5 6.2 12 2.4z"/></svg></button>
+  </div>
+  <div class="scrub"><input type="range" id="scr" min="0" max="3600" step="1" value="0" aria-label="شريط الزمن"><div class="ticks" id="ticks"></div></div>
+  <ol class="chips" id="chips"></ol>
+  <div class="tgs">
+    <button class="tog" id="tClk" aria-pressed="true">نقرات خفيفة</button>
+    <button class="tog" id="tSafe" aria-pressed="false">مناطق الأمان (S)</button>
+    <button class="tog" id="tGuide" aria-pressed="false">مناطق البياض (G)</button>
+    <button class="tog" id="tPres" aria-pressed="false">وضع العرض (F)</button>
+  </div>
+  <p class="note">الكابشن متزامن كلمةً كلمة مع الصوت الفعلي (١٩٤ كلمة). اللقطات تُقطع على إيقاع السرد، والعناصر المتحركة تنتقل تلقائيًا إلى المساحة البيضاء في كل لوحة.</p>
+  <details class="keys"><summary>اختصارات لوحة المفاتيح</summary><ul>
+    <li><kbd>Space</kbd> تشغيل / إيقاف · <kbd>R</kbd> إعادة</li>
+    <li><kbd>←</kbd> <kbd>→</kbd> إطار واحد · مع <kbd>Shift</kbd> ثانية</li>
+    <li><kbd>1</kbd>–<kbd>7</kbd> القفز إلى المشهد</li>
+    <li><kbd>S</kbd> مناطق الأمان · <kbd>G</kbd> مناطق البياض · <kbd>F</kbd> وضع العرض</li></ul></details>
+</aside>
+</div>
+<audio id="vo" preload="auto" src="assets/narration.mp3"></audio>
+<script src="assets/data.js"></script>
+<script src="assets/gsap.min.js"></script>
+<script>
+{
+const D=window.DATA,FPS=30,DUR=120,NF=DUR*FPS,W=D.words;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const AR=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const p2=n=>String(n).padStart(2,'0');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nz=(i,f)=>{const x=Math.sin(i*12.9898+f*78.233)*43758.5453;return x-Math.floor(x)};
+const ENV=[...D.env].map(c=>parseInt(c,36)/35);
+const env=f=>ENV[Math.max(0,Math.min(ENV.length-1,f))]||0;
+const RENDER=new URLSearchParams(location.search).has('render');
+if(RENDER)document.body.classList.add('render');
+
+const SC=[[1,'الصوت',0],[2,'العاشرة',19.8],[3,'الظلام',41.6],[4,'الدعوة',62.6],[5,'الحقيقة',72.9],[6,'الكاميرات',91.7],[7,'النهاية',108.9]];
+const scEnd=i=>i<6?SC[i+1][2]:DUR;
+// panel cuts follow the narration beats: [id, start, end, transform-origin, scaleFrom, scaleTo]
+const PN=[
+ ['s1tl',0,9.9,'30% 0%'],['s1tr',9.9,13.6,'70% 0%'],['s1bl',13.6,16.8,'60% 10%'],['s1br',16.8,19.8,'40% 0%'],
+ ['s2tl',19.8,23.2,'35% 0%'],['s2tr',23.2,26.4,'65% 0%'],['s2bl',26.4,30.7,'50% 0%'],['s2br',30.7,41.6,'26% 57%',1.02,1.1],
+ ['s3tl',41.6,49.6,'50% 0%'],['s3tr',49.6,54.45,'80% 35%'],['s3bl',54.45,57.35,'40% 0%'],['s3br',57.35,62.6,'45% 0%'],
+ ['s4tl',62.6,64.9,'45% 30%'],['s4tr',64.9,68,'60% 20%'],['s4bl',68,70.4,'60% 30%'],['s4br',70.4,72.9,'50% 50%'],
+ ['s5tl',72.9,78.1,'60% 0%'],['s5bl',78.1,85.2,'40% 0%'],['s5tr',85.2,88.3,'70% 0%'],['s5br',88.3,91.7,'45% 50%'],
+ ['s6tl',91.7,95.2,'50% 0%'],['s6tr',95.2,104.4,'50% 45%'],['s6bl',104.4,106.9,'50% 50%'],['s6br',106.9,108.9,'60% 70%'],
+ ['s7br',108.9,112.4,'60% 70%',1,1.05],['s7tr',112.4,114,'70% 65%',1,1.05],['s7bl',114,116.4,'45% 70%',1,1.05],['s7tl',116.4,120,'82% 57%',1,1.16]];
+const CAPY={s6tr:200};
+
+/* ---------- build DOM ---------- */
+const panels=$('#panels');
+panels.innerHTML=PN.map(p=>`<div class="pn${p[0][1]==='7'?' s7':''}" id="p-${p[0]}"><img src="assets/${p[0]}.webp" alt=""></div>`).join('');
+$$('.lock').forEach(l=>$('#p-'+l.dataset.p).appendChild(l));
+['s6tr','s6bl'].forEach(id=>$('#p-'+id).insertAdjacentHTML('beforeend','<div class="scan"></div>'));
+$('#hbar').innerHTML=SC.map((s,i)=>`<span class="seg" style="flex:${(scEnd(i)-s[2]).toFixed(1)}"><i></i></span>`).join('');
+const segs=$$('#hbar .seg'),segI=segs.map(s=>s.firstChild);
+// clock
+$('#cspin').innerHTML=[...Array(7)].map((_,i)=>`<div class="cdisc" style="transform:translateZ(${-6-i*5}px)"></div>`).join('')+
+ `<div class="cface" style="transform:translateZ(0)">${[...Array(12)].map((_,i)=>`<i class="tk${i%3?'':' big'}" style="transform:rotate(${i*30}deg)"></i>`).join('')}<i class="hand hh" id="hh"></i><i class="hand mh" id="mh"></i><i class="hand sh" id="sh"></i><i class="hub"></i></div>`;
+$('#bars').innerHTML='<i></i>'.repeat(16);const bars=$$('#bars i');
+$('#drc').innerHTML=[...Array(10)].map((_,i)=>`<div class="df" style="transform:rotateX(${-i*36}deg) translateZ(231px)">${AR(i+1)}</div>`).join('');
+$('#hist').innerHTML='<i></i>'.repeat(28);const hist=$$('#hist i');
+$('#cands').innerHTML=[100,150,200].map((x,i)=>`<rect x="${x-12}" y="160" width="24" height="120" fill="#6D28D9"/><path d="M${x-12} 190h24M${x-12} 222h24M${x-12} 254h24" stroke="#fff" stroke-width="7"/><rect x="${x-12}" y="160" width="24" height="120" fill="none"/><path d="M${x} 160v-14" stroke-width="4"/><g class="fl"><g class="fk" id="fk${i}"><path d="M${x} 96C${x+17} 118 ${x+15} 144 ${x} 144S${x-17} 118 ${x} 96Z" fill="#F59E0B"/><path d="M${x} 116C${x+7} 126 ${x+7} 138 ${x} 138S${x-7} 126 ${x} 116Z" fill="#fff" stroke-width="3"/></g></g>`).join('');
+$('#smoke').innerHTML=[100,150,200].map(x=>`<path d="M${x} 140c-16-20 16-32 0-52s16-32 0-52"/>`).join('');
+{const pts=[];for(let i=0;i<48;i++){const r=i%2?126:146,a=i/48*Math.PI*2;pts.push((200+r*Math.sin(a)).toFixed(1)+','+(160-r*Math.cos(a)).toFixed(1))}$('#star').setAttribute('points',pts.join(' '));$('#starC').setAttribute('points',pts.join(' '))}
+// captions
+const capsEl=$('#caps'),wEl=[],chunkEls=[];
+D.chunks.forEach((c,k)=>{const m=D.mode[c[0]];if(m==='q')return;const sc=W[c[0]][3];
+ const el=document.createElement('div');el.className='cap '+(m==='d'?'sp':'nr')+([2,3,4].includes(sc)?' hot':'');
+ el.innerHTML=`<div class="box">${m==='d'?'<i class="tail"></i><span class="tag">صوتٌ خلف الباب</span>':'<span class="eq"><i></i><i></i><i></i><i></i><i></i></span>'}${c.map(i=>`<span class="w ${W[i][4]}">${esc(W[i][0])}</span>`).join(' ')}</div>`;
+ capsEl.appendChild(el);const ws=[...el.querySelectorAll('.w')];c.forEach((i,j)=>wEl[i]=ws[j]);chunkEls.push({el,c,eq:[...el.querySelectorAll('.eq i')],box:el.firstChild,sp:m==='d'});});
+const qIdx=W.map((_,i)=>i).filter(i=>D.mode[i]==='q');
+$('#quote').innerHTML='<svg class="qi" viewBox="0 0 120 80" aria-hidden="true"><g fill="#D97706"><circle cx="30" cy="30" r="22"/><path d="M52 30c0 26-16 42-36 46l-3-9c13-5 21-16 21-30z"/><circle cx="88" cy="30" r="22"/><path d="M110 30c0 26-16 42-36 46l-3-9c13-5 21-16 21-30z"/></g></svg>'+qIdx.map(i=>`<span class="qw${W[i][4]==='r'?' r':''}">${esc(W[i][0])}</span>`).join(' ');
+$$('#quote .qw').forEach((e,j)=>wEl[qIdx[j]]=e);
+// timeline ticks + chips
+$('#ticks').innerHTML=SC.map(s=>`<i style="right:${(s[2]/DUR*100).toFixed(2)}%"></i>`).join('');
+$('#chips').innerHTML=SC.map((s,i)=>`<li><button class="chip" data-i="${i}"><b>${AR(s[0])} – ${s[1]}</b><span>${p2(Math.floor(s[2]/60))}:${p2(Math.floor(s[2]%60))}</span></button></li>`).join('');
+
+/* ---------- timeline ---------- */
+gsap.defaults({lazy:false});
+const tl=gsap.timeline({paused:true});const CL=[];
+const IR={immediateRender:false};
+const pop=(s,t,o={})=>{const d=o.d||1.1;tl.fromTo(s,{autoAlpha:0,scale:o.from??.3},{autoAlpha:1,scale:1.08,duration:d*.7,ease:'power3.out',...IR},t).to(s,{scale:1,duration:d*.3,ease:'sine.inOut'},t+d*.7);CL.push(t+.1)};
+const out=(s,t)=>tl.to(s,{autoAlpha:0,duration:.6,ease:'power1.in'},t);
+const show=(s,t,d=.4)=>tl.fromTo(s,{autoAlpha:0},{autoAlpha:1,duration:d,...IR},t);
+const dashes=new Map();
+$$('path.dash').forEach((p,k)=>{const L=p.getTotalLength(),svg=p.ownerSVGElement,ns='http://www.w3.org/2000/svg';
+ let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(ns,'defs');svg.prepend(defs)}
+ const m=document.createElementNS(ns,'mask');m.id='dm'+k;m.setAttribute('maskUnits','userSpaceOnUse');m.setAttribute('x','-100');m.setAttribute('y','-100');m.setAttribute('width','1200');m.setAttribute('height','700');
+ const mp=document.createElementNS(ns,'path');mp.setAttribute('d',p.getAttribute('d'));mp.setAttribute('fill','none');mp.setAttribute('stroke','#fff');mp.setAttribute('stroke-width','18');mp.setAttribute('stroke-linecap','round');
+ mp.style.strokeDasharray=L;mp.style.strokeDashoffset=L;m.appendChild(mp);defs.appendChild(m);p.setAttribute('mask',`url(#dm${k})`);dashes.set(p,{mp,L})});
+const draw=(p,t,d=1.5)=>{const {mp,L}=dashes.get(typeof p==='string'?$(p):p);tl.fromTo(mp,{strokeDashoffset:L},{strokeDashoffset:0,duration:d,ease:'power1.inOut',...IR},t)};
+
+// panels: 0.4 s crossfade inside a scene, hard cut hidden under the page-turn between scenes, Ken Burns throughout
+const isScene=a=>SC.some(s=>s[2]===a&&a>0);
+PN.forEach((p,i)=>{const [id,a,b,org,k0=1.02,k1=1.07]=p,el=$('#p-'+id),nx=PN[i+1];el.style.transformOrigin=org;
+ const t0=i===0?0:isScene(a)?a:a-.2,tEnd=nx?(isScene(nx[1])?nx[1]+.02:nx[1]+.25):DUR;
+ if(i===0)tl.set(el,{autoAlpha:1},0);else tl.fromTo(el,{autoAlpha:0},{autoAlpha:1,duration:isScene(a)?.01:.4,ease:'none',...IR},t0);
+ if(nx)tl.set(el,{autoAlpha:0},tEnd);
+ tl.fromTo(el,{scale:k0},{scale:k1,duration:tEnd-t0,ease:'sine.inOut',...IR},t0);});
+// motion-graphics box glides into each panel's measured white zone
+const fit=id=>{if(id[1]==='7')return{x:0,y:400,scale:1};const [x0,x1,y1]=D.zones[id],h=y1-130,w=x1-x0,s=Math.max(.62,Math.min(1,w/900,h/380));
+ return{x:(x0+x1)/2-540,y:Math.max(0,(Math.min(h,480)-380*s)/2),scale:s}};
+tl.set('#mg',fit('s1tl'),0);PN.slice(1).forEach(p=>tl.to('#mg',{...fit(p[0]),duration:.7,ease:'power2.inOut'},p[1]-.35));
+PN.forEach(p=>{if(p[1]>0)tl.to('#caps',{y:CAPY[p[0]]||0,duration:.5,ease:'power2.inOut'},p[1]-.25)});
+// page-turn wipe, right to left, at every scene change
+tl.set('#wipe',{x:1100},0);
+SC.slice(1).forEach(s=>{tl.set('#wipe',{'--wc':[2,3,4].includes(s[0])?'#DC2626':s[0]===7?'#D97706':'#6D28D9'},s[2]-.42);tl.fromTo('#wipe',{x:1100},{x:-1220,duration:.8,ease:'power2.inOut',...IR},s[2]-.4)});
+
+// S1 · cold open, clock, upstairs voices, the loop
+tl.fromTo('#e-title',{autoAlpha:0},{autoAlpha:1,duration:.01,...IR},.05);
+tl.fromTo('#e-title .t1',{y:60,opacity:0},{y:0,opacity:1,duration:.7,ease:'power3.out',...IR},.1).fromTo('#e-title .t2',{y:40,opacity:0},{y:0,opacity:1,duration:.6,ease:'power3.out',...IR},.45);
+tl.to('#e-title',{autoAlpha:0,y:-40,scale:.8,duration:.5,ease:'power2.in'},1.6);
+tl.fromTo('#hdr',{autoAlpha:0,y:-24},{autoAlpha:1,y:0,duration:.6,ease:'power3.out',...IR},1.9);
+gsap.set('#hh',{rotation:180});gsap.set('#mh',{rotation:0});
+pop('#e-clock',2,{d:1.2});tl.fromTo('#cspin',{rotationY:0},{rotationY:360,duration:4,ease:'power1.inOut',...IR},2);
+tl.to('#mh',{rotation:1440,duration:2.4,ease:'power2.inOut'},16.85).to('#hh',{rotation:300,duration:2.4,ease:'power2.inOut'},16.85);
+tl.fromTo('#clab',{autoAlpha:0,scale:.5},{autoAlpha:1,scale:1,duration:.4,ease:'back.out(1.7)',...IR},19.25);CL.push(19.3);
+pop('#e-wave',10,{d:1});pop('#e-loop',15,{d:1});out(['#e-wave','#e-loop'],19.3);out('#e-clock',22);
+// S2 · drum counter, then the eyes
+gsap.set('#drc',{z:-231,rotationX:0});
+pop('#e-drum',21);for(let i=1;i<=9;i++){tl.to('#drc',{rotationX:i*36,duration:.55,ease:'back.out(1.5)'},20.6+1.5*i);CL.push(20.6+1.5*i)}
+tl.fromTo('#dtag',{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.4,ease:'back.out(1.6)',...IR},34.6);out('#e-drum',38.6);
+tl.fromTo('#k-ret',{autoAlpha:0,scale:1.6},{autoAlpha:1,scale:1,duration:1,ease:'power3.out',...IR},36.5);CL.push(36.6);
+pop('#e-eye',37.4);
+tl.set('#k-ret',{'--rc':'#DC2626'},39.56).set('#e-eye',{'--n':'#DC2626'},39.56);show('#k-ret .lk',39.6,.25);show('#eyeLk',39.6,.25);CL.push(39.6);
+tl.fromTo('#redv',{autoAlpha:0},{autoAlpha:.5,duration:.25,...IR},37.3).to('#redv',{autoAlpha:.16,duration:1.2},37.55).to('#redv',{autoAlpha:0,duration:.6},40.9);
+out(['#k-ret','#e-eye'],41.1);
+// S3 · candles out, blackout, knocks, three cards
+pop('#e-cand',42.2);tl.to('#e-cand .fl',{scale:0,duration:.35,stagger:.13,ease:'power2.in'},46);
+const smk=$$('#smoke path');smk.forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+ tl.fromTo(p,{strokeDashoffset:L,opacity:1},{strokeDashoffset:0,duration:1.4,ease:'power1.out',...IR},46.15+i*.13).to(p,{opacity:0,duration:.8},47.6)});
+out('#e-cand',48.4);
+tl.fromTo('#black',{autoAlpha:0},{autoAlpha:.9,duration:.5,ease:'power2.in',...IR},48.3).to('#black',{autoAlpha:0,duration:.35,ease:'power1.out'},49.72);
+[50.34,51.26,52.36].forEach(k=>{
+ tl.to('#shake',{keyframes:[{x:-18,y:7,duration:.05},{x:14,y:-9,duration:.05},{x:-8,y:5,duration:.06},{x:4,y:-2,duration:.06},{x:0,y:0,duration:.08}]},k);
+ tl.fromTo('#redv',{autoAlpha:.55},{autoAlpha:0,duration:.45,ease:'power2.out',...IR},k);
+ tl.fromTo('#k-imp',{autoAlpha:1,scale:.45,rotation:0},{autoAlpha:0,scale:1.25,rotation:12,duration:.5,ease:'power2.out',...IR},k)});
+gsap.set('#e-c3',{rotationY:-14,transformPerspective:700});
+pop('#e-c1',53.4);pop('#e-c2',55.4);pop('#e-c3',57.4);
+tl.to('#e-c3 .bd:not(.x)',{autoAlpha:0,duration:.2},59.96).fromTo('#e-c3 .bd.x',{autoAlpha:0,scale:.3},{autoAlpha:1,scale:1,duration:.45,ease:'back.out(1.7)',...IR},59.96);
+tl.to('#c3a',{autoAlpha:0,duration:.25},59.96).fromTo('#c3b',{autoAlpha:0},{autoAlpha:1,duration:.3,...IR},60.1);CL.push(60);
+tl.fromTo('#p-s3br img',{filter:'grayscale(0) contrast(1)'},{filter:'grayscale(1) contrast(1.25)',duration:.3,...IR},59.96);
+out(['#e-c1','#e-c2','#e-c3'],62.1);
+// S4 · voice analysis
+pop('#e-ring',63.4,{d:1.2});pop('#e-ebar',64.4);
+tl.fromTo('#ringArc',{strokeDashoffset:691.15},{strokeDashoffset:0,duration:4,ease:'power1.inOut',...IR},64.6);
+tl.fromTo('#ringR',{autoAlpha:0,scale:.4},{autoAlpha:1,scale:1,duration:.45,ease:'back.out(1.6)',...IR},68.65);CL.push(68.6);
+out(['#e-ring','#e-ebar'],72.3);
+// S5 · radar, then the evidence board
+pop('#e-radar',73.4);tl.to('#nokid',{opacity:1,duration:.3},75.8);show('#rdK',75.9,.3);show('#rdA',79.3,.3);CL.push(75.9,79.3);out('#e-radar',81.8);
+show('#e-board',82.4,.5);pop('#e-ev1',82.6);draw($$('#e-board path.dash')[0],82.9);pop('#e-ev2',84.2);draw($$('#e-board path.dash')[1],84.5);pop('#e-ev3',88.4);draw($$('#e-board path.dash')[2],88.7);
+out(['#e-board','#e-ev1','#e-ev2','#e-ev3'],92.1);
+// S6 · new home, CCTV aperture, the building section
+pop('#e-house',92.8);draw('#e-house .dash',93.7,1.2);out('#e-house',96.4);
+tl.fromTo('#k-cctv',{autoAlpha:0,scale:1.18},{autoAlpha:1,scale:1,duration:1.2,ease:'power3.out',...IR},95.4);CL.push(95.5);out('#k-cctv',104);
+pop('#e-schem',100.6);draw('#pUp',101,1);tl.fromTo('#sx',{opacity:0,scale:.3,transformOrigin:'50% 50%'},{opacity:1,scale:1,duration:.4,ease:'back.out(1.8)',...IR},101.9);CL.push(101.9);
+draw('#pWin',104.6,1.2);draw('#pFall',107,2);out('#e-schem',109.9);
+// S7 · emblem, closing quote, capsule, the reflection
+tl.fromTo('#e-emb',{autoAlpha:0,y:90,rotationX:28,transformPerspective:800},{autoAlpha:1,y:0,rotationX:0,duration:1.2,ease:'power3.out',...IR},109.6);CL.push(109.7);
+tl.fromTo('#shine',{x:-60},{x:520,duration:1,ease:'power2.inOut',...IR},111);out('#e-emb',113.8);
+show('#quote',112.3,.3);tl.fromTo('#quote .qi',{scale:.4,rotation:-20},{scale:1,rotation:0,duration:.6,ease:'back.out(1.8)',...IR},112.3);
+qIdx.forEach(i=>tl.fromTo(wEl[i],{autoAlpha:0,y:46,filter:'blur(10px)'},{autoAlpha:1,y:0,filter:'blur(0px)',duration:.45,ease:'power3.out',...IR},W[i][1]-.05));
+tl.fromTo('#e-cap',{autoAlpha:0,y:20},{autoAlpha:1,y:0,duration:1,ease:'power2.out',...IR},114.6);
+tl.fromTo('#redv',{autoAlpha:0},{autoAlpha:.4,duration:.07,repeat:3,yoyo:true,...IR},118.6);
+
+// captions: box per chunk, words appear exactly when spoken
+const starts=chunkEls.map(o=>Math.max(0,W[o.c[0]][1]-.12));
+chunkEls.forEach((o,k)=>{const last=o.c[o.c.length-1],nextQ=qIdx.length?W[qIdx[0]][1]-.12:DUR;
+ const hide=Math.min(k+1<chunkEls.length?starts[k+1]:nextQ,W[last][2]+.9);
+ gsap.set(o.el,{xPercent:-50,yPercent:-50,rotation:o.sp?0:(k%2?.9:-1.2)});
+ tl.fromTo(o.el,{autoAlpha:0,y:26,scale:.94},{autoAlpha:1,y:0,scale:1,duration:.28,ease:'back.out(1.6)',...IR},starts[k]);
+ o.c.forEach(i=>tl.fromTo(wEl[i],{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.16,ease:'power2.out',...IR},Math.max(0,W[i][1]-.04)));
+ tl.to(o.el,{autoAlpha:0,y:-12,duration:.2,ease:'power1.in'},hide-.2);o.hide=hide;o.show=starts[k];});
+tl.set({},{},DUR);
+if(Math.abs(tl.duration()-DUR)>1e-6)console.error('timeline drift',tl.duration());
+
+/* ---------- per-frame layer (deterministic from t) ---------- */
+let lastSc=-1,lastW=-1;
+const ws=W.map(w=>w[1]);
+const wordAt=t=>{let lo=0,hi=ws.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(ws[m]<=t){r=m;lo=m+1}else hi=m-1}return r>=0&&t<W[r][2]+.25?r:-1};
+const sceneAt=t=>{let i=0;while(i<6&&t>=SC[i+1][2])i++;return i};
+const ease=gsap.parseEase('power1.inOut');
+const grain=$('#grain'),hdot=$('#hdot'),hscn=$('#hscn');
+function frame(t){
+ const f=Math.min(NF-1,Math.floor(t*FPS+1e-6)),e=env(f),si=sceneAt(t);
+ segs.forEach((s,i)=>{segI[i].style.transform=`scaleX(${Math.max(0,Math.min(1,(t-SC[i][2])/(scEnd(i)-SC[i][2])))})`;s.classList.toggle('on',i===si)});
+ if(si!==lastSc){hscn.textContent=`المشهد ${AR(si+1)} – ${SC[si][1]}`;lastSc=si}
+ hdot.style.transform=`scale(${1+e*.7})`;
+ const wi=wordAt(t);if(wi!==lastW){if(lastW>=0&&wEl[lastW])wEl[lastW].classList.remove('on');if(wi>=0&&wEl[wi]&&D.mode[wi]!=='q')wEl[wi].classList.add('on');lastW=wi}
+ for(const o of chunkEls){if(t<o.show||t>o.hide)continue;
+  if(o.sp)o.box.style.transform=`translate(${(Math.sin(t*31)*2).toFixed(1)}px,${(Math.cos(t*27)*2).toFixed(1)}px)`;
+  else o.eq.forEach((b,i)=>b.style.height=(4+22*e*(.55+.45*nz(i,f))).toFixed(0)+'px')}
+ // S1
+ $('#sh').style.transform=`rotate(${Math.floor(Math.max(0,t-2))*6}deg)`;
+ if(t>9.8&&t<20){const mode=t<10.6?0:t<13.3?1:t<14?2:3;
+  bars.forEach((b,i)=>{let h;if(mode===0)h=10+20*nz(i,f);else if(mode===1)h=24+110*nz(i,f);else if(mode===2)h=8;else h=30+80*(.5+.5*Math.sin(i*.8-t*6));
+   b.style.height=h.toFixed(0)+'px';b.style.background=mode===1?'#DC2626':'#6D28D9'})}
+ if(t>14.8&&t<20){$('#loopI').style.transform=`rotate(${(-t*200)%360}deg)`;$('#loopN').textContent=t<15.6?'×١':t<19?'×'+AR(1+Math.floor((t-15.6)/.16)):'×∞'}
+ // S2
+ if(t>36&&t<42)$('#eyeT').textContent='منذ '+AR('00:'+p2(Math.max(0,Math.floor(t-36.5))));
+ // S3 flames
+ if(t>42&&t<47)for(let i=0;i<3;i++)$('#fk'+i).style.transform=`scale(${(1+.06*Math.sin(t*13+i)).toFixed(3)},${(1+.1*Math.sin(t*17+i*2)).toFixed(3)})`;
+ // S4
+ if(t>63&&t<73){const p=ease(Math.max(0,Math.min(1,(t-64.6)/4)));$('#ringP').textContent=AR(Math.round(p*100))+'٪';
+  $('#ebF').style.width=(e*100).toFixed(1)+'%';$('#ebN').textContent=AR(Math.round(e*100));hist.forEach((b,i)=>b.style.height=(4+90*env(f-27+i)).toFixed(0)+'px')}
+ // S5
+ if(t>73&&t<83){$$('#e-radar .rg').forEach((r,k)=>{const u=t-74-k*.66,ph=u<0?-1:(u%2)/2;r.style.opacity=ph<0?0:1-ph;r.style.transform=`scale(${ph<0?.2:.2+ph})`});
+  $('#sweep').setAttribute('transform',`rotate(${(t*140)%360})`)}
+ // S6
+ if(t>95&&t<105){$('#cctvT').textContent='23:41:'+p2((7+Math.floor(t-95.2))%60);$('#k-cctv .rec i').style.opacity=Math.floor(t*2)%2?.15:1}
+ $$('.scan').forEach(s=>s.style.opacity=(.75+.25*nz(3,f)).toFixed(2));
+ if(t>108.9&&t<111){const u=((t-108.9)%1);$('#sRing').setAttribute('opacity',(1-u).toFixed(2));$('#sRing').setAttribute('r',(16+u*30).toFixed(1))}
+ // S7
+ if(t>114)$('#capDot').style.opacity=Math.floor(t*2.5)%2?.3:1;
+ grain.style.transform=`translate(${Math.floor(nz(1,f)*40-20)}px,${Math.floor(nz(2,f)*40-20)}px)`;
+}
+function render(t){tl.seek(t,false);frame(t);if(guides)drawGuides(t)}
+
+/* ---------- guides ---------- */
+let guides=false;
+function drawGuides(t){const p=PN.find(p=>t>=p[1]&&t<p[2])||PN[PN.length-1];const gz=$('#gz');
+ if(p[0][1]==='7'){Object.assign(gz.style,{left:'40px',width:'1000px',top:'130px',height:'720px'});return}
+ const [x0,x1,y1]=D.zones[p[0]];Object.assign(gz.style,{left:x0+'px',width:(x1-x0)+'px',top:'130px',height:(y1-130)+'px'})}
+
+/* ---------- playback (narration is the master clock) ---------- */
+const vo=$('#vo');let t=0,playing=false,t0=0,ac=null,clicks=true;
+const clickSet=CL.sort((a,b)=>a-b);
+function blip(big){if(!ac||!clicks)return;const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(big?1320:1760,n);o.frequency.exponentialRampToValueAtTime(big?660:900,n+.06);
+ g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(big?.05:.035,n+.004);g.gain.exponentialRampToValueAtTime(.0001,n+(big?.25:.07));o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.3)}
+function fire(a,b){for(const c of clickSet)if(c>a&&c<=b)blip(Math.abs(c-68.6)<.05)}
+function play(){if(t>=DUR-.01)t=0;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ vo.currentTime=Math.min(t,vo.duration||t);if(t<(vo.duration||DUR))vo.play().catch(()=>{});t0=performance.now()-t*1000;playing=true;ui()}
+function pause(){playing=false;vo.pause();ui()}
+function seek(nt){t=Math.max(0,Math.min(DUR,nt));if(playing){vo.currentTime=Math.min(t,vo.duration||t);t0=performance.now()-t*1000;if(vo.paused&&t<(vo.duration||DUR))vo.play().catch(()=>{})}render(t);ui()}
+function loop(now){if(playing){let nt=(now-t0)/1000;
+  if(!vo.paused&&!vo.ended&&Math.abs(vo.currentTime-nt)>.05){nt=vo.currentTime;t0=now-nt*1000}
+  fire(t,nt);t=Math.min(nt,DUR);if(t>=DUR){playing=false;vo.pause()}render(t);ui()}requestAnimationFrame(loop)}
+const smpte=$('#smpte'),fno=$('#fno'),scr=$('#scr'),chips=$$('.chip');
+function ui(){const f=Math.min(NF,Math.round(t*FPS)),s=Math.floor(f/FPS);smpte.textContent=`00:${p2(Math.floor(s/60))}:${p2(s%60)}:${p2(f%FPS)}`;
+ fno.textContent=`F ${String(f).padStart(4,'0')} / ${NF}`;if(document.activeElement!==scr)scr.value=f;
+ $('#tPlay').textContent=playing?'إيقاف':'تشغيل';$('#bPlay').setAttribute('aria-label',playing?'إيقاف':'تشغيل');
+ $('#iPlay').innerHTML=playing?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M7 4l11 8-11 8z"/>';
+ const si=sceneAt(t);chips.forEach((c,i)=>c.classList.toggle('on',i===si))}
+const toggle=()=>playing?pause():play();
+$('#bPlay').onclick=toggle;$('#bRe').onclick=()=>{seek(0);play()};
+$('#bPrev').onclick=()=>{pause();seek(Math.round(t*FPS-1)/FPS)};$('#bNext').onclick=()=>{pause();seek(Math.round(t*FPS+1)/FPS)};
+scr.oninput=()=>seek(scr.value/FPS);
+const jump=i=>seek(i?SC[i][2]+.45:0);
+chips.forEach(c=>c.onclick=()=>jump(+c.dataset.i));
+const tog=(id,fn)=>{const b=$(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)};return b};
+tog('#tClk',v=>clicks=v);
+const bS=tog('#tSafe',v=>$('#stage').classList.toggle('show-safe',v));
+const bG=tog('#tGuide',v=>{guides=v;$('#stage').classList.toggle('show-guides',v);render(t)});
+const bP=tog('#tPres',v=>{document.body.classList.toggle('present',v);if(v){const r=$('#view').requestFullscreen?.();r&&r.catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k=e.key;
+ if(k===' '){e.preventDefault();toggle()}else if(k==='r'||k==='R')$('#bRe').click();
+ else if(k==='ArrowLeft'){e.preventDefault();pause();seek(e.shiftKey?t+1:Math.round(t*FPS+1)/FPS)}
+ else if(k==='ArrowRight'){e.preventDefault();pause();seek(e.shiftKey?t-1:Math.round(t*FPS-1)/FPS)}
+ else if(k>='1'&&k<='7')jump(k-1);else if(k==='s'||k==='S')bS.click();else if(k==='g'||k==='G')bG.click();else if(k==='f'||k==='F')bP.click()});
+
+/* ---------- fit stage ---------- */
+const fitEl=$('#fit'),stage=$('#stage'),view=$('#view');
+function fitStage(){const s=RENDER?1:Math.min((view.clientWidth-36)/1080,(view.clientHeight-36)/1920);fitEl.style.width=1080*s+'px';fitEl.style.height=1920*s+'px';stage.style.transform=`scale(${s})`}
+const ro=new ResizeObserver(fitStage);ro.observe(view);fitStage();
+
+/* ---------- load ---------- */
+const imgs=$$('#panels img');let done=0;const lp=$('#loadP');
+Promise.all([document.fonts.ready,...imgs.map(i=>i.decode().catch(()=>{}).then(()=>{done++;lp.textContent=AR(Math.round(done/imgs.length*100))+'٪'}))]).then(()=>{
+ $('#load').remove();render(0);ui();requestAnimationFrame(loop);window.seekTo=x=>{t=x;render(x)};window.tl=tl;window.ready=true});
+}
+</script>
+</body>
+</html>
