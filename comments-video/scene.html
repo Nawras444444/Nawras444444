@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<style>
+@font-face{font-family:Cairo;font-weight:800;src:url(cairo-arabic-800-normal.woff2)}
+@font-face{font-family:Plex;font-weight:700;src:url(ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+html,body{margin:0;background:#071725}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Times below are VO-file seconds; OFF shifts them to video time (VO's first 1.75s, a stray "النص الصوتي", is cut).
+const OFF=1.75, W=1080, H=1920, END=95.0;
+const NAVY='#071725', BLUE='#38A9E8', AMBER='#F2B85B', WHITE='#F5F4EF';
+// shot: [panel, startVO, transitionIn, kenBurns]
+const SHOTS=[
+ ['s1A',1.75,'none','in'],['s1B',6.45,'zoom','out'],['s1C',12.6,'slideL','in'],['s1D',14.55,'push','out'],
+ ['s2A',19.65,'circle','in'],['s2B',23.5,'rotY','out'],['s2C',26.2,'sweep','in'],['s2D',28.15,'slideUp','out'],
+ ['s3A',29.95,'dissolve','in'],['s3B',33.7,'radial','out'],['s3C',36.0,'zoom','in'],['s3D',39.0,'slideR','out'],
+ ['s4A',41.95,'dissolve','in'],['s4B',45.9,'circle','out'],['s4C',49.7,'push','in'],['s4D',51.75,'slideUp','out'],
+ ['s5A',53.55,'zoom','in'],['s5B',57.05,'sweep','out'],['s5C',60.55,'slideL','in'],['s5D',61.78,'dissolve','out'],
+ ['s6A',64.15,'circle','in'],['s6B',66.42,'rotY','out'],['s6C',68.7,'dissolve','in'],['s6D',72.5,'radial','out'],
+ ['s7A',74.7,'sweep','in'],['s7B',77.9,'slideUp','out'],['s7C',80.0,'circle','in'],['s7D',82.0,'push','out'],
+ ['s8A',84.2,'dissolve','in'],['s8B',86.5,'slideR','out'],['s8C',89.9,'zoom','in'],['s8D',92.2,'dissolve','out'],
+];
+const TD={none:0,zoom:.45,slideL:.35,slideR:.35,slideUp:.4,push:.5,circle:.5,rotY:.5,sweep:.45,dissolve:.45,radial:.5};
+// caption: [startVO, endVO, text, y(0-1), style, kicker]; *word* = amber (comments/emotion), _word_ = blue (thinking)
+const CAPS=[
+ [2.0,6.3,'لماذا نقرأ *التعليقات*|قبل أن _نفهم_ المنشور؟',.72,'title'],
+ [6.58,8.3,'هل لاحظت؟',.74,'punch'],
+ [8.4,9.6,'تفتح *التعليقات…*',.74,'rise'],
+ [9.64,12.5,'قبل أن تُكمل قراءة المنشور',.74,'rise'],
+ [12.76,14.45,'قد يبدو الأمر عادياً',.22,'rise'],
+ [14.62,16.95,'لكنه يكشف شيئاً _مثيراً_',.74,'rise'],
+ [17.04,19.55,'عن طريقة _تفكيرنا_',.74,'rise'],
+ [19.72,23.4,'الفهم يحتاج|_تركيزاً وجهداً_',.74,'rise','أولاً'],
+ [23.58,26.1,'بينما *تعليق واحد…*',.2,'rise'],
+ [26.24,28.1,'يمنحنا حكماً *سريعاً*',.76,'punch'],
+ [28.22,29.85,'*وجاهزاً*',.2,'punch'],
+ [30.0,33.6,'*آراء الآخرين*|تؤثر في نظرتنا',.2,'rise','ثانياً'],
+ [33.76,35.95,'عندما نقرأ تعليقاً *غاضباً*',.2,'rise'],
+ [36.06,38.95,'نرى المنشور بشكل *سلبي*',.76,'rise'],
+ [39.06,41.85,'قبل أن _نفهم محتواه_',.2,'rise'],
+ [42.0,45.8,'نحن بطبيعتنا|نراقب *المجموعة*',.74,'rise','ثالثاً'],
+ [45.96,49.65,'إذا اتفقت *أغلب التعليقات*|على رأي معيّن',.76,'rise'],
+ [49.76,51.7,'قد نميل إلى *تبنّيه*',.2,'rise'],
+ [51.82,53.5,'دون أن _نفكّر فيه جيداً_',.2,'rise'],
+ [53.58,55.8,'وهناك سبب آخر…',.74,'rise'],
+ [55.92,57.0,'*الفضول*',.74,'punch'],
+ [57.14,60.45,'نريد أن نعرف|ماذا *فهم الآخرون؟*',.2,'rise'],
+ [60.6,61.72,'وما الذي *فاتنا؟*',.76,'punch'],
+ [61.82,64.1,'وهل هناك شيء|_لا نعرفه؟_',.2,'rise'],
+ [64.2,66.35,'لكن *المشكلة* تبدأ',.74,'rise'],
+ [66.46,68.65,'عندما تصبح *التعليقات*',.2,'rise'],
+ [68.74,70.0,'هي التي تشرح لنا المنشور',.2,'rise'],
+ [70.06,72.45,'بدلاً من أن _نفهمه بأنفسنا_',.2,'rise'],
+ [72.54,74.65,'_الحل_ بسيط',.2,'punch'],
+ [74.76,77.85,'اقرأ المنشور _كاملاً_ أولاً',.76,'step','١'],
+ [77.92,79.95,'افهم _الفكرة_ والسياق',.76,'step','٢'],
+ [80.0,81.95,'كوّن _رأيك الخاص_',.74,'step','٣'],
+ [82.04,84.15,'ثم انتقل إلى *التعليقات*',.2,'rise'],
+ [84.26,86.45,'واستفد من *الآراء المختلفة*',.74,'rise'],
+ [86.54,87.9,'دون أن تسمح لها',.2,'rise'],
+ [87.92,89.85,'أن _تفكّر بدلاً منك_',.2,'rise'],
+ [89.92,92.15,'تذكّر…',.2,'rise'],
+ [91.16,END+OFF,'_افهم أولاً._|*ثم احكم.*',.26,'stack'],
+];
+// shift to video time
+for(const s of SHOTS)s[1]=Math.max(0,s[1]-OFF);
+for(const c of CAPS){c[0]-=OFF;c[1]=Math.min(c[1]-OFF,END)}
+CAPS[CAPS.length-2][1]=89.35; // "تذكّر" yields to the final stack
+// each caption finishes its fade-out before the next one enters
+for(let i=0;i+1<CAPS.length;i++)CAPS[i][1]=Math.min(CAPS[i][1],CAPS[i+1][0]-.24);
+
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const off1=new OffscreenCanvas(W,H),o1=off1.getContext('2d');
+const off2=new OffscreenCanvas(W,H),o2=off2.getContext('2d');
+const IMG={};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, eo=t=>1-Math.pow(1-t,3), cl=t=>Math.max(0,Math.min(1,t));
+// grain tile
+const grain=new OffscreenCanvas(512,512);{const g=grain.getContext('2d'),d=g.createImageData(512,512);
+ for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*90;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+
+function drawShot(g,i,t){ // Ken Burns
+  const [p,st,,kb]=SHOTS[i]; const en=i+1<SHOTS.length?SHOTS[i+1][1]:END;
+  const u=cl((t-st+.3)/(en-st+.8)); const im=IMG[p];
+  const z0=kb==='in'?1.0:1.12, z1=kb==='in'?1.12:1.0, z=z0+(z1-z0)*ease(u)*.9+(z1-z0)*u*.1;
+  const base=W/im.width, s=base*z, dw=im.width*s, dh=im.height*s;
+  const px=(i%3-1)*18*(u-.5), py=((i>>1)%2?1:-1)*22*(u-.5);
+  g.fillStyle=NAVY;g.fillRect(0,0,W,H);
+  g.drawImage(im,(W-dw)/2+px,(H-dh)/2+py,dw,dh);
+}
+function shotAt(t){let i=0;while(i+1<SHOTS.length&&t>=SHOTS[i+1][1])i++;return i}
+
+function composite(t){
+  const i=shotAt(t), type=SHOTS[i][2], d=TD[type], st=SHOTS[i][1];
+  const k=d?cl((t-st)/d):1;
+  if(k>=1||i===0){drawShot(ctx,i,t);return}
+  drawShot(o1,i-1,t);drawShot(o2,i,t);const e=ease(k);
+  ctx.save();ctx.fillStyle=NAVY;ctx.fillRect(0,0,W,H);
+  switch(type){
+   case 'dissolve':ctx.drawImage(off1,0,0);ctx.globalAlpha=e;ctx.drawImage(off2,0,0);break;
+   case 'zoom':ctx.globalAlpha=1-e;const zs=1+e*.35;ctx.drawImage(off1,W/2-W*zs/2,H/2-H*zs/2,W*zs,H*zs);
+     ctx.globalAlpha=e;const zi=.85+.15*e;ctx.drawImage(off2,W/2-W*zi/2,H/2-H*zi/2,W*zi,H*zi);break;
+   case 'slideL':ctx.drawImage(off1,-W*e,0);ctx.drawImage(off2,W-W*e,0);break;
+   case 'slideR':ctx.drawImage(off1,W*e,0);ctx.drawImage(off2,-W+W*e,0);break;
+   case 'slideUp':ctx.drawImage(off1,0,-H*e*.35);ctx.drawImage(off2,0,H-H*e);break;
+   case 'push':ctx.filter=`blur(${Math.sin(Math.PI*k)*10}px)`;const ps=1+e*.25;ctx.globalAlpha=1;
+     ctx.drawImage(off1,W/2-W*ps/2,H/2-H*ps/2,W*ps,H*ps);ctx.globalAlpha=e;const pi=1.2-.2*e;
+     ctx.drawImage(off2,W/2-W*pi/2,H/2-H*pi/2,W*pi,H*pi);break;
+   case 'circle':ctx.drawImage(off1,0,0);ctx.beginPath();ctx.arc(W/2,H/2,e*Math.hypot(W,H)/2,0,7);ctx.clip();ctx.drawImage(off2,0,0);break;
+   case 'radial':ctx.drawImage(off1,0,0);ctx.beginPath();ctx.moveTo(W/2,H/2);ctx.arc(W/2,H/2,2000,-Math.PI/2,-Math.PI/2+e*Math.PI*2);ctx.closePath();ctx.clip();ctx.drawImage(off2,0,0);break;
+   case 'rotY':{const a=k<.5?1-ease(k*2):ease(k*2-1),src=k<.5?off1:off2,sx=Math.max(.02,a);
+     ctx.globalAlpha=.4+.6*a;ctx.drawImage(src,W/2-W*sx/2,H*(1-(.92+.08*a))/2,W*sx,H*(.92+.08*a));break}
+   case 'sweep':{ctx.drawImage(off1,0,0);const x=-W*.4+e*W*1.8;ctx.save();ctx.beginPath();ctx.rect(0,0,x,H);ctx.clip();ctx.drawImage(off2,0,0);ctx.restore();
+     const gr=ctx.createLinearGradient(x-160,0,x+60,0);gr.addColorStop(0,'rgba(242,184,91,0)');gr.addColorStop(.75,'rgba(255,226,170,.55)');gr.addColorStop(1,'rgba(242,184,91,0)');
+     ctx.globalCompositeOperation='screen';ctx.fillStyle=gr;ctx.fillRect(x-160,0,220,H);break}
+  }
+  ctx.restore();
+}
+
+function words(line){ // -> [{w,col}]
+  const out=[];let col=WHITE;
+  for(const tok of line.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean)){
+    const c=tok[0]==='*'?AMBER:tok[0]==='_'?BLUE:WHITE, s=c===WHITE?tok:tok.slice(1,-1);
+    for(const w of s.split(' ').filter(Boolean))out.push({w,c});
+  }return out;
+}
+function lineWidth(ws,sp){ctx.direction='rtl';return ws.reduce((a,o)=>a+ctx.measureText(o.w).width,0)+sp*(ws.length-1)}
+
+function drawCaption(c,t){
+  const [a,b,text,y,style,kick]=c; if(t<a-.05||t>b+.2)return;
+  const lt=t-a, out=cl((t-b)/.2), lines=text.split('|');
+  const size=style==='title'?84:style==='punch'?(text.length<12?118:88):style==='stack'?112:76;
+  ctx.save();ctx.font=`800 ${size}px Cairo`;
+  const lh=size*1.32, cy=y*H;
+  // scrim: soft vertical gradient band, no box edges
+  const sa=cl(lt/.35)*(1-out)*.62, bandH=lh*lines.length+(kick?120:40)+160;
+  const gr=ctx.createLinearGradient(0,cy-bandH/2,0,cy+bandH/2);
+  gr.addColorStop(0,'rgba(7,23,37,0)');gr.addColorStop(.5,`rgba(7,23,37,${sa})`);gr.addColorStop(1,'rgba(7,23,37,0)');
+  ctx.fillStyle=gr;ctx.fillRect(0,cy-bandH/2,W,bandH);
+  let y0=cy-(lh*(lines.length-1))/2;
+  if(kick){ // kicker: "أولاً" / step number
+    const ka=cl(lt/.3)*(1-out);ctx.save();ctx.globalAlpha=ka;ctx.textAlign='center';ctx.direction='rtl';
+    if(style==='step'){const r=54,yy=y0-lh*.5-r-30;ctx.strokeStyle=AMBER;ctx.lineWidth=5;ctx.beginPath();ctx.arc(W/2,yy,r*(.6+.4*eo(cl(lt/.35))),0,7);ctx.stroke();
+      ctx.font='800 70px Cairo';ctx.fillStyle=AMBER;ctx.textBaseline='middle';ctx.fillText(kick,W/2,yy+6)}
+    else{ctx.font='700 60px Plex';ctx.fillStyle=BLUE;ctx.shadowColor='rgba(56,169,232,.7)';ctx.shadowBlur=24;ctx.fillText(kick,W/2,y0-lh*.62)}
+    ctx.restore();y0+=style==='step'?24:14;
+  }
+  lines.forEach((ln,li)=>{
+    const ws=words(ln), sp=size*.28, lw=lineWidth(ws,sp);
+    const scale=lw>W*.84?W*.84/lw:1;
+    // stack: line 2 waits for "ثم احكم" in the VO (92.82-91.16)
+    const tt=lt-li*(style==='stack'?1.66:style==='title'?.18:0);
+    if(tt<0)return;
+    const inn=cl(tt/.45), e=eo(inn);
+    let sc=1;if(style==='punch'||style==='stack'){const p=cl(tt/.32);sc=p<.55?.85+.3*eo(p/.55):1.15-.15*ease((p-.55)/.45)}
+    const yy=y0+li*lh+(1-e)*26;
+    ctx.save();ctx.translate(W/2,yy);ctx.scale(scale*sc,scale*sc);
+    ctx.globalAlpha=e*(1-out);ctx.filter=inn<1?`blur(${(1-e)*8}px)`:'none';
+    ctx.textBaseline='middle';ctx.direction='rtl';ctx.textAlign='right';
+    let x=lw/2;
+    for(const o of ws){
+      const glow=o.c!==WHITE?cl((tt-.25)/.4):0;
+      ctx.fillStyle=o.c===WHITE?WHITE:mix(WHITE,o.c,glow);
+      ctx.shadowColor=o.c===WHITE?'rgba(0,0,0,.55)':(o.c===AMBER?`rgba(242,184,91,${.65*glow})`:`rgba(56,169,232,${.65*glow})`);
+      ctx.shadowBlur=o.c===WHITE?18:30;
+      ctx.fillText(o.w,x,0);x-=ctx.measureText(o.w).width+sp;
+    }
+    ctx.restore();
+  });
+  ctx.restore();
+}
+function mix(a,b,k){const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`}
+
+function draw(t){
+  composite(t);
+  // grade: navy lift + vignette
+  ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(16,29,41,.35)';ctx.fillRect(0,0,W,H);ctx.restore();
+  const vg=ctx.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.72);vg.addColorStop(0,'rgba(7,23,37,0)');vg.addColorStop(1,'rgba(7,23,37,.6)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  for(const c of CAPS)drawCaption(c,t);
+  ctx.save();ctx.globalAlpha=.05;ctx.globalCompositeOperation='overlay';const gx=-((t*977)%512),gy=-((t*613)%512);
+  for(let x=gx;x<W;x+=512)for(let y=gy;y<H;y+=512)ctx.drawImage(grain,x,y);ctx.restore();
+  // open from navy, close to navy
+  const f=Math.max(cl(1-t/.6),cl((t-(END-1.6))/1.4));
+  if(f>0){ctx.fillStyle=`rgba(7,23,37,${f})`;ctx.fillRect(0,0,W,H)}
+}
+(async()=>{
+  await Promise.all(['800 40px Cairo','700 40px Plex'].map(f=>document.fonts.load(f,'عربي')));
+  await Promise.all([...new Set(SHOTS.map(s=>s[0]))].map(p=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[p]=im;r()};im.src='panels/'+p+'.jpg'})));
+  window.END=END;window.SHOTS=SHOTS;window.ready=true;
+})();
+</script></body></html>
