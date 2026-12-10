@@ -90,7 +90,7 @@ export const SHOTS: Shot[] = [
   // ───────── Scene 01: the question ─────────
   {
     id: 1, img: 's1p1', t0: 0,
-    cam: { s: [1.02, 1.13], a: [0.56, 0.3], curve: 'push' },
+    cam: { s: [1.02, 1.17], a: [0.56, 0.3], curve: 'push' },
     blocks: [{ ...BL(1470), items: [{ text: 'لماذا نؤجل|الحياة؟', at: 0.3, times: [0.3, 1.0, 1.8], hl: ['الحياة؟'], size: 132, anim: 'rise' }] }],
     fx: [{ k: 'ring', x: 0.52, y: 0.36, r: 0.53, at: 0.0, dur: 3.2, from: 200, sweep: 150, w: 5 }],
     screen: [{ k: 'dust', seed: 1 }],
@@ -188,7 +188,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 10, img: 's3p2', t0: 47.75,
-    cam: { s: [1.0, 1.1], a: [0.5, 0.48], curve: 'push' },
+    cam: { s: [1.0, 1.13], a: [0.5, 0.48], curve: 'push' },
     blocks: [
       { x: 'center', v: 'mid', y: 545, w: 520, items: [
         { text: 'قد لا تأتي', at: 47.84, times: [47.84, 48.3, 48.6], size: 84, anim: 'rise', row: 0 },
@@ -255,7 +255,7 @@ export const SHOTS: Shot[] = [
   // ───────── Scene 05: fear and perfectionism ─────────
   {
     id: 17, img: 's5p1', t0: 77.6,
-    cam: { s: [1.0, 1.14], a: [0.32, 0.5], curve: 'push' },
+    cam: { s: [1.0, 1.17], a: [0.32, 0.5], curve: 'push' },
     blocks: [{ ...BL(1500), items: [{ text: 'أحياناً|المشكلة ليست الظروف', at: 78.12, times: [78.12, 78.6, 79.0, 79.58], size: 96, anim: 'rise' }] }],
     fx: [{ k: 'grow', x: 0.66, y: 0.26, r: 0.5, at: 77.4, dur: 3.6, amount: 0.09 }],
     scrim: 'bottom',
@@ -263,7 +263,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 18, img: 's5p2', t0: 80.95,
-    cam: { s: [1.0, 1.2], a: [0.5, 0.55], curve: 'ramp' },
+    cam: { s: [1.0, 1.24], a: [0.5, 0.55], curve: 'ramp' },
     blocks: [{ ...BL(1500), items: [{ text: 'بل خوفنا|من الفشل', at: 81.08, times: [81.08, 81.44, 82.02, 82.18], hl: ['الفشل'], size: 124, anim: 'drop' }] }],
     scrim: 'bottom',
     join: { kind: 'diag', len: 20 },
@@ -318,7 +318,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 24, img: 's6p4', t0: 108.3,
-    cam: { s: [1.0, 1.07], a: [0.45, 0.5], dx: [0.0, 0.02], curve: 'soft' },
+    cam: { s: [1.0, 1.12], a: [0.45, 0.5], dx: [0.0, 0.03], curve: 'soft' },
     blocks: [{ ...TP(250, 940), items: [
       { text: 'تعلّم، حاول، ثم تطوّر', at: 108.5, times: [108.5, 109.2, 109.9, 110.2], seq: true, size: 100, anim: 'rise', row: 0 },
       { text: 'بل عندما تقرر ألا تنتظر أكثر', at: 110.8, size: 52, kind: 'sub', anim: 'track', row: 1 },

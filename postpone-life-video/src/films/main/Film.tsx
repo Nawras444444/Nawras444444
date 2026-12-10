@@ -36,7 +36,8 @@ const smooth = (a: number, b: number, t: number) => {
   return x * x * (3 - 2 * x);
 };
 const logMix = (p: number, a: number, b: number) => a * Math.pow(b / a, p);
-const bump = (p: number) => Math.sin(Math.PI * clamp(p));
+// sin²: a pulse that starts and ends at rest (sin alone starts and stops with a jolt)
+const bump = (p: number) => Math.pow(Math.sin(Math.PI * clamp(p)), 2);
 const rnd = (i: number) => {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -82,15 +83,15 @@ const joinStart = (i: number) => (i + 1 < N ? B[i + 1] - half(i) : END);
 const camCurve = (c: Cam['curve'], t: number) => {
   switch (c) {
     case 'push':
-      return 0.72 * outC(t) + 0.28 * t;
+      return 0.55 * outC(t) + 0.45 * t;
     case 'ramp':
-      return 0.8 * expoOut(t, 11) + 0.2 * t;
+      return 0.68 * expoOut(t, 11) + 0.32 * t;
     case 'pull':
-      return 0.8 * expoOut(t, 3.4) + 0.2 * t;
+      return 0.68 * expoOut(t, 3.4) + 0.32 * t;
     case 'log':
     case 'soft':
     default:
-      return 0.62 * sineIO(t) + 0.38 * t;
+      return 0.55 * sineIO(t) + 0.45 * t;
   }
 };
 const camStyle = (cam: Cam, t: number): React.CSSProperties => {
@@ -291,7 +292,9 @@ const TextBlock: React.FC<{ block: Block; shotIdx: number; frame: number }> = ({
           textAlign: align === 'center' ? 'center' : 'right',
           direction: 'rtl',
           fontFamily: FONT,
-          transform: `translateY(${drift}px)`,
+          // own layer: a sub-pixel drift then glides instead of snapping a pixel at a time
+          transform: `translate3d(0, ${drift}px, 0)`,
+          willChange: 'transform',
         }}
       >
         {block.rule ? (
@@ -915,14 +918,14 @@ const joinState = (j: Join, p: number): TState => {
           <div style={{ position: 'absolute', top: -H * 0.3, height: H * 1.6, width: W * 0.9, left: x - W * 0.45, transform: 'rotate(-22deg)', background: `linear-gradient(90deg, rgba(255,214,160,0), rgba(255,226,180,${0.95 * g}), rgba(255,214,160,0))` }} />
         </AbsoluteFill>
       );
-      return { a: { filter: `brightness(${1 + 0.25 * g})` }, b: { opacity: smooth(0.4, 0.62, p), transform: `scale(${1.06 - 0.06 * p})` }, overlay };
+      return { a: { filter: `brightness(${1 + 0.25 * g})` }, b: { opacity: smooth(0.4, 0.62, p), transform: `scale(${1.06 - 0.06 * outC(p)})` }, overlay };
     }
     case 'dark': {
       const k = p < 0.5 ? sineIO(p / 0.5) : 1 - sineIO((p - 0.5) / 0.5);
       return {
         a: { transform: `scale(${1 + 0.03 * p})` },
-        b: { opacity: p < 0.5 ? 0 : 1, transform: `scale(${1.05 - 0.05 * p})` },
-        overlay: <AbsoluteFill style={{ background: `rgba(4,14,16,${0.94 * k})` }} />,
+        b: { opacity: smooth(0.42, 0.58, p), transform: `scale(${1.05 - 0.05 * outC(p)})` },
+        overlay: <AbsoluteFill style={{ background: `rgba(4,14,16,${0.86 * k})` }} />,
       };
     }
     case 'golden': {
@@ -933,7 +936,7 @@ const joinState = (j: Join, p: number): TState => {
           <AbsoluteFill style={{ background: `rgba(255,176,90,${0.38 * Math.pow(g, 1.6)})` }} />
         </>
       );
-      return { a: { transform: `scale(${1 + 0.05 * p})` }, b: { opacity: smooth(0.42, 0.6, p), transform: `scale(${1.08 - 0.08 * p})` }, overlay };
+      return { a: { transform: `scale(${1 + 0.05 * p})` }, b: { opacity: smooth(0.42, 0.6, p), transform: `scale(${1.08 - 0.08 * outC(p)})` }, overlay };
     }
     default:
       return { a: {}, b: { opacity: p } };
