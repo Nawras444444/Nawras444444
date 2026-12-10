@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Cairo;font-weight:800;src:url(fonts/cairo-arabic-800-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(fonts/cairo-arabic-900-normal.woff2)}
+html,body{margin:0;background:#0B0B0B}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "الطريق الخطأ": vertical 9:16, 10 split images (A left = beginning, B right = ending). draw(t) is deterministic for frame capture.
+const W=1080,H=1920,ctx=document.getElementById('c').getContext('2d');
+const LIME='#B6F03A',INK='#0B0B0B',END=219.5;
+const IY=330,IH=1440,CW=540; // image band top/height, column width
+// Seconds on voiceover-clean.wav: TI = scene title spoken, TB = start of the "ending" sentence (B reveal + click).
+const TI=[5.31,30.12,55.03,76.51,98.95,116.37,136.25,157.46,177.92,199.63];
+const TB=[15.7,39.55,63.7,85.15,106.4,124.5,144.2,165.7,185.6,207.5];
+const SC=TI.map((t,i)=>i?t-0.3:0).concat(END); // scene cuts
+const TITLES=['البداية والنهاية','الإغراء والضمير','المتعة والندم','السهولة والصعوبة','القناع والحقيقة','الوعد والخذلان','الحماس والرماد','الحرية والقيود','الوقت والثمن','الهدية والدرس'];
+const HOOK=[['لماذا','يبدو','الطريق','الخطأ'],['جميلًا','في','بدايته؟']];
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),prog=(t,a,b)=>clamp((t-a)/(b-a));
+const E={out:x=>1-Math.pow(1-x,3),io:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,back:x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}};
+const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+const imgs=[];
+const load=()=>Promise.all(TITLES.map((_,i)=>new Promise(r=>{const im=new Image();im.onload=r;im.src=`img/s${String(i+1).padStart(2,'0')}.png`;imgs[i]=im})));
+
+// one RTL line of words popping in one after another; ws = [[text,color],...]
+function words(ws,y,size,t,t0,stag,fade){
+  ctx.font=`900 ${size}px Cairo`;let wd=ws.map(w=>ctx.measureText(w[0]).width),gap=size*.3,tot=wd.reduce((a,b)=>a+b,0)+gap*(ws.length-1);
+  const k=Math.min(1,980/tot);if(k<1){size*=k;wd=wd.map(v=>v*k);gap*=k;tot*=k;ctx.font=`900 ${size}px Cairo`}
+  let x=W/2+tot/2;
+  ws.forEach((w,i)=>{const p=prog(t,t0+i*stag,t0+i*stag+.5),e=E.back(p),a=clamp(p*2)*fade;
+    if(a>0){ctx.save();ctx.globalAlpha=a;ctx.translate(x-wd[i]/2,y+(1-e)*50);ctx.scale(.8+.2*e,.8+.2*e);
+      ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;ctx.fillStyle=w[1];ctx.fillText(w[0],0,0);ctx.restore()}
+    x-=wd[i]+gap});
+}
+// one half of the source image into its column, zoomed about the column centre; vis = visible width from the column's left edge
+function col(im,side,z,a,vis){
+  const x0=side*CW,w=CW*z,h=IH*z;
+  ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.rect(x0,IY,vis,IH);ctx.clip();
+  ctx.drawImage(im,side*543,0,543,1448,x0+CW/2-w/2,IY+IH/2-h/2,w,h);ctx.restore();
+}
+function scene(i,t){
+  const s=SC[i],e=SC[i+1],tb=TB[i],im=imgs[i];
+  const env=E.out(prog(t,s,s+.6))*(1-prog(t,e-(i==9?.9:.3),e));
+  col(im,0,1.02+.06*prog(t,s,e),env,CW);
+  // lime dust rising in A (the glow of the beginning)
+  ctx.save();ctx.beginPath();ctx.rect(0,IY,CW,IH);ctx.clip();ctx.fillStyle=LIME;ctx.shadowColor=LIME;ctx.shadowBlur=12;
+  for(let k=0;k<22;k++){const sp=25+rnd(k+7)*45,y=IY+IH-((rnd(i*50+k)*IH+sp*(t-s))%IH),x=20+rnd(k*3+i)*500+Math.sin(t*.7+k)*12;
+    ctx.globalAlpha=env*(.2+.5*rnd(k+11))*(.6+.4*Math.sin(t*2+k));ctx.beginPath();ctx.arc(x,y,1.5+rnd(k+5)*3,0,7);ctx.fill()}
+  ctx.restore();
+  // B: dark until its sentence starts, then wipes in left to right
+  const p=E.io(prog(t,tb,tb+1));
+  ctx.globalAlpha=env;ctx.fillStyle='#121212';ctx.fillRect(CW,IY,CW,IH);
+  if(p>0){
+    col(im,1,1.02+.06*prog(t,tb,e),env,CW*p);
+    ctx.fillStyle='#000';ctx.globalAlpha=.22*p*env;ctx.fillRect(0,IY,CW,IH); // A steps back
+    if(p<1){ctx.save();ctx.globalAlpha=env*(1-p);ctx.fillStyle=LIME;ctx.shadowColor=LIME;ctx.shadowBlur=30;ctx.fillRect(CW+CW*p-3,IY,6,IH);ctx.restore()}
+  }
+  // seam: flashes at the switch
+  const fl=t>tb?Math.exp(-(t-tb)*2.5):0;
+  ctx.save();ctx.globalAlpha=env*(.35+.65*fl);ctx.fillStyle=LIME;ctx.shadowColor=LIME;ctx.shadowBlur=10+40*fl;ctx.fillRect(CW-2,IY,4,IH);ctx.restore();
+}
+function draw(t){
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle=INK;ctx.fillRect(0,0,W,H);
+  ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+  let i=0;while(i<9&&t>=SC[i+1])i++;
+  scene(i,t);
+  if(t<5.2){const f=1-prog(t,4.7,5.1);words(HOOK[0].map(w=>[w,'#fff']),165,80,t,.15,.2,f);words(HOOK[1].map((w,j)=>[w,j?'#fff':LIME]),265,80,t,.95,.2,f)}
+  if(t>=TI[i]){const e=SC[i+1],f=1-(i==9?prog(t,END-1.2,END-.6):prog(t,e-.7,e-.3));words(TITLES[i].split(' ').map((w,j)=>[w,j?LIME:'#fff']),205,96,t,TI[i],.28,f)}
+  // series title, fixed top-right
+  ctx.save();ctx.globalAlpha=prog(t,0,.6)*(1-prog(t,END-.9,END));ctx.textAlign='right';ctx.font='800 34px Cairo';ctx.fillStyle=LIME;ctx.fillText('الطريق الخطأ',1020,72);ctx.restore();
+}
+window.draw=draw;window.TB=TB;
+Promise.all([load(),document.fonts.load('900 80px Cairo','الطريق'),document.fonts.load('800 34px Cairo','الطريق')]).then(()=>{window.ready=true});
+</script></body></html>
