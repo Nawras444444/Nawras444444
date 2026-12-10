@@ -25,7 +25,8 @@ for (let k = 0; k < cuts.length - 1; k++) {
   const type: JoinType = a.idx === 1 ? sc.intra : a.idx === 3 ? sc.outro! : 'cam';
   const dur = DUR[type];
   const last = a.t[a.t.length - 1];
-  const start = Math.max(last + 0.5, b.t[0] - dur - 0.02);
+  // the outgoing last word is still being spoken until the next phrase starts: leave late, land early
+  const start = Math.max(last + 0.5, b.t[0] - dur * 0.62);
   // the incoming words wait until the new picture is mostly there
   let prev = start + dur * 0.45 - 0.12;
   b.t = b.t.map((w) => (prev = Math.max(w, prev + 0.12)));
@@ -74,7 +75,12 @@ export const camAt = (L: Layer, sec: number) => {
     [L.out + 0.3, toC(b[1])],
   ] as const;
   const v = (i: number) => chain(sec, k.map(([t, c]) => [t, c[i]] as const));
-  return { cx: v(0), cy: v(1), s: Math.exp(v(2)) };
+  const s = Math.exp(v(2));
+  // a slow handheld drift in screen px on top of the keys, so no hold is ever still
+  const ph = L.scene * 1.7 + L.half * 2.3;
+  const dx = 10 * Math.sin(sec / 3.1 + ph) + 4 * Math.sin(sec / 1.9 + ph * 2);
+  const dy = 7 * Math.sin(sec / 3.7 + ph * 1.3) + 3 * Math.sin(sec / 2.3 + ph);
+  return { cx: v(0) + dx / s, cy: v(1) + dy / s, s: s * (1 + 0.006 * Math.sin(sec / 4.3 + ph)) };
 };
 
 /** A source point of a layer to the screen at a time. */

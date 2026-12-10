@@ -24,12 +24,13 @@ const Picture: React.FC<{ L: Layer; sec: number }> = ({ L, sec }) => {
   const top = 960 - cy * s;
   const y0 = top + half.y0 * s;
   const y1 = top + half.y1 * s;
-  const fe = 20 * s;
+  // the picture is placed by transform at its natural (4x) size: sub-pixel motion, never upscaled
+  const fe = 80;
   const mask = `linear-gradient(to bottom, transparent 0, #000 ${fe}px, #000 calc(100% - ${fe}px), transparent 100%)`;
   return (
     <AbsoluteFill style={{ background: `linear-gradient(to bottom, ${half.g[0]} 0px, ${half.g[0]} ${y0}px, ${half.g[1]} ${y1}px, ${half.g[1]} ${H}px)` }}>
-      <div style={{ position: 'absolute', left, top: y0, width: 756 * s, height: (half.y1 - half.y0) * s, overflow: 'hidden', WebkitMaskImage: mask, maskImage: mask }}>
-        <Img src={staticFile(sc.img)} style={{ position: 'absolute', left: 0, top: -half.y0 * s, width: 756 * s, height: 1344 * s, maxWidth: 'none' }} />
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 3024, height: (half.y1 - half.y0) * 4, transform: `translate(${left}px, ${y0}px) scale(${s / 4})`, transformOrigin: '0 0', overflow: 'hidden', WebkitMaskImage: mask, maskImage: mask }}>
+        <Img src={staticFile(sc.img)} style={{ position: 'absolute', left: 0, top: -half.y0 * 4, width: 3024, height: 5376, maxWidth: 'none' }} />
       </div>
     </AbsoluteFill>
   );

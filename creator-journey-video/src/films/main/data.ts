@@ -294,7 +294,7 @@ export const SCENES: Scene[] = [
         shapes: [{ kind: 'chevrons', x: 950, y: 520, size: 120, color: C.gold, delay: 0.3 }],
       },
       {
-        cam: [[378, 680, 540, 590, 1.6], [378, 680, 540, 570, 1.68]],
+        cam: [[378, 680, 540, 590, 1.6], [384, 690, 540, 560, 1.8]],
         text: [
           s('العالم ينتظر قصتك..', [98.66, 99.78, 100.96], [2, 2], C.gold, 'glow', 'tc', 175),
           { kind: 'xl', words: ['ابدأ', 'اليوم!'], t: [102.41, 102.78], key: [0, 1], color: C.coral, fx: 'stamp', pos: 'tc', y: 290 },
