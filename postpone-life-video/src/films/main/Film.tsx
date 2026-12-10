@@ -83,11 +83,11 @@ const joinStart = (i: number) => (i + 1 < N ? B[i + 1] - half(i) : END);
 const camCurve = (c: Cam['curve'], t: number) => {
   switch (c) {
     case 'push':
-      return 0.55 * outC(t) + 0.45 * t;
+      return 0.4 * outC(t) + 0.6 * t;
     case 'ramp':
-      return 0.68 * expoOut(t, 11) + 0.32 * t;
+      return 0.4 * expoOut(t, 11) + 0.6 * t;
     case 'pull':
-      return 0.68 * expoOut(t, 3.4) + 0.32 * t;
+      return 0.4 * expoOut(t, 3.4) + 0.6 * t;
     case 'log':
     case 'soft':
     default:
@@ -149,7 +149,8 @@ const Line: React.FC<{ item: Item; outF: number; frame: number; align: 'center' 
     return lastT;
   });
   const first = arrive[0];
-  if (frame < first - 1 || frame > outF + 12) return null;
+  // out of its time the line stays in the layout, hidden: a block never jumps when a row arrives or leaves
+  const hidden = frame < first - 1 || frame > outF + 12;
   const q = inC(prog(frame, outF, 11)); // the exit
   const dur = DUR[anim];
   const lineP = outC(prog(frame, first, dur));
@@ -179,8 +180,9 @@ const Line: React.FC<{ item: Item; outF: number; frame: number; align: 'center' 
   return (
     <div
       style={{
+        visibility: hidden ? 'hidden' : undefined,
         opacity: 1 - q,
-        filter: q > 0 ? `blur(${q * 10}px)` : undefined,
+        filter: q > 0 && !hidden ? `blur(${q * 10}px)` : undefined,
         transform: `scale(${1 - 0.05 * q})`,
         transformOrigin: align === 'center' ? '50% 50%' : '100% 50%',
         ...lineStyle,

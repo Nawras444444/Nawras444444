@@ -90,7 +90,7 @@ export const SHOTS: Shot[] = [
   // ───────── Scene 01: the question ─────────
   {
     id: 1, img: 's1p1', t0: 0,
-    cam: { s: [1.02, 1.17], a: [0.56, 0.3], curve: 'push' },
+    cam: { s: [1.02, 1.2], a: [0.56, 0.3], curve: 'push' },
     blocks: [{ ...BL(1470), items: [{ text: 'لماذا نؤجل|الحياة؟', at: 0.3, times: [0.3, 1.0, 1.8], hl: ['الحياة؟'], size: 132, anim: 'rise' }] }],
     fx: [{ k: 'ring', x: 0.52, y: 0.36, r: 0.53, at: 0.0, dur: 3.2, from: 200, sweep: 150, w: 5 }],
     screen: [{ k: 'dust', seed: 1 }],
@@ -99,7 +99,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 2, img: 's1p2', t0: 5.75,
-    cam: { s: [1.0, 1.1], a: [0.76, 0.52], curve: 'push' },
+    cam: { s: [1.0, 1.16], a: [0.76, 0.52], curve: 'push' },
     blocks: [{ ...BL(1480), items: [
       { text: 'كم مرة قلت لنفسك:|سأبدأ...', at: 6.0, out: 8.75, size: 62, kind: 'sub', anim: 'track', dot: true },
       { text: 'حتى تتحسن|الظروف؟', at: 9.08, times: [9.08, 9.72, 10.4], hl: ['الظروف؟'], size: 124, anim: 'blur' },

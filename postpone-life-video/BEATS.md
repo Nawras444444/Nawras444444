@@ -103,3 +103,8 @@ Checked on full-size join images (`out/joins/`, every frame of each move, 2 befo
 ## Polish: pass 2 (full-size stills)
 6. In shot 4 the chevron arrow overlapped «تنتظر». It now runs up the road (y 0.36 → 0.6).
 7. Checked legibility over bright areas in shots 6, 10, 18 and 28 at full size. They read cleanly with the type's shadow, so no change was needed.
+
+## Polish: motion pass 2 (measured on the full-size final)
+First full-size render: 26 pops, 1 dead stop, 7 hard starts, 11.2 % still. Every remaining pop except two fell inside a join's own move.
+8. At 40.6 s (shot 8) and 49.1 s (shot 10), the headline jumped up 80–160 px in one frame when the next row arrived. A line that had not yet entered took no space, so the bottom- and mid-anchored blocks grew on entry. Fix: out of its time, a line stays in the layout but is hidden. Every block now holds its position.
+9. The ends of shots 1, 2, 17, 18, 27, 30 and 32 measured still for 18–76 frames. The camera was moving, but by under 1/255 a frame on the smooth upscaled photos. Fix: push, ramp and pull carry 60 % constant drift, so they keep their front-loaded start but no longer stall. Shots 1 and 2 also zoom wider (1.20 and 1.16).
