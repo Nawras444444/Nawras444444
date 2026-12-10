@@ -55,3 +55,51 @@ Concept: before and after, because the supplied scenes move from waiting to livi
 | 30 | 143.25–146.10 | s8p2 | pull 1.26→1 | حتى تصبح / مثالية | glow | strips 18f |
 | 31 | 146.10–151.95 | s8p3 | push 1→1.08 | كل يوم / فرصة جديدة | pulses, sand | light 24f |
 | 32 | 151.95–162.67 | s8p4 | pull 1.42→1 | الحياة تحدث الآن · فالحياة لا تنتظر / أن تتحسن الظروف · عِش بما تملك، / وابدأ من حيث أنت. | warmSpread | end fade |
+
+## Join test
+Checked on full-size join images (`out/joins/`, every frame of each move, 2 before and 4 after). In every join the frame is fully covered at the switch. None leaves an empty or black frame, a snap or a stray element.
+
+| # | at (frame) | kind | what it carries |
+|---|---|---|---|
+| 1→2 | 165+16 | zoom-through | push into the face becomes the hourglass |
+| 2→3 | 352+16 | push left | the hourglass slides out, the man on the cliff slides in |
+| 3→4 | 522+18 | match cut | the cliff's sun becomes the sun behind the signposts |
+| 4→5 | 725+20 | 30° diagonal band (S1→S2) | the orange band wipes the road into the man at his desk |
+| 5→6 | 857+18 | strips | the desk breaks into strips that reveal the cap and jar |
+| 6→7 | 1021+10 | whip left | jar to alarm clock, with motion blur |
+| 7→8 | 1160+18 | push down | the clock drops away, the man at the rainy window drops in |
+| 8→9 | 1317+24 | iris | opens from the window light onto the door at the top of the stairs |
+| 9→10 | 1424+18 | split horizontal | the stairs part to show the hourglass |
+| 10→11 | 1593+22 | dissolve | the hourglass melts into the upturned face |
+| 11→12 | 1668+18 | slit vertical | a light slit opens to show the arch |
+| 12→13 | 1788+22 | light sweep (S3→S4) | the arch's sun flares into the memories |
+| 13→14 | 1909+20 | iris | opens from the photo onto the broken clock |
+| 14→15 | 2014+16 | push left | clock to the man at the window |
+| 15→16 | 2133+24 | dissolve | the young man becomes the old man at the mirror |
+| 16→17 | 2313+30 | dark fade (S4→S5) | the mirror sinks into the dark, fear rises out of it |
+| 17→18 | 2421+16 | zoom-through | fear face to torn paper |
+| 18→19 | 2570+20 | diagonal band | torn paper to the maze |
+| 19→20 | 2684+18 | slit horizontal | maze to the sprinter's start |
+| 20→21 | 2847+24 | iris | opens from the sprinter's hand onto the writing hand (S5→S6) |
+| 21→22 | 3051+18 | match cut | the desk lamp's light becomes the sunrise behind the sprout |
+| 22→23 | 3129+18 | push up | sprout to the climber |
+| 23→24 | 3244+10 | whip right | climber to the creative desk |
+| 24→25 | 3439+22 | push up (S6→S7) | the desk rises away, the face lifts into the light |
+| 25→26 | 3541+20 | diagonal band | the face to the coffee and notebook |
+| 26→27 | 3660+18 | split vertical | the table parts to reveal the man with raised arms |
+| 27→28 | 3919+16 | zoom-through | raised arms to the sprout in the jar |
+| 28→29 | 4151+30 | golden light (S7→S8) | the jar dissolves into warm gold, then the face with headphones |
+| 29→30 | 4286+24 | dissolve | the face to the man sitting at sunset |
+| 30→31 | 4374+18 | strips | sunset to the calendar and hourglass |
+| 31→32 | 4547+24 | light sweep | the calendar flares into the final open-arms panel |
+
+## Polish: motion pass 1 (measured on the half-size preview)
+1. Text plane drift snapped a pixel every 20 frames, which caused 87 pops and most hard starts. Fix: the drifting text gets its own composited layer (`translate3d` plus `will-change`).
+2. Join pulses (blur and glow) used `sin`, which starts and stops with a jolt. Fix: `sin²`.
+3. The light, golden and dark joins ended B's settle scale linearly, causing dead stops at 60.4, 139.4 and 152.4 s. Fix: the settle uses `outC`.
+4. The dark join switched B on at once under 94 % black. Fix: B fades in over 42–58 % under an 86 % shade. The frame is never empty.
+5. Dead holds in shots 1, 10, 17, 18, 24 and 27, the longest 19 frames. Fix: every camera curve carries 32–45 % constant drift, and the slowest shots get a wider range.
+
+## Polish: pass 2 (full-size stills)
+6. In shot 4 the chevron arrow overlapped «تنتظر». It now runs up the road (y 0.36 → 0.6).
+7. Checked legibility over bright areas in shots 6, 10, 18 and 28 at full size. They read cleanly with the type's shadow, so no change was needed.

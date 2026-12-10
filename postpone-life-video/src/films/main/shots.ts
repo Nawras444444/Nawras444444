@@ -127,7 +127,7 @@ export const SHOTS: Shot[] = [
       { text: 'لكن|متى تأتي؟', at: 17.98, times: [17.98, 18.5, 18.85], size: 124, anim: 'flip', row: 0 },
       { text: 'حياتك تمرّ|بينما أنت تنتظر', at: 20.4, hl: ['تنتظر'], size: 54, kind: 'sub', anim: 'rise', row: 1 },
     ] }],
-    screen: [{ k: 'arrow', x: 0.2, y: 0.36, at: 19.0 }],
+    screen: [{ k: 'arrow', x: 0.2, y: 0.6, at: 19.0 }],
     scrim: 'top',
     join: { kind: 'diag', len: 20 },
   },
