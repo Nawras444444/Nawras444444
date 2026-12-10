@@ -1,0 +1,7 @@
+stills/
+mix.wav
+video_noaudio.mp4
+# user media kept local, not published
+img/
+voice.wav
+*.mp4
