@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أنواع الأغنياء</title>
+<meta name="claude:search" content="Vertical 9:16 Arabic motion-graphics video player about eight types of rich people, built from editorial collage images in ivory, ink black and matte gold. Press play to watch the narrated 2.5-minute sequence with kinetic Arabic captions, scrub the timeline, go fullscreen, or swap any of the ten source images and the voiceover.">
+<style>
+@font-face{font-family:Cairo;src:url(assets/Cairo.ttf) format('truetype');font-weight:200 1000}
+@font-face{font-family:Plex;src:url(assets/Plex.ttf) format('truetype');font-weight:500}
+html,body{margin:0;background:#0e0e0e;color:#F5F2EB;font-family:Plex,sans-serif}
+#stage{display:flex;justify-content:center;align-items:center;background:#000}
+#c{display:block;height:min(80vh,1920px);aspect-ratio:9/16;background:#F5F2EB}
+#stage:fullscreen #c{height:100vh}
+#ui{max-width:760px;margin:12px auto;padding:0 12px;display:grid;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,label.b{background:#1c1c1c;color:#F5F2EB;border:1px solid #C89D4C;border-radius:6px;padding:7px 14px;font:500 15px Plex;cursor:pointer}
+#seek{flex:1;accent-color:#C89D4C}
+#tm{font:500 14px monospace;direction:ltr;min-width:110px;text-align:center}
+.slot{position:relative;width:44px;height:78px;border:1px solid #444;border-radius:4px;background:#222 center/cover;cursor:pointer;font:600 12px Plex;display:flex;align-items:flex-end;justify-content:center}
+.slot input,label.b input{display:none}
+body.render #ui{display:none}body.render #c{height:1920px}
+</style></head><body>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<div id="ui">
+ <div class="row"><button id="play">▶ تشغيل</button><button id="replay">↺ من البداية</button><input id="seek" type="range" min="0" step="0.01" value="0"><span id="tm">00:00 / 00:00</span><button id="fs">⛶ ملء الشاشة</button></div>
+ <div class="row" id="slots"></div>
+ <div class="row"><label class="b">🎙 استبدال التعليق الصوتي<input id="aud" type="file" accept="audio/*"></label><small>الصور 0–9 بالترتيب: انقر أي خانة لاستبدال صورتها (شبكة 2×2 تُقطَّع تلقائياً).</small></div>
+</div>
+<audio id="au" src="assets/narration.mp3" preload="auto"></audio>
+<script>
+const W=1080,H=1920,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const IVORY='#F5F2EB',DUR=154.5,XR=892,XL=86,MAXW=XR-XL,RULE_X=916,TOP=290,BOT=1490;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,prog=(t,a,b)=>clamp((t-a)/(b-a));
+// cubic-bezier(0.22,1,0.36,1)
+function bez(x1,y1,x2,y2){const f=(t,a,b)=>3*a*t*(1-t)**2+3*b*t*t*(1-t)+t**3;return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let i=0;i<24;i++){t=(lo+hi)/2;f(t,x1,x2)<x?lo=t:hi=t}return f(t,y1,y2)}}
+const EO=bez(.22,1,.36,1),EIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,BACK=x=>{const c=1.7;return 1+(c+1)*(x-1)**3+c*(x-1)**2};
+const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+
+/* ---- timeline: [start, panel(0 TL,1 TR,2 BL,3 BR), transition, elements]
+   element: [type, text, wordTimes, fx, color]  type: num|count|main|key|sec|q ; *word* = gold word ; color 'i' = ink key */
+const SHOTS=[
+ [0.00,0,'fade',[['sec','المال لا يشتري السعادة',[0,.78,1.22,1.74]]]],
+ [2.65,1,'slideL',[['main','لكنه يكشف',[2.88,5.8]],['key','حقيقتك',[6.4],'under']]],
+ [7.45,2,'wipeUp',[['sec','لا يغيّر الإنسان.. بل',[7.66,8.22,8.7,9.78]],['key','يزيل القناع',[10,10.48],'hl','i']]],
+ [12.1,3,'dissolve',[['count','8',[13.32]],['main','أنواع من الأغنياء',[14.06,14.64,14.88]],['sec','فأي نوع أنت؟',[15.96,16.56,16.86]]]],
+ [18.1,0,'panDown',[['num','01',[18.4]],['main','المستثمر',[19.2]],['sec','المال أداة عمل، لا استهلاك',[21.26,21.58,22.04,22.68,23.54]]]],
+ [24.35,2,'fade',[['sec','يحرّك أرقامه بصبر كلوحة',[24.58,25.16,25.9,26.42]],['key','شطرنج',[27.16],'spring','i']]],
+ [27.9,1,'wipeL',[['main','يشتري',[28.12]],['key','الأصول',[28.7],'arrowUp']]],
+ [30.45,3,'zoomOut',[['main','يجلس في ظلها بعد',[30.66,31.66,31.86,32.86]],['key','20 عاماً',[33.28,33.6],'count']]],
+ [35.3,0,'slideR',[['num','02',[35.58]],['main','الوارث',[36.5]],['sec','وُلد والمال جاهز',[37.56,38.14,38.6]]]],
+ [39.2,1,'dissolve',[['sec','فقد شغف البناء، وعاش على',[39.44,39.98,40.68,41.52,42.16]],['key','أمجاد الماضي',[42.42,42.88],'under']]],
+ [43.45,3,'zoomIn',[['main','ثروته تتآكل',[43.7,44.34]],['key','بصمت',[45.22],'fadeOut']]],
+ [46.0,2,'dissolve',[['main','يحرس ماضياً',[46.74,47.2]],['key','لم يصنعه',[48.3,48.52],'hl','i']]],
+ [49.7,0,'slideL',[['num','03',[49.94]],['main','الاستعراضي',[51.12]],['sec','ثروته في الظهور',[52.5,53.24,53.44]]]],
+ [54.1,1,'zoomOut',[['sec','يشتري الساعات والسيارات',[54.3,54.82,55.66]],['main','ليصوّرها..',[56.68]],['key','لا ليستمتع بها',[57.64,58.28,59.06],'corners']]],
+ [59.6,2,'fade',[['sec','يبيع هدوءه ليغطّي',[59.84,60.4,61.16]],['key','فقره الداخلي',[61.98,62.52],'hl','i']]],
+ [63.05,3,'split',[['main','بإعجابات',[63.28]],['key','وهمية',[64.26],'flicker']]],
+ [65.6,0,'fade',[['num','04',[65.84]],['main','البخيل المذعور',[66.94,67.56]],['sec','يملك الملايين.. بعقلية الفقر',[68.66,69.1,70.76,71.54]]]],
+ [72.2,1,'slideL',[['main','يكدّس الأموال',[72.46,73.06]],['key','خوفاً من الغد',[73.66,74.24,74.36],'under']]],
+ [74.85,3,'zoomIn',[['sec','ينسى أن يشتري لنفسه',[75.08,75.74,75.86,76.32]],['key','راحة البال',[77.24,77.74],'hl','i']]],
+ [78.35,2,'wipeR',[['main','سجين أمواله',[78.56,79.2],'lock']]],
+ [80.2,0,'slideUp',[['num','05',[80.46]],['main','المتعالي',[81.7]],['sec','يستخدم ماله كسلاح',[83.08,83.72,84.16]]]],
+ [84.8,1,'dissolve',[['sec','يُشعِر غيره',[85.02,85.62]],['key','بالدونية',[86.18],'spring']]],
+ [86.7,2,'wipeL',[['main','علاقاته',[86.94]],['key','صفقات',[88.26],'tilt']]],
+ [89.1,3,'zoomOut',[['sec','لا يجذب حوله سوى',[89.34,89.54,90,90.78]],['key','المتملقين والمصلحيين',[91.14,92.38],'hl','i']]],
+ [94.2,1,'warm',[['num','06',[94.44]],['main','المتواضع',[95.42]],['key','ثروته في أثره',[96.58,97.14,97.44],'ring'],['sec','لا في مظهره',[98.24,98.44,98.6]]]],
+ [99.3,0,'slideR',[['main','يستمع أكثر',[99.52,100.1]],['sec','مما يتكلم',[100.64,100.94]]]],
+ [101.6,2,'dissolve',[['sec','يستثمر في',[101.82,102.72]],['key','بناء الإنسان',[102.98,103.42],'hl','i']]],
+ [104.6,3,'zoomIn',[['sec','مُدرِكاً أن',[104.8,106.04]],['main','الاحترام',[106.24]],['key','لا يُشترى',[106.84,107.26],'under']]],
+ [108.5,0,'slideL',[['num','07',[108.74]],['main','المتهور',[109.76]],['sec','جاءه المال سريعاً.. فأنفقه بلا تفكير',[110.88,111.56,111.84,112.8,113.56,113.78]]]],
+ [114.25,1,'slideL',[['main','يراهن على',[114.48,115.26]],['key','الوهم',[115.46],'zigzag']]],
+ [115.95,2,'dissolve',[['main','يحرق غده',[116.16,116.9]],['key','بوقود اليوم',[117.32,117.86],'spring']]],
+ [118.6,3,'zoomOut',[['sec','الحفاظ على المال',[120.14,120.6,120.8]],['key','أصعب من كسبه',[121.88,122.54,122.72],'hl','i']]],
+ [123.8,0,'slowDissolve',[['num','08',[124.04]],['main','الخاوي عاطفياً',[125.42,126.06]],['sec','يملك كل شيء.. لكنه يفتقد الصدق',[127.54,127.84,128.14,129.32,130.22,131.28]]]],
+ [132.1,1,'slideR',[['main','يقف المال',[132.32,132.9]],['key','كجدار زجاجي',[133.4,134.16],'vline']]],
+ [134.95,2,'dissolve',[['sec','بينه وبين من يحبه',[135.16,135.88,136.24,136.44]],['key','لذاته',[137.14],'hl','i']]],
+ [137.9,3,'zoomIn',[['main','لا لمحفظته',[138.1,138.5],'closeLine']]],
+ [139.55,0,'luminous',[['sec','في النهاية',[139.8,140.46]],['main','المال',[141.3]],['key','طاقة',[141.94],'halo']]],
+ [142.3,1,'wipeL',[['sec','تُضخّم',[142.54]],['key','ما بداخلك',[143.34,143.58],'hl','i']]],
+ [144.2,2,'zoomOut',[['main','فإن أصبحت غنياً غداً..',[144.44,145.2,145.68,146.42]]]],
+ [147.5,3,'dissolve',[['q','أي نوع *ستكون؟*',[147.74,147.9,148.32]],['sec','شاركني في التعليقات، وتابع الحساب للمزيد',[149.24,150.36,150.46,151.72,152.3,153.16],'follow']]]
+];
+const TRD={fade:.7,slowDissolve:1,luminous:.9,warm:.8};
+const FONT={num:[300,130,1.05,'Cairo'],count:[900,300,.98,'Cairo'],main:[900,76,1.3,'Cairo'],key:[900,82,1.3,'Cairo'],sec:[500,42,1.55,'Plex'],q:[900,112,1.22,'Cairo']};
+const IMG=['assets/0.jpg','assets/1.jpg','assets/2.jpg','assets/3.jpg','assets/4.jpg','assets/5.jpg','assets/6.jpg','assets/7.jpg','assets/8.jpg','assets/9.jpg'];
+let imgs=[],L=[];
+
+function src(im,p){const c=p%2,r=p>>1,ix=.04,iy=.035,pw=im.width/2,ph=im.height/2;
+ let sx=c*pw+ix*pw,sy=r*ph+iy*ph,sw=pw*(1-2*ix),sh=ph*(1-2*iy);
+ if(sw/sh>W/H){const n=sh*W/H;sx+=(sw-n)/2;sw=n}else{const n=sw*H/W;sy+=(sh-n)/2;sh=n}return[sx,sy,sw,sh]}
+function drawPanel(i,t,o={}){const s=SHOTS[i],im=imgs[i>>2];if(!im)return;const[sx,sy,sw,sh]=src(im,s[1]);
+ const end=i+1<SHOTS.length?SHOTS[i+1][0]+1:DUR,u=clamp((t-s[0])/(end-s[0])),k=(1+.05*u)*(o.k||1);
+ const ox=W*(.5+(i%3-1)*.14),oy=H*(.42+((i>>1)%2?.08:-.08));
+ ctx.save();ctx.globalAlpha=o.a??1;if(o.clip){ctx.beginPath();ctx.rect(...o.clip);ctx.clip()}
+ ctx.translate((o.dx||0)+ox,(o.dy||0)+oy);ctx.scale(k,k);ctx.translate(-ox,-oy);ctx.drawImage(im,sx,sy,sw,sh,0,0,W,H);ctx.restore()}
+function veil(col,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillRect(0,0,W,H);ctx.restore()}
+function edge(x0,y0,x1,y1,a){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#C89D4C';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore()}
+function transition(i,t){const s=SHOTS[i],ty=s[2],d=TRD[ty]||.6,p=prog(t,s[0],s[0]+d),e=EO(p),m=EIO(p),prev=i-1;
+ if(prev<0){drawPanel(i,t);veil(IVORY,1-e);return}
+ if(p>=1){drawPanel(i,t);return}
+ const P=o=>prev>=0?drawPanel(prev,t,o):veil(IVORY,1);
+ switch(ty){
+  case'fade':if(p<.5){P();veil(IVORY,m*2)}else{drawPanel(i,t);veil(IVORY,2-2*p)}break;
+  case'luminous':if(p<.5){P({k:1+.06*p});veil('#FFF6E2',m*2)}else{drawPanel(i,t,{k:1.06-.06*e});veil('#FFF6E2',2-2*p)}break;
+  case'warm':P();drawPanel(i,t,{a:m});veil('#C89D4C',.28*Math.sin(Math.PI*p));break;
+  case'dissolve':case'slowDissolve':P();drawPanel(i,t,{a:m});break;
+  case'slideL':P({dx:-W*e});drawPanel(i,t,{dx:W*(1-e)});break;
+  case'slideR':P({dx:W*e});drawPanel(i,t,{dx:-W*(1-e)});break;
+  case'slideUp':P({dy:-H*.35*e});drawPanel(i,t,{dy:H*(1-e)});break;
+  case'panDown':P({dy:H*.35*e});drawPanel(i,t,{dy:-H*(1-e)});break;
+  case'wipeUp':{P();const y=H*(1-e);drawPanel(i,t,{clip:[0,y,W,H-y]});edge(0,y,W,y,1-p)}break;
+  case'wipeL':{P();const x=W*(1-e);drawPanel(i,t,{clip:[x,0,W-x,H]});edge(x,0,x,H,1-p)}break;
+  case'wipeR':{P();const x=W*e;drawPanel(i,t,{clip:[0,0,x,H]});edge(x,0,x,H,1-p)}break;
+  case'split':{P();const h=W/2*e;drawPanel(i,t,{clip:[W/2-h,0,2*h,H]});edge(W/2-h,0,W/2-h,H,1-p);edge(W/2+h,0,W/2+h,H,1-p)}break;
+  case'zoomIn':P({k:1+.25*m,a:1-m});drawPanel(i,t,{a:m});break;
+  case'zoomOut':P();drawPanel(i,t,{k:1.18-.18*e,a:m});break;
+ }}
+
+/* ---- text layout ---- */
+const font=(ty,sz)=>{const f=FONT[ty];return`${f[0]} ${sz||f[1]}px ${f[3]}`};
+function words(txt,at){const ws=txt.split(' ');let g=false;return ws.map((w,j)=>{const st=w.startsWith('*');if(st)g=true;const gold=g;if(w.endsWith('*'))g=false;
+ return{txt:w.replace(/\*/g,''),gold,t:at[j]??(at[at.length-1]+.09*(j-at.length+1))}})}
+function layoutEl(el){const[ty,txt,at]=el,f=FONT[ty];let sz=f[1];const ws=words(txt,at);ctx.font=font(ty,sz);
+ const sp=()=>ctx.measureText(' ').width;let total=()=>ws.reduce((a,w)=>a+ctx.measureText(w.txt).width,0)+sp()*(ws.length-1);
+ if(ty==='key'||ty==='q'||ty==='main'){while(total()>MAXW&&sz>f[1]*.72){sz-=2;ctx.font=font(ty,sz)}}
+ const lines=[];let cur=[],x=0;for(const w of ws){w.w=ctx.measureText(w.txt).width;if(cur.length&&x+sp()+w.w>MAXW){lines.push(cur);cur=[];x=0}x+=(cur.length?sp():0)+w.w;cur.push(w)}lines.push(cur);
+ for(const ln of lines){let xr=XR;for(const w of ln){w.xr=xr;xr-=w.w+sp()}ln.w=XR-xr-sp()}
+ const lh=sz*f[2];return{el,ty,sz,lines,lh,h:lh*lines.length}}
+function analyze(i){const s=SHOTS[i],im=imgs[i>>2],c=document.createElement('canvas');c.width=108;c.height=192;const g=c.getContext('2d');
+ const[sx,sy,sw,sh]=src(im,s[1]);g.drawImage(im,sx,sy,sw,sh,0,0,108,192);const d=g.getImageData(0,0,108,192).data,Lm=new Float32Array(108*192);
+ for(let k=0;k<Lm.length;k++)Lm[k]=(.2126*d[4*k]+.7152*d[4*k+1]+.0722*d[4*k+2])/255;
+ const lay=s[3].map(layoutEl),h=lay.reduce((a,b)=>a+b.h,0)+12*(lay.length-1);let best=null;
+ for(let y=TOP;y<=Math.max(TOP,BOT-h);y+=20){let n=0,sum=0,sq=0,gr=0;const r0=Math.floor((y-20)/10),r1=Math.ceil((y+h+20)/10);
+  for(let r=r0;r<r1;r++)for(let q=8;q<91;q++){const v=Lm[r*108+q];n++;sum+=v;sq+=v*v;gr+=Math.abs(v-Lm[r*108+q+1])+Math.abs(v-Lm[(r+1)*108+q])}
+  const mean=sum/n,sd=Math.sqrt(Math.max(0,sq/n-mean*mean)),busy=2.2*gr/n+sd,cost=busy+.16*(y-TOP)/1000;if(!best||cost<best.cost)best={y,cost,mean,busy}}
+ const light=best.mean>.5,T=light?{ink:'#141414',gold:'#9A7228',halo:'rgba(245,242,235,.95)',scr:IVORY}:{ink:'#F5F2EB',gold:'#CFA455',halo:'rgba(8,8,8,.9)',scr:'#0c0c0c'};
+ let a=clamp(.32+best.busy*1.3,.32,.74);if(Math.abs(best.mean-.5)<.15)a=Math.min(.82,a+.18);if(light)a=Math.min(a,.34);
+ let y=best.y;for(const l of lay){l.y=y;y+=l.h+12}
+ const sc=document.createElement('canvas');sc.width=108;sc.height=192;const sg=sc.getContext('2d');sg.filter='blur(5px)';sg.fillStyle=T.scr;const mw=Math.max(...lay.map(l=>Math.max(...l.lines.map(n=>n.w))+(l.ty==='num'?300:0)));sg.fillRect((XR-mw-80)/10,(best.y-70)/10,(mw+150)/10,(h+140)/10);
+ L[i]={lay,T,top:best.y,h,a,scrim:sc,t0:Math.min(...s[3].map(e=>e[2][0]))}}
+
+/* ---- text drawing ---- */
+function glyph(w,x,y,col,T,a,o={}){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.shadowColor=T.halo;ctx.shadowBlur=o.blur??22;
+ if(o.rot||o.sc){const cx=x-w.w/2;ctx.translate(cx,y);ctx.rotate(o.rot||0);ctx.scale(o.sc||1,o.sc||1);ctx.translate(-cx,-y)}
+ if(o.stroke){ctx.strokeStyle=col;ctx.lineWidth=3;ctx.strokeText(w.txt,x,y);ctx.shadowBlur=0;ctx.strokeText(w.txt,x,y)}else{ctx.fillText(w.txt,x,y);ctx.shadowBlur=0;ctx.fillText(w.txt,x,y)}ctx.restore()}
+function line(pts,p,col,a,lw=3.5){if(p<=0)return;let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+ ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([len,len]);ctx.lineDashOffset=len*(1-p);ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(...q):ctx.moveTo(...q));ctx.stroke();ctx.restore()}
+function curve(x0,x1,y,dip,n=24){return[...Array(n+1)].map((_,k)=>{const u=k/n;return[lerp(x0,x1,u),y+dip*Math.sin(Math.PI*u)]})}
+function arrowHead(x,y,ang,col,a,s=18){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+s*Math.cos(ang+2.6),y+s*Math.sin(ang+2.6));ctx.lineTo(x,y);ctx.lineTo(x+s*Math.cos(ang-2.6),y+s*Math.sin(ang-2.6));ctx.stroke();ctx.restore()}
+
+function drawEl(l,t,T,A){const[ty,,,fx,cc]=l.el,base=ty==='key'?(cc==='i'?T.ink:T.gold):(ty==='num'||ty==='count')?T.gold:T.ink;
+ ctx.font=font(ty,l.sz);ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';
+ const ws=l.lines.flat(),t0=ws[0].t,t1=ws[ws.length-1].t,ap=EO(prog(t,t1+.15,t1+.85));
+ l.lines.forEach((ln,li)=>{const y=l.y+l.lh*(li+.5),left=XR-ln.w;
+  if(fx==='hl'){const p=EO(prog(t,t0+.1,t1+.6));if(p>0){ctx.save();ctx.globalAlpha=A*(T.ink==='#141414'?.4:.55);ctx.fillStyle=T.gold;const w=(ln.w+28)*p;ctx.fillRect(XR+14-w,y-l.sz*.02,w,l.sz*.46);ctx.restore()}}
+  if(fx==='under')line(curve(XR+6,left-10,y+l.sz*.62,l.sz*.16),ap,T.gold,A);
+  if(fx==='zigzag'){const n=Math.max(6,Math.round(ln.w/34));line([...Array(n+1)].map((_,k)=>[lerp(XR+6,left-6,k/n),y+l.sz*.6+(k%2?14:0)]),ap,T.gold,A)}
+  if(fx==='closeLine'){line([[XR+6,y+l.sz*.66],[left-26,y+l.sz*.66]],ap,T.gold,A);const q=BACK(prog(t,t1+.8,t1+1.2));if(q>0){ctx.save();ctx.globalAlpha=A;ctx.fillStyle=T.gold;ctx.beginPath();ctx.arc(left-26,y+l.sz*.66,7*q,0,7);ctx.fill();ctx.restore()}}
+  if(fx==='corners'){const p=EO(prog(t,t1+.1,t1+.8)),pad=lerp(70,18,p),x0=left-pad,x1=XR+pad,y0=y-l.lh/2-pad*.6,y1=y+l.lh/2+pad*.6,c=26;
+   for(const[x,y2,sx,sy]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]])line([[x,y2+sy*c],[x,y2],[x+sx*c,y2]],1,T.gold,A*p)}
+  if(fx==='ring'||fx==='halo'){const cx=(XR+left)/2,r0=ln.w/2+30;for(let k=0;k<(fx==='ring'?2:1);k++){const u=fx==='ring'?((t-t1-k*.6)%1.4+1.4)%1.4/1.4:EO(prog(t,t1,t1+1));if(t<t1)continue;
+    ctx.save();ctx.globalAlpha=A*(fx==='ring'?(1-u)*.9:.9);ctx.strokeStyle=T.gold;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(cx,y,r0*(fx==='ring'?.8+.5*u:u),(l.lh*.62)*(fx==='ring'?.8+.5*u:u),0,0,7);ctx.stroke();ctx.restore()}
+   if(fx==='halo'&&t>t1){const g=ctx.createRadialGradient(cx,y,0,cx,y,r0*1.2);g.addColorStop(0,'rgba(200,157,76,.35)');g.addColorStop(1,'rgba(200,157,76,0)');ctx.save();ctx.globalAlpha=A*EO(prog(t,t1,t1+1))*(0.8+.2*Math.sin(t*3));ctx.fillStyle=g;ctx.fillRect(cx-r0*1.3,y-r0*1.3,r0*2.6,r0*2.6);ctx.restore()}}
+  if(fx==='arrowUp'){const x0=left-30,y0=y+30,pts=[[x0,y0],[x0-60,y0-30],[x0-100,y0-10],[x0-170,y0-80]];line(pts,ap,T.gold,A);if(ap>.97)arrowHead(x0-170,y0-80,Math.atan2(-70,-70),T.gold,A)}
+  if(fx==='fadeOut'){const x0=left-40;line([[x0,y-40],[x0,y+70]],ap,T.gold,A);if(ap>.97)arrowHead(x0,y+70,Math.PI/2,T.gold,A)}
+  if(fx==='lock'){const p=EO(prog(t,t1+.2,t1+.6)),q=EO(prog(t,t1+.6,t1+1.1)),x=left-70,yy=y+4;if(p>0){ctx.save();ctx.globalAlpha=A*p;ctx.strokeStyle=T.gold;ctx.lineWidth=3.5;ctx.strokeRect(x-24,yy-6,48,38);ctx.beginPath();ctx.arc(x,yy-6-14*(1-q),15,Math.PI,0);ctx.lineTo(x+15,yy-6-14*(1-q)+(q>.98?0:8));ctx.moveTo(x-15,yy-6-14*(1-q));ctx.lineTo(x-15,yy-6);ctx.stroke();ctx.fillStyle=T.gold;ctx.beginPath();ctx.arc(x,yy+12,4,0,7);ctx.fill();ctx.restore()}}
+  if(fx==='vline'&&li===0)line([[W/2,l.y+l.h+40],[W/2,BOT-20]],EO(prog(t,t1,t1+1.1)),T.gold,A,3);
+  if(fx==='follow'&&li===l.lines.length-1){const y0=y+70,p=EO(prog(t,t0+1,t0+2));line(curve(XR-ln.w*.6,XR+8,y0+30,26,20).map(([x,yy],k,arr)=>[x,yy-30*(k/arr.length)]),p,T.gold,A);if(p>.97)arrowHead(XR+8,y0,-.15,T.gold,A)}
+  for(const w of ln){let p=EO(prog(t,w.t,w.t+.5));if(p<=0)continue;const o={};let a=A*p,dy=(1-p)*30,col=w.gold?T.gold:base;
+   if(fx==='spring'||ty==='q'){const q=prog(t,w.t,w.t+.55);o.sc=lerp(.45,1,BACK(q));dy=0;a=A*clamp(q*3)}
+   if(fx==='tilt'){const u=Math.max(0,t-w.t);o.rot=-.2*Math.exp(-3.2*u)*Math.cos(7*u)}
+   if(fx==='flicker'){const u=t-w.t;if(u<1.1)a*=rnd(Math.floor(u*22))>.45?1:.15;else a*=.88+.12*(rnd(Math.floor(t*12))>.93?0:1)}
+   if(fx==='fadeOut')a*=lerp(1,.22,EIO(prog(t,w.t+.7,w.t+2.4)));
+   let w2=w;if(ty==='count'||fx==='count'){const n=+w.txt;if(!isNaN(n)){const q=EO(prog(t,w.t,w.t+(ty==='count'?.8:1)));w2={...w,txt:String(Math.max(ty==='count'?1:0,Math.round(n*q)))};if(ty==='count'){const f=q*n%1;o.sc=1+.05*(1-f)}}}
+   if(ty==='num'){glyph(w2,w.xr,l.y+l.lh*(li+.5)+dy,col,T,a,{stroke:1,blur:14});const lp=EO(prog(t,w.t+.15,w.t+.9));line([[w.xr-w.w-26,l.y+l.lh*.55],[w.xr-w.w-26-260*lp,l.y+l.lh*.55]],lp,T.gold,A,3)}
+   else glyph(w2,w.xr,y+dy,col,T,a,o)}
+ })}
+function drawText(i,t){const s=SHOTS[i],D=L[i];if(!D)return;const next=i+1<SHOTS.length?SHOTS[i+1][0]:DUR+1;
+ const A=EO(prog(t,D.t0-.35,D.t0+.25))*(1-prog(t,next-.2,next+.15));if(A<=0)return;
+ ctx.save();ctx.globalAlpha=A*D.a;ctx.imageSmoothingQuality='high';ctx.drawImage(D.scrim,0,0,W,H);ctx.restore();
+ const rp=EO(prog(t,D.t0-.15,D.t0+.6));line([[RULE_X,D.top],[RULE_X,D.top+D.h*rp]],1,D.T.gold,A,3);
+ for(const l of D.lay)drawEl(l,t,D.T,A)}
+
+function shotAt(t){let i=0;while(i+1<SHOTS.length&&t>=SHOTS[i+1][0])i++;return i}
+function draw(t){const i=shotAt(t);ctx.fillStyle=IVORY;ctx.fillRect(0,0,W,H);transition(i,t);
+ const s=SHOTS[i];if(i>0&&t<s[0]+.4)drawText(i-1,t);drawText(i,t)}
+window.draw=draw;window.DUR=DUR;
+
+/* ---- loading / player ---- */
+const load=u=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u});
+async function setImage(k,u){imgs[k]=await load(u);if(document.fonts.status==='loaded')for(let i=k*4;i<k*4+4;i++)analyze(i)}
+window.setImage=setImage;
+(async()=>{await Promise.all([document.fonts.load('900 80px Cairo'),document.fonts.load('300 80px Cairo'),document.fonts.load('500 40px Plex')]);
+ imgs=await Promise.all(IMG.map(load));SHOTS.forEach((_,i)=>analyze(i));draw(0);window.ready=true})();
+if(location.search.includes('render'))document.body.classList.add('render');
+const au=document.getElementById('au'),seek=document.getElementById('seek'),tm=document.getElementById('tm'),pb=document.getElementById('play');seek.max=DUR;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+function tick(){if(window.ready){const t=au.currentTime;draw(t);seek.value=t;tm.textContent=fmt(t)+' / '+fmt(DUR)}if(!au.paused)requestAnimationFrame(tick)}
+pb.onclick=()=>{au.paused?au.play():au.pause()};au.onplay=()=>{pb.textContent='❚❚ إيقاف';tick()};au.onpause=()=>{pb.textContent='▶ تشغيل'};au.onended=()=>{pb.textContent='▶ تشغيل'};
+document.getElementById('replay').onclick=()=>{au.currentTime=0;au.play()};
+seek.oninput=()=>{au.currentTime=+seek.value;tick()};
+document.getElementById('fs').onclick=()=>document.getElementById('stage').requestFullscreen();
+document.getElementById('aud').onchange=e=>{const f=e.target.files[0];if(f)au.src=URL.createObjectURL(f)};
+const slots=document.getElementById('slots');IMG.forEach((u,k)=>{const lb=document.createElement('label');lb.className='slot';lb.style.backgroundImage=`url("${u}")`;lb.textContent=k;
+ const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;const r=URL.createObjectURL(f);lb.style.backgroundImage=`url("${r}")`;await setImage(k,r);tick()};lb.appendChild(inp);slots.appendChild(lb)});
+</script></body></html>
