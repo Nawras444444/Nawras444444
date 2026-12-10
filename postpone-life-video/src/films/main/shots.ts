@@ -324,6 +324,8 @@ export const SHOTS: Shot[] = [
       { text: 'بل عندما تقرر ألا تنتظر أكثر', at: 110.8, size: 52, kind: 'sub', anim: 'track', row: 1 },
     ] }],
     fx: [{ k: 'connect', pts: [{ x: 0.42, y: 0.745, at: 108.5 }, { x: 0.31, y: 0.6, at: 109.2 }, { x: 0.6, y: 0.33, at: 109.9 }] }],
+    // the decision: a band of warm light crosses the desk under «بل عندما تقرر»
+    screen: [{ k: 'sweep', at: 111.2, dur: 3.6, angle: -30, strength: 0.26 }],
     scrim: 'top',
     join: { kind: 'push', len: 22, dir: 'up' },
   },
@@ -380,6 +382,7 @@ export const SHOTS: Shot[] = [
       { text: 'تذكّر دائماً...', at: 139.0, out: 140.4, size: 64, kind: 'sub', anim: 'track', dot: true },
       { text: 'لا تنتظر|الحياة', at: 140.65, times: [140.65, 141.0, 142.05], hl: ['الحياة'], size: 132, anim: 'rise' },
     ] }],
+    fx: [{ k: 'glow', x: 0.84, y: 0.5, r: 0.26, at: 139.6, dur: 2.5, peak: 0.45, hold: true }],
     screen: [{ k: 'bokeh', seed: 29 }],
     scrim: 'bottom',
     join: { kind: 'dissolve', len: 24 },
