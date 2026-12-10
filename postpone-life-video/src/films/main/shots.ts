@@ -142,7 +142,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 6, img: 's2p2', t0: 28.85,
-    cam: { s: [1.06, 1.0], a: [0.5, 0.5], dy: [0.0, 0.0], curve: 'soft' },
+    cam: { s: [1.2, 1.0], a: [0.5, 0.5], curve: 'pull' },
     blocks: [{ x: 'center', v: 'mid', y: 800, w: 760, items: [
       { text: 'وننتظر النجاح|والامتلاك', at: 29.0, out: 31.85, size: 104, anim: 'scale' },
       { text: 'نؤجل السفر واللقاءات', at: 32.05, size: 60, kind: 'sub', anim: 'wipe', dot: true },
@@ -318,7 +318,7 @@ export const SHOTS: Shot[] = [
   },
   {
     id: 24, img: 's6p4', t0: 108.3,
-    cam: { s: [1.0, 1.12], a: [0.45, 0.5], dx: [0.0, 0.03], curve: 'soft' },
+    cam: { s: [1.0, 1.22], a: [0.45, 0.5], dx: [0.0, 0.03], curve: 'push' },
     blocks: [{ ...TP(250, 940), items: [
       { text: 'تعلّم، حاول، ثم تطوّر', at: 108.5, times: [108.5, 109.2, 109.9, 110.2], seq: true, size: 100, anim: 'rise', row: 0 },
       { text: 'بل عندما تقرر ألا تنتظر أكثر', at: 110.8, size: 52, kind: 'sub', anim: 'track', row: 1 },
@@ -375,7 +375,7 @@ export const SHOTS: Shot[] = [
   // ───────── Scene 08: conclusion ─────────
   {
     id: 29, img: 's8p1', t0: 138.85,
-    cam: { s: [1.0, 1.1], a: [0.45, 0.3], curve: 'push' },
+    cam: { s: [1.0, 1.15], a: [0.45, 0.3], curve: 'push' },
     blocks: [{ ...BL(1480), items: [
       { text: 'تذكّر دائماً...', at: 139.0, out: 140.4, size: 64, kind: 'sub', anim: 'track', dot: true },
       { text: 'لا تنتظر|الحياة', at: 140.65, times: [140.65, 141.0, 142.05], hl: ['الحياة'], size: 132, anim: 'rise' },
