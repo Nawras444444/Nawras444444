@@ -1,0 +1,734 @@
+[
+ {
+  "t": 0,
+  "name": "LOW_DRONE",
+  "dur": 13.3
+ },
+ {
+  "t": 0.5,
+  "name": "METAL_CREAK"
+ },
+ {
+  "t": 4,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 4.5,
+  "name": "POP"
+ },
+ {
+  "t": 5.3,
+  "name": "COIN_POP"
+ },
+ {
+  "t": 5.85,
+  "name": "CROSS_BUZZ"
+ },
+ {
+  "t": 7,
+  "name": "POP"
+ },
+ {
+  "t": 7.75,
+  "name": "CROSS_BUZZ"
+ },
+ {
+  "t": 8.9,
+  "name": "MAP_PING",
+  "pitch": 1
+ },
+ {
+  "t": 9.1,
+  "name": "MAP_PING",
+  "pitch": 1.08
+ },
+ {
+  "t": 9.3,
+  "name": "MAP_PING",
+  "pitch": 1.16
+ },
+ {
+  "t": 9.4,
+  "name": "TICK_ROLL",
+  "dur": 0.8
+ },
+ {
+  "t": 9.5,
+  "name": "MAP_PING",
+  "pitch": 1.24
+ },
+ {
+  "t": 9.5,
+  "name": "RISER"
+ },
+ {
+  "t": 9.7,
+  "name": "MAP_PING",
+  "pitch": 1.32
+ },
+ {
+  "t": 9.9,
+  "name": "MAP_PING",
+  "pitch": 1.4
+ },
+ {
+  "t": 10.1,
+  "name": "MAP_PING",
+  "pitch": 1.48
+ },
+ {
+  "t": 10.2,
+  "name": "DING"
+ },
+ {
+  "t": 10.5,
+  "name": "BASS_HIT"
+ },
+ {
+  "t": 12.6,
+  "name": "KEY_LOCK"
+ },
+ {
+  "t": 13.15,
+  "name": "WHOOSH_DEEP"
+ },
+ {
+  "t": 13.45,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 13.5,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 14.4,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 14.5,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 14.7,
+  "name": "POP"
+ },
+ {
+  "t": 15.8,
+  "name": "POP"
+ },
+ {
+  "t": 18.3,
+  "name": "TICK_ROLL",
+  "dur": 1.3
+ },
+ {
+  "t": 19.65,
+  "name": "DING"
+ },
+ {
+  "t": 19.8,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 20.15,
+  "name": "POP"
+ },
+ {
+  "t": 21.3,
+  "name": "BUBBLE_RISE"
+ },
+ {
+  "t": 21.8,
+  "name": "TICK_ROLL",
+  "dur": 1
+ },
+ {
+  "t": 22.3,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 22.7,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 22.85,
+  "name": "DING"
+ },
+ {
+  "t": 23.1,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 23.5,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 24.45,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 25.6,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 25.9,
+  "name": "POP"
+ },
+ {
+  "t": 26.4,
+  "name": "POP"
+ },
+ {
+  "t": 27.45,
+  "name": "POP"
+ },
+ {
+  "t": 28.12,
+  "name": "STAMP_THUD"
+ },
+ {
+  "t": 29.7,
+  "name": "BREATH_WIND"
+ },
+ {
+  "t": 30.3,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 30.55,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 31.2,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 31.3,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 31.65,
+  "name": "POP"
+ },
+ {
+  "t": 33.4,
+  "name": "POP"
+ },
+ {
+  "t": 35.9,
+  "name": "FROST_SHIMMER"
+ },
+ {
+  "t": 36.1,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 36.45,
+  "name": "POP"
+ },
+ {
+  "t": 37.3,
+  "name": "TICK_ROLL",
+  "dur": 1.2
+ },
+ {
+  "t": 38.2,
+  "name": "TICK_ROLL",
+  "dur": 1.9
+ },
+ {
+  "t": 38.55,
+  "name": "DING"
+ },
+ {
+  "t": 40.15,
+  "name": "DING"
+ },
+ {
+  "t": 40.7,
+  "name": "ICE_CRACKLE"
+ },
+ {
+  "t": 42.85,
+  "name": "DING"
+ },
+ {
+  "t": 43.9,
+  "name": "GAUGE_FILL"
+ },
+ {
+  "t": 44.4,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 48.57,
+  "name": "STAMP_THUD"
+ },
+ {
+  "t": 49.5,
+  "name": "ICE_SHATTER"
+ },
+ {
+  "t": 49.6,
+  "name": "LAVA_RUMBLE",
+  "dur": 6.2
+ },
+ {
+  "t": 49.95,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 50.15,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 50.85,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 50.95,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 51.2,
+  "name": "POP"
+ },
+ {
+  "t": 53,
+  "name": "POP"
+ },
+ {
+  "t": 53.9,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 55,
+  "name": "DING"
+ },
+ {
+  "t": 56.3,
+  "name": "SHRINK_WHOOSH"
+ },
+ {
+  "t": 57,
+  "name": "POP"
+ },
+ {
+  "t": 57.4,
+  "name": "POP"
+ },
+ {
+  "t": 59.7,
+  "name": "POP"
+ },
+ {
+  "t": 60,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 60.4,
+  "name": "CROSS_BUZZ"
+ },
+ {
+  "t": 61.5,
+  "name": "GROW_SPARKLE"
+ },
+ {
+  "t": 64,
+  "name": "FIRE_WHOOSH"
+ },
+ {
+  "t": 64.5,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 64.55,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 65.2,
+  "name": "POP"
+ },
+ {
+  "t": 65.4,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 65.5,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 66.6,
+  "name": "RADAR_PING"
+ },
+ {
+  "t": 67,
+  "name": "POP"
+ },
+ {
+  "t": 69.5,
+  "name": "FLIP_CLACK"
+ },
+ {
+  "t": 70.6,
+  "name": "BAR_GROW"
+ },
+ {
+  "t": 71.1,
+  "name": "BAR_GROW"
+ },
+ {
+  "t": 73.07,
+  "name": "STAMP_THUD"
+ },
+ {
+  "t": 74.8,
+  "name": "LIQUID_FLOW",
+  "dur": 4.2
+ },
+ {
+  "t": 77.85,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 78.15,
+  "name": "POP"
+ },
+ {
+  "t": 78.35,
+  "name": "SHIMMER"
+ },
+ {
+  "t": 79,
+  "name": "LIQUID_SWOOSH"
+ },
+ {
+  "t": 79.15,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 79.4,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 79.85,
+  "name": "POP"
+ },
+ {
+  "t": 80.3,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 80.4,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 81.4,
+  "name": "POP"
+ },
+ {
+  "t": 82.4,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 82.75,
+  "name": "POP"
+ },
+ {
+  "t": 83,
+  "name": "POP"
+ },
+ {
+  "t": 83.8,
+  "name": "HISS_SOFT",
+  "dur": 5.7
+ },
+ {
+  "t": 84,
+  "name": "TICK_ROLL",
+  "dur": 0.9
+ },
+ {
+  "t": 84.95,
+  "name": "DING"
+ },
+ {
+  "t": 86.4,
+  "name": "POP"
+ },
+ {
+  "t": 86.8,
+  "name": "SHIMMER"
+ },
+ {
+  "t": 88,
+  "name": "POP"
+ },
+ {
+  "t": 90,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 91.3,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 91.6,
+  "name": "POP"
+ },
+ {
+  "t": 92.47,
+  "name": "STAMP_THUD"
+ },
+ {
+  "t": 93.3,
+  "name": "WATER_WHOOSH"
+ },
+ {
+  "t": 93.75,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 93.9,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 94.5,
+  "name": "POP"
+ },
+ {
+  "t": 94.8,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 94.9,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 95.6,
+  "name": "POP"
+ },
+ {
+  "t": 96.6,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 97,
+  "name": "POP"
+ },
+ {
+  "t": 98,
+  "name": "GLITCH_HIT"
+ },
+ {
+  "t": 98.4,
+  "name": "RADAR_BEEP"
+ },
+ {
+  "t": 99,
+  "name": "RADAR_BEEP"
+ },
+ {
+  "t": 99.6,
+  "name": "RADAR_BEEP"
+ },
+ {
+  "t": 100.6,
+  "name": "ARROW_ZIP"
+ },
+ {
+  "t": 101.6,
+  "name": "CROSS_BUZZ"
+ },
+ {
+  "t": 102.7,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 103,
+  "name": "POP"
+ },
+ {
+  "t": 103.05,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 103.7,
+  "name": "POP"
+ },
+ {
+  "t": 104.8,
+  "name": "ALARM_BEEP"
+ },
+ {
+  "t": 106.37,
+  "name": "STAMP_THUD"
+ },
+ {
+  "t": 107.5,
+  "name": "STATIC_BURST"
+ },
+ {
+  "t": 107.95,
+  "name": "BASS_HIT"
+ },
+ {
+  "t": 107.95,
+  "name": "HEARTBEAT",
+  "dur": 21.99,
+  "until": 129.94
+ },
+ {
+  "t": 109.4,
+  "name": "FLIP_WHOOSH"
+ },
+ {
+  "t": 109.6,
+  "name": "POP"
+ },
+ {
+  "t": 109.7,
+  "name": "LINE_DRAW"
+ },
+ {
+  "t": 110.6,
+  "name": "MAP_PING"
+ },
+ {
+  "t": 110.7,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 112.45,
+  "name": "POP"
+ },
+ {
+  "t": 113.3,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 113.9,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 114.5,
+  "name": "CARD_SLIDE"
+ },
+ {
+  "t": 115.9,
+  "name": "POP"
+ },
+ {
+  "t": 116.3,
+  "name": "CROSS_BUZZ"
+ },
+ {
+  "t": 120.6,
+  "name": "RADAR_PING"
+ },
+ {
+  "t": 121.3,
+  "name": "RADAR_PING"
+ },
+ {
+  "t": 124.1,
+  "name": "TYPE_CLICK"
+ },
+ {
+  "t": 125.2,
+  "name": "ARROW_ZIP",
+  "slow": 1
+ },
+ {
+  "t": 132,
+  "name": "METAL_DOOR"
+ },
+ {
+  "t": 138.3,
+  "name": "SHIMMER"
+ },
+ {
+  "t": 138.35,
+  "name": "BASS_HIT",
+  "soft": 1
+ },
+ {
+  "t": 140.4,
+  "name": "MAP_PING",
+  "pitch": 1
+ },
+ {
+  "t": 140.65,
+  "name": "MAP_PING",
+  "pitch": 1.08
+ },
+ {
+  "t": 140.9,
+  "name": "MAP_PING",
+  "pitch": 1.16
+ },
+ {
+  "t": 141.15,
+  "name": "MAP_PING",
+  "pitch": 1.24
+ },
+ {
+  "t": 141.4,
+  "name": "MAP_PING",
+  "pitch": 1.32
+ },
+ {
+  "t": 141.6,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 141.65,
+  "name": "MAP_PING",
+  "pitch": 1.4
+ },
+ {
+  "t": 141.72,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 141.84,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 141.9,
+  "name": "MAP_PING",
+  "pitch": 1.48
+ },
+ {
+  "t": 141.96,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 142.08,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 142.2,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 142.32,
+  "name": "POP_SOFT"
+ },
+ {
+  "t": 143.5,
+  "name": "UI_CLICK"
+ },
+ {
+  "t": 143.75,
+  "name": "POP"
+ },
+ {
+  "t": 144.8,
+  "name": "POP"
+ },
+ {
+  "t": 146.6,
+  "name": "SHIMMER"
+ }
+]
