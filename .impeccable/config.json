@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-13T02:32:19.614Z",
         "reason": "Client brief mandates neon purple glow (Cyberpunk reel)"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "nutrition-reel/index.html"
+        ],
+        "createdAt": "2026-12-13T02:40:42.482Z",
+        "reason": "Tiles start at opacity 0 and JS animates them in; verified visible in rendered frames"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "nutrition-reel/index.html"
+        ],
+        "createdAt": "2026-12-13T02:40:42.489Z",
+        "reason": "#stage is the 1080x1920 video canvas; text uses 80px safe margins"
       }
     ]
   }
