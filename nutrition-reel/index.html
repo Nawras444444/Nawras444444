@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أسرار التغذية لبناء عضلات حقيقية</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --bg:#0A0A0A; --p:#8A2BE2; --w:#FFFFFF; --b:#00B4FF; --r:#FF1E3C; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; background:#000; overflow:hidden; }
+  #stage { position:relative; width:1080px; height:1920px; background:var(--bg); overflow:hidden;
+           font-family:'Cairo', sans-serif; color:var(--w); }
+  .scene { position:absolute; inset:0; overflow:hidden; display:none; will-change:transform, opacity, filter; }
+  .cam { position:absolute; inset:0; transform-origin:50% 60%; }
+  .bg { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .fg { position:absolute; width:1188px; left:-54px; bottom:0;
+        -webkit-mask-image:linear-gradient(to bottom, transparent 0%, #000 20%); mask-image:linear-gradient(to bottom, transparent 0%, #000 20%); }
+  .scrim { position:absolute; inset:0; pointer-events:none;
+           background:linear-gradient(180deg, rgba(10,10,10,.86) 0%, rgba(10,10,10,.45) 38%, transparent 62%); }
+  .scrim-b { position:absolute; left:0; right:0; bottom:0; height:520px;
+             background:linear-gradient(0deg, rgba(10,10,10,.9) 0%, transparent 100%); }
+
+  /* text */
+  .t { position:absolute; left:50%; top:0; white-space:nowrap; text-align:center; transform-origin:50% 50%;
+       font-weight:900; line-height:1.15; opacity:0; }
+  .sub { font-family:'Tajawal', sans-serif; font-weight:300; }
+  .neon { color:#E4CCFF; }
+  .cursor { display:inline-block; width:.07em; height:.9em; margin-inline-start:.06em; background:var(--p);
+            box-shadow:0 0 12px var(--p), 0 0 28px var(--p); vertical-align:-.08em; }
+  .bar { position:absolute; left:50%; height:8px; border-radius:8px; background:var(--p); transform-origin:100% 50%;
+         box-shadow:0 0 12px var(--p), 0 0 30px var(--p), 0 0 60px rgba(138,43,226,.7); }
+  .chip { position:absolute; left:50%; top:0; font-family:'Tajawal'; font-weight:500; font-size:44px; opacity:0;
+          padding:8px 30px 4px; border:2px solid var(--b); border-radius:40px; color:var(--w);
+          background:rgba(0,180,255,.08); box-shadow:0 0 18px rgba(0,180,255,.55), inset 0 0 14px rgba(0,180,255,.25);
+          display:flex; align-items:center; gap:14px; white-space:nowrap; }
+  .chip svg { width:40px; height:40px; }
+
+  /* scene 2 grid */
+  #s2 { background:var(--bg); }
+  #s2 .grid-bg { position:absolute; inset:-200px 0 0 0;
+     background-image:linear-gradient(rgba(138,43,226,.16) 2px, transparent 2px), linear-gradient(90deg, rgba(138,43,226,.16) 2px, transparent 2px);
+     background-size:72px 72px; }
+  #s2 .glow { position:absolute; inset:0; background:radial-gradient(ellipse 70% 45% at 50% 66%, rgba(138,43,226,.35), transparent 70%); }
+  .tile { position:absolute; width:440px; height:440px; border-radius:24px; overflow:hidden; opacity:0;
+          border:3px solid var(--p); background-size:cover; background-position:center; background-color:#111;
+          box-shadow:0 0 16px var(--p), 0 0 44px rgba(138,43,226,.6), inset 0 0 30px rgba(0,0,0,.6); }
+  .tile .lab { position:absolute; left:50%; bottom:22px; transform:translateX(-50%); display:flex; align-items:center; gap:12px;
+          padding:6px 26px 2px; border-radius:30px; background:rgba(10,10,10,.72); border:1.5px solid rgba(0,180,255,.7);
+          box-shadow:0 0 14px rgba(0,180,255,.5); font-weight:800; font-size:44px; white-space:nowrap; }
+  .tile .lab svg { width:38px; height:38px; }
+
+  /* drum counter */
+  .drumwrap { position:relative; display:inline-block; width:150px; height:230px; vertical-align:middle; margin:0 18px; }
+  .drum { position:absolute; inset:0; overflow:hidden;
+          -webkit-mask-image:linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(180deg, transparent, #000 22%, #000 78%, transparent); }
+  .drum .col { position:absolute; left:0; right:0; top:0; }
+  .drum .col div { height:230px; line-height:230px; font-size:210px; text-align:center; font-weight:900; color:#E4CCFF; }
+  .ring { position:absolute; left:50%; top:50%; width:260px; height:260px; margin:-130px 0 0 -130px; border-radius:50%;
+          border:6px solid var(--p); box-shadow:0 0 20px var(--p), inset 0 0 20px var(--p); opacity:0; }
+  .wring { position:absolute; left:50%; width:420px; height:150px; margin-left:-210px; border-radius:50%;
+           border:4px solid rgba(0,180,255,.9); box-shadow:0 0 18px rgba(0,180,255,.8), 0 0 30px rgba(138,43,226,.6); opacity:0; }
+
+  /* overlays */
+  .ov { position:absolute; inset:0; pointer-events:none; z-index:60; }
+  #glitch { position:absolute; inset:0; z-index:50; pointer-events:none; }
+  #wipe { position:absolute; top:0; bottom:0; width:1500px; left:1080px; pointer-events:none; z-index:55;
+          background:linear-gradient(90deg, transparent 0, #8A2BE2 150px, #5B12A8 50%, #8A2BE2 1350px, transparent 1500px); }
+  #wipe::before { content:''; position:absolute; top:0; bottom:0; left:150px; width:10px; background:#F2E6FF;
+          box-shadow:0 0 30px #fff, 0 0 60px var(--p), 0 0 120px var(--p); }
+  #scan { background:repeating-linear-gradient(180deg, transparent 0 2px, rgba(0,0,0,.22) 2px 4px); opacity:.55; }
+  #grain { background-size:1080px 1920px; mix-blend-mode:overlay; opacity:.10; }
+  #vig { background:radial-gradient(ellipse 85% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%); }
+  #hud .c { position:absolute; width:64px; height:64px; border-color:var(--p); border-style:solid; border-width:0;
+            filter:drop-shadow(0 0 8px var(--p)); opacity:.75; }
+  #flash { background:radial-gradient(circle at 50% 45%, #fff 0%, #C9A2FF 40%, rgba(138,43,226,.0) 80%); opacity:0; mix-blend-mode:screen; }
+  #redflash { background:radial-gradient(ellipse at 50% 40%, rgba(255,30,60,.0) 30%, rgba(255,30,60,.55) 100%); opacity:0; }
+  #black { background:#000; opacity:0; z-index:70; }
+  .gslice { position:absolute; inset:0; display:none; overflow:hidden; }
+  .gslice img { position:absolute; width:1188px; left:-54px; bottom:0; }
+  .gbar { position:absolute; left:0; right:0; display:none; mix-blend-mode:screen; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- S1 hook -->
+  <div class="scene" id="s1">
+    <div class="cam" data-img="back"></div>
+    <div class="scrim"></div>
+    <div class="t" id="s1a" style="font-size:290px">السر</div>
+    <div class="t" id="s1b" style="font-size:100px"><span class="txt"></span><span class="cursor"></span></div>
+    <div class="t" id="s1c" style="font-size:124px"><span id="s1c1">بل في</span> <span id="s1c2" class="neon">طبقك</span></div>
+  </div>
+
+  <!-- S2 grid -->
+  <div class="scene" id="s2">
+    <div class="grid-bg"></div><div class="glow"></div>
+    <div class="tile" id="tile0" style="right:80px; top:800px; background-image:url(img/powder.png)"><div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke="#00B4FF" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>بروتين</div></div>
+    <div class="tile" id="tile1" style="left:80px; top:800px; background-image:url(img/mealprep.png); background-size:1290px auto; background-position:-305px -690px"><div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke="#00B4FF" stroke-width="2.2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>كارب</div></div>
+    <div class="tile" id="tile2" style="right:80px; top:1280px; background-image:url(img/water.png); background-position:50% 55%"><div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke="#00B4FF" stroke-width="2.2"><path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5z"/></svg>ماء</div></div>
+    <div class="tile" id="tile3" style="left:80px; top:1280px; background-image:url(img/clock.png); background-position:50% 50%"><div class="lab"><svg viewBox="0 0 24 24" fill="none" stroke="#00B4FF" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>نوم</div></div>
+    <div class="scrim" style="opacity:.6"></div>
+    <div class="t" id="s2a" style="font-size:120px; display:flex; align-items:center; gap:30px">
+      <span id="s2n" class="neon" style="font-size:250px; line-height:1">4</span><span id="s2w">قواعد ذهبية</span></div>
+    <div class="t sub" id="s2b" style="font-size:74px">لبناء العضلات</div>
+  </div>
+
+  <!-- S3 protein -->
+  <div class="scene" id="s3">
+    <div class="cam" data-img="curl"></div>
+    <div class="ov" id="s3glow" style="z-index:auto; background:radial-gradient(circle 560px at 540px 930px, rgba(160,60,255,.55), transparent 70%); mix-blend-mode:screen"></div>
+    <div class="scrim"></div>
+    <div class="chip" id="s3chip"><svg viewBox="0 0 24 24" fill="none" stroke="#00B4FF" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>القاعدة 01</div>
+    <div class="t" id="s3a" style="font-size:190px"><span class="txt"></span><span class="cursor"></span></div>
+    <div class="bar" id="s3l1" style="top:470px; width:640px; margin-left:-320px"></div>
+    <div class="bar" id="s3l2" style="top:500px; width:420px; margin-left:-210px; height:5px"></div>
+    <div class="t sub" id="s3b" style="font-size:78px">لبنة البناء الأولى</div>
+  </div>
+
+  <!-- S4 equation -->
+  <div class="scene" id="s4">
+    <div class="cam" data-img="scale"></div>
+    <div class="scrim"></div>
+    <div class="t" id="s4a" style="font-size:106px"><span class="txt"></span><span class="cursor"></span></div>
+    <div class="t" id="s4b" style="font-size:118px; display:flex; align-items:center; opacity:1">
+      <span id="s4w">وزنك</span>
+      <span id="s4x" style="color:#00B4FF; margin:0 26px; text-shadow:0 0 18px #00B4FF">×</span>
+      <span class="drumwrap" id="s4d"><span class="drum"><span class="col" id="s4col"></span></span><span class="ring" id="s4ring"></span></span>
+      <span id="s4g">جرام</span>
+    </div>
+    <div class="t sub" id="s4c" style="font-size:56px; font-weight:500">بروتين لكل كيلوجرام من وزن جسمك</div>
+  </div>
+
+  <!-- S5 mistake -->
+  <div class="scene" id="s5">
+    <div class="cam" data-img="shaker"></div>
+    <div class="cam" data-img="locker" id="s5lock" style="opacity:0"></div>
+    <div class="scrim"></div>
+    <div class="chip" id="s5chip" style="border-color:var(--r); box-shadow:0 0 18px rgba(255,30,60,.6); background:rgba(255,30,60,.1)"><svg viewBox="0 0 24 24" fill="none" stroke="#FF1E3C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></svg>تحذير</div>
+    <div class="t" id="s5a" style="font-size:240px">خطأ</div>
+    <div class="t" id="s5b" style="font-size:104px">يقتل تضخيمك:</div>
+    <div class="t" id="s5c" style="font-size:126px"><span class="txt neon"></span><span class="cursor"></span></div>
+  </div>
+
+  <!-- S6 water -->
+  <div class="scene" id="s6">
+    <div class="cam" data-img="water"></div>
+    <div class="scrim"></div>
+    <div class="wring" id="wr0" style="top:290px"></div><div class="wring" id="wr1" style="top:290px"></div><div class="wring" id="wr2" style="top:290px"></div>
+    <div class="t" id="s6a" style="font-size:230px; filter:url(#ripple1)">الماء</div>
+    <div class="t sub" id="s6b" style="font-size:82px; filter:url(#ripple2)">محرك العضلات الخفي</div>
+  </div>
+
+  <!-- S7 sleep -->
+  <div class="scene" id="s7">
+    <div class="cam" data-img="clock"></div>
+    <div class="scrim"></div>
+    <div class="t" id="s7a" style="font-size:210px">النوم..</div>
+    <div class="t sub" id="s7b" style="font-size:84px">حيث تُبنى العضلات حقاً</div>
+  </div>
+
+  <!-- S8 CTA -->
+  <div class="scene" id="s8">
+    <div class="cam" data-img="mealprep"></div>
+    <div class="scrim"></div><div class="scrim-b"></div>
+    <div id="s8blk" class="t" style="opacity:1; width:1000px">
+      <div id="s8l1" style="font-size:128px; opacity:0">ابدأ نظامك</div>
+      <div id="s8l2" style="font-size:128px; opacity:0">الغذائي <span class="neon">اليوم</span></div>
+    </div>
+    <div class="t sub" id="s8h" style="font-size:56px; letter-spacing:2px; display:flex; align-items:center; gap:22px">
+      <span style="width:90px; height:2px; background:var(--p); box-shadow:0 0 10px var(--p)"></span>
+      <span id="s8handle" dir="auto"></span>
+      <span style="width:90px; height:2px; background:var(--p); box-shadow:0 0 10px var(--p)"></span>
+    </div>
+  </div>
+
+  <!-- glitch slices -->
+  <div id="glitch"></div>
+
+  <!-- global overlays -->
+  <div id="wipe"></div>
+  <div class="ov" id="flash"></div>
+  <div class="ov" id="redflash"></div>
+  <div class="ov" id="scan"></div>
+  <div class="ov" id="grain"></div>
+  <div class="ov" id="vig"></div>
+  <div class="ov" id="hud">
+    <div class="c" style="top:44px; right:44px; border-top-width:4px; border-right-width:4px"></div>
+    <div class="c" style="top:44px; left:44px; border-top-width:4px; border-left-width:4px"></div>
+    <div class="c" style="bottom:44px; right:44px; border-bottom-width:4px; border-right-width:4px"></div>
+    <div class="c" style="bottom:44px; left:44px; border-bottom-width:4px; border-left-width:4px"></div>
+  </div>
+  <div class="ov" id="black"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <filter id="ripple1" x="-20%" y="-40%" width="140%" height="180%">
+    <feTurbulence id="tb1" type="fractalNoise" baseFrequency="0.008 0.05" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap id="dm1" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="ripple2" x="-20%" y="-40%" width="140%" height="180%">
+    <feTurbulence id="tb2" type="fractalNoise" baseFrequency="0.01 0.06" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap id="dm2" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<script>
+const HANDLE = new URLSearchParams(location.search).get('handle') || '@اسم_حسابك';
+const DUR = 35;
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eIn = x => x * x * x;
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const rnd = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+// elastic pop: 0.25 -> 1.15 -> 1.0
+const pop = (t, t0, d = .38) => { const p = prog(t, t0, t0 + d); if (t < t0) return .25;
+  return p < .55 ? lerp(.25, 1.15, eOut(p / .55)) : lerp(1.15, 1, eIO((p - .55) / .45)); };
+// slam: big -> 1 fast
+const slam = (t, t0, from = 1.7, d = .22) => lerp(from, 1, eOut(prog(t, t0, t0 + d)));
+const beat = t => Math.exp(-((t % .5) / .11));
+
+const GLOW_W = '0 6px 22px rgba(0,0,0,.85), 0 0 26px rgba(138,43,226,.55)';
+const GLOW_P = '0 0 10px #8A2BE2, 0 0 26px #8A2BE2, 0 0 60px rgba(138,43,226,.85), 0 6px 22px rgba(0,0,0,.8)';
+// chromatic split for the first ~0.14s after an entry
+const chroma = (t, t0, amp = 9) => { const p = prog(t, t0, t0 + .14); if (t < t0 || p >= 1) return '';
+  const d = Math.round(amp * (1 - p) * (rnd(Math.floor(t * 30)) > .3 ? 1 : -1));
+  return `${d}px 0 0 rgba(0,180,255,.85), ${-d}px 0 0 rgba(255,43,214,.85), `; };
+
+// generic text placement: y is the vertical CENTER in px
+function place(el, { y, x = 0, s = 1, o = 1, blur = 0, glow = GLOW_W, extra = '' }) {
+  el.style.transform = `translate(-50%,-50%) translate(${x}px, ${y}px) scale(${s})`;
+  el.style.opacity = o;
+  el.style.filter = blur > .05 ? `blur(${blur}px)` : (el.dataset.f || '');
+  el.style.textShadow = extra + glow;
+}
+// typewriter: reveal n characters
+function typeText(el, str, t, t0, cps, cursorUntil) {
+  const n = t < t0 ? 0 : Math.min(str.length, Math.floor((t - t0) * cps) + 1);
+  el.querySelector('.txt').textContent = str.slice(0, n);
+  const cur = el.querySelector('.cursor');
+  const typing = t >= t0 && n < str.length;
+  cur.style.opacity = t < t0 - .3 || t > cursorUntil ? 0 : (typing ? 1 : ((t * 2.2) % 1 < .55 ? 1 : 0));
+  return n;
+}
+
+// build image layers: blurred bg + masked fg
+document.querySelectorAll('.cam[data-img]').forEach(c => {
+  const n = c.dataset.img;
+  c.innerHTML = `<div class="bg" style="background-image:url(img/bg_${n}.jpg)"></div><img class="fg" src="img/${n}.png">`;
+});
+$('s8handle').textContent = HANDLE;
+// SVG filters on ripple text are swapped in by place(); keep their base filter
+$('s6a').dataset.f = 'url(#ripple1)'; $('s6b').dataset.f = 'url(#ripple2)';
+// drum digits 0-9 x4
+$('s4col').innerHTML = Array.from({ length: 40 }, (_, i) => `<div>${i % 10}</div>`).join('');
+// glitch slices
+const G = $('glitch');
+for (let i = 0; i < 7; i++) G.insertAdjacentHTML('beforeend', `<div class="gslice"><img></div>`);
+for (let i = 0; i < 4; i++) G.insertAdjacentHTML('beforeend', `<div class="gbar"></div>`);
+
+const SC = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].map($);
+const WIN = [[0, 5.25], [5.25, 10.25], [10.25, 14.25], [14.0, 18.4], [18.4, 22.6], [22.2, 25.5], [25.25, 29.25], [29.25, 35]];
+const cam = s => s.querySelector('.cam');
+
+function render(t) {
+  SC.forEach((s, i) => { const on = t >= WIN[i][0] && t < WIN[i][1]; s.style.display = on ? 'block' : 'none';
+    s.style.transform = ''; s.style.opacity = 1; s.style.filter = ''; s.style.zIndex = i; });
+
+  // ---------- S1 hook 0 - 5.25
+  if (t < 5.25) {
+    const s = SC[0];
+    cam(s).style.transform = `scale(${lerp(1.0, 1.08, eIO(prog(t, 0, 5)))})`;
+    const up = eIO(prog(t, 1.6, 2.0));
+    place($('s1a'), { y: lerp(900, 300, up), s: slam(t, 0, 1.9) * lerp(1, .62, up), o: prog(t, 0, .08), extra: chroma(t, 0, 14) });
+    typeText($('s1b'), 'ليس في الأوزان..', t, 1.67, 22, 3.0);
+    place($('s1b'), { y: 470, o: t >= 1.6 ? 1 : 0 });
+    const c = prog(t, 3.08, 3.33);
+    place($('s1c'), { y: lerp(700, 650, eOut(c)), o: c, glow: '0 6px 22px rgba(0,0,0,.85)' });
+    $('s1c1').style.textShadow = GLOW_W;
+    // flicker on "طبقك"
+    const f = t - 4.26, fl = [1, .15, 1, .25, 1, .5, 1];
+    const tb = $('s1c2');
+    tb.style.opacity = f < 0 ? 0 : (f < .35 ? fl[Math.floor(f * 20) % fl.length] : 1);
+    tb.style.display = 'inline-block';
+    tb.style.transform = `scale(${f < 0 ? 1 : slam(t, 4.26, 1.35, .2)})`;
+    tb.style.textShadow = chroma(t, 4.26, 12) + GLOW_P;
+    // zoom-in exit with motion blur
+    const z = prog(t, 5.0, 5.25);
+    if (z > 0) { s.style.transform = `scale(${1 + .9 * eIn(z)})`; s.style.filter = `blur(${18 * eIn(z)}px)`; s.style.opacity = 1 - .5 * z; }
+  }
+
+  // ---------- S2 grid 5.25 - 10.25
+  if (t >= 5.25 && t < 10.25) {
+    const s = SC[1];
+    const zi = prog(t, 5.25, 5.5);
+    s.style.transform = `scale(${lerp(1.3, 1, eOut(zi))})`; s.style.filter = zi < 1 ? `blur(${12 * (1 - zi)}px)` : '';
+    s.querySelector('.grid-bg').style.transform = `translateY(${(t * 36) % 72}px)`;
+    [5.35, 5.55, 5.75, 5.95].forEach((t0, i) => {
+      const el = $('tile' + i);
+      el.style.opacity = t >= t0 ? 1 : 0;
+      el.style.transform = `translateY(${Math.sin((t - t0) * 2.2 + i) * 6}px) scale(${pop(t, t0, .34)})`;
+    });
+    place($('s2a'), { y: 400, o: 1, glow: '' });
+    const n = $('s2n'); n.style.opacity = t >= 5.95 ? 1 : 0;
+    n.style.display = 'inline-block'; n.style.transform = `scale(${slam(t, 5.95, 1.9)})`;
+    n.style.textShadow = chroma(t, 5.95, 14) + GLOW_P;
+    const w = prog(t, 6.47, 6.85), wEl = $('s2w');
+    wEl.style.display = 'inline-block'; wEl.style.opacity = w; wEl.style.transform = `translateY(${90 * (1 - eOut(w))}px)`;
+    wEl.style.textShadow = GLOW_W;
+    const b = prog(t, 8.35, 8.75);
+    place($('s2b'), { y: lerp(640, 590, eOut(b)), o: b });
+  }
+  // purple wipe 10.0 - 10.5
+  const wp = $('wipe');
+  if (t >= 10 && t < 10.5) { wp.style.display = 'block';
+    wp.style.left = (t < 10.25 ? lerp(1080, -210, eIn(prog(t, 10, 10.25))) : lerp(-210, -1500, eOut(prog(t, 10.25, 10.5)))) + 'px';
+  } else wp.style.display = 'none';
+
+  // ---------- S3 protein 10.25 - 14.25
+  if (t >= 10.25 && t < 14.25) {
+    const s = SC[2];
+    cam(s).style.transform = `scale(${lerp(1.02, 1.08, prog(t, 10.25, 14.25))})`;
+    $('s3glow').style.opacity = .35 + .45 * beat(t);
+    const ch = $('s3chip'); ch.style.opacity = prog(t, 10.36, 10.5);
+    ch.style.transform = `translate(-50%,-50%) translateY(170px) scale(${pop(t, 10.36, .32)})`;
+    typeText($('s3a'), 'البروتين', t, 11.27, 11.8, 12.7);
+    place($('s3a'), { y: 345, o: t >= 11.1 ? 1 : 0, glow: '0 6px 22px rgba(0,0,0,.85), 0 0 34px rgba(138,43,226,.75)', extra: chroma(t, 11.27, 6) });
+    $('s3l1').style.transform = `scaleX(${eOut(prog(t, 12.0, 12.4))})`;
+    $('s3l2').style.transform = `scaleX(${eOut(prog(t, 12.1, 12.5))})`;
+    const b = prog(t, 12.63, 13.0);
+    place($('s3b'), { y: lerp(640, 600, eOut(b)), o: b });
+    const sl = prog(t, 14.0, 14.25);
+    if (sl > 0) { s.style.transform = `translateX(${-1080 * eIO(sl)}px)`; s.style.filter = `blur(${6 * Math.sin(Math.PI * sl)}px)`; }
+  }
+
+  // ---------- S4 equation 14.0 - 18.4
+  if (t >= 14.0 && t < 18.4) {
+    const s = SC[3];
+    const sl = prog(t, 14.0, 14.25);
+    s.style.transform = `translateX(${1080 * (1 - eIO(sl))}px)`; if (sl < 1) s.style.filter = `blur(${6 * Math.sin(Math.PI * sl)}px)`;
+    cam(s).style.transform = `scale(${lerp(1.0, 1.07, prog(t, 14.25, 18.4))})`;
+    typeText($('s4a'), 'احتياجك اليومي =', t, 14.53, 25, 15.8);
+    place($('s4a'), { y: 270, o: t >= 14.4 ? 1 : 0 });
+    place($('s4b'), { y: 480, o: 1, glow: '' });
+    const W = $('s4w'), X = $('s4x'), D = $('s4d'), Gr = $('s4g');
+    [[W, 15.83], [X, 16.45], [Gr, 17.63]].forEach(([el, t0]) => { el.style.display = 'inline-block';
+      el.style.opacity = t >= t0 ? 1 : 0; el.style.transform = `scale(${pop(t, t0, .3)})`;
+      if (el !== X) el.style.textShadow = chroma(t, t0, 8) + GLOW_W; });
+    D.style.opacity = t >= 16.55 ? 1 : 0; D.style.transform = `scale(${pop(t, 16.55, .25)})`;
+    // drum: 0 -> lands on 2 (index 32) at 17.26 with small overshoot
+    const dp = prog(t, 16.6, 17.26);
+    let idx = 32 * (1 - Math.pow(1 - dp, 2.4));
+    if (t > 17.26) idx = 32 + .18 * Math.sin((t - 17.26) * 22) * Math.exp(-(t - 17.26) * 9);
+    $('s4col').style.transform = `translateY(${-idx * 230}px)`;
+    const spd = dp > 0 && dp < 1 ? 2.4 * Math.pow(1 - dp, 1.4) : 0;
+    $('s4col').style.filter = spd > .05 ? `blur(${Math.min(6, spd * 3)}px)` : '';
+    $('s4col').style.textShadow = t >= 17.26 ? GLOW_P : '0 0 14px rgba(138,43,226,.8)';
+    const r = prog(t, 17.26, 17.8), ring = $('s4ring');
+    ring.style.opacity = t >= 17.26 ? 1 - r : 0; ring.style.transform = `scale(${lerp(.4, 2.6, eOut(r))})`;
+    const c = prog(t, 17.9, 18.2);
+    place($('s4c'), { y: 650, o: c });
+  }
+  // flash moments
+  const fl = (t0, d, a) => t >= t0 && t < t0 + d ? a * (1 - (t - t0) / d) : 0;
+  $('flash').style.opacity = Math.max(fl(5.22, .22, .7), fl(17.26, .18, .35), fl(21.24, .14, .5), fl(0, .2, .5), fl(31.06, .2, .3));
+
+  // ---------- glitch 18.30 - 18.50
+  const gl = t >= 18.3 && t < 18.5;
+  [...G.children].forEach((el, i) => {
+    if (!gl) { el.style.display = 'none'; return; }
+    const fr = Math.floor(t * 30), r1 = rnd(fr * 31 + i), r2 = rnd(fr * 17 + i * 7), r3 = rnd(fr * 7 + i * 3);
+    el.style.display = 'block';
+    if (el.classList.contains('gslice')) {
+      const top = r1 * 90, h = 3 + r2 * 12;
+      el.style.clipPath = `inset(${top}% 0 ${Math.max(0, 100 - top - h)}% 0)`;
+      el.style.transform = `translateX(${(r3 - .5) * 160}px)`;
+      el.style.filter = `hue-rotate(${r2 * 360}deg) saturate(2.5) brightness(1.3)`;
+      const img = el.querySelector('img'), src = t < 18.4 ? 'img/scale.png' : 'img/shaker.png';
+      if (!img.src.endsWith(src)) img.src = src;
+    } else {
+      el.style.top = (r1 * 1900) + 'px'; el.style.height = (2 + r2 * 26) + 'px';
+      el.style.background = r3 > .5 ? 'rgba(0,180,255,.7)' : 'rgba(255,43,214,.7)';
+    }
+  });
+  if (gl) { const cur = t < 18.4 ? SC[3] : SC[4], fr = Math.floor(t * 30);
+    cur.style.transform = `translateX(${(rnd(fr) - .5) * 60}px)`;
+    cur.style.filter = `saturate(1.8) contrast(1.2) hue-rotate(${(rnd(fr + 3) - .5) * 60}deg)`; }
+
+  // ---------- S5 mistake 18.4 - 22.6
+  if (t >= 18.4 && t < 22.6) {
+    const s = SC[4];
+    cam(s).style.transform = `scale(${lerp(1.0, 1.08, prog(t, 18.4, 22.6))})`;
+    const lk = $('s5lock'); const lon = t >= 21.24 && t < 21.64;
+    lk.style.opacity = lon ? 1 : 0; lk.style.transform = `scale(${lerp(1.12, 1.04, prog(t, 21.24, 21.64))})`;
+    const ch = $('s5chip'); ch.style.opacity = t >= 18.8 ? (t < 19.64 ? ((t * 4) % 1 < .6 ? 1 : .35) : 1 - prog(t, 19.64, 19.8)) : 0;
+    ch.style.transform = `translate(-50%,-50%) translateY(230px) scale(${pop(t, 18.8, .3)})`;
+    // "خطأ": shake + red for 0.4s
+    const e = t - 19.64, a = $('s5a');
+    const sh = e >= 0 && e < .45 ? 20 * Math.exp(-e * 5) : 0;
+    const red = e >= 0 && e < .4, fade = prog(t, 20.04, 20.14);
+    a.style.color = red ? '#FF1E3C' : `rgb(255,${Math.round(lerp(30, 255, fade))},${Math.round(lerp(60, 255, fade))})`;
+    place(a, { y: 285, x: sh * Math.sin(e * 95), s: slam(t, 19.64, 1.6, .12), o: e >= 0 ? 1 : 0,
+      glow: red ? '0 0 16px #FF1E3C, 0 0 46px rgba(255,30,60,.85), 0 6px 22px rgba(0,0,0,.8)' : GLOW_W, extra: chroma(t, 19.64, 12) });
+    a.style.transform += ` translateY(${sh * .4 * Math.cos(e * 77)}px)`;
+    $('redflash').style.opacity = e >= 0 && e < .5 ? .9 * (1 - e / .5) : 0;
+    const e2 = t - 21.24, sh2 = e2 >= 0 && e2 < .3 ? 10 * Math.exp(-e2 * 8) : 0;
+    place($('s5b'), { y: 490, x: sh2 * Math.sin(e2 * 90), o: e2 >= 0 ? 1 : 0, s: slam(t, 21.24, 1.3, .14), extra: chroma(t, 21.24, 10) });
+    typeText($('s5c'), 'إهمال الكارب', t, 20.13, 22, 21.0);
+    place($('s5c'), { y: 650, o: t >= 20.05 ? 1 : 0, glow: '' });
+    $('s5c').querySelector('.txt').style.textShadow = GLOW_P;
+  } else { $('redflash').style.opacity = 0; }
+
+  // ---------- S6 water 22.2 - 25.5 (cross-dissolve in)
+  if (t >= 22.2 && t < 25.5) {
+    const s = SC[5];
+    s.style.opacity = eIO(prog(t, 22.2, 22.6));
+    cam(s).style.transform = `scale(${lerp(1.0, 1.06, prog(t, 22.2, 25.5))})`;
+    const r1 = prog(t, 22.74, 23.6);
+    $('dm1').setAttribute('scale', (70 * Math.pow(1 - r1, 1.6)).toFixed(2));
+    $('tb1').setAttribute('baseFrequency', `${(.008 + .002 * Math.sin(t * 6)).toFixed(4)} ${(.05 + .01 * Math.cos(t * 5)).toFixed(4)}`);
+    place($('s6a'), { y: 340, o: prog(t, 22.74, 22.95), glow: '0 6px 22px rgba(0,0,0,.85), 0 0 30px rgba(0,180,255,.75), 0 0 60px rgba(138,43,226,.6)' });
+    [0, 1, 2].forEach(i => { const p = prog(t, 22.74 + i * .16, 23.84 + i * .16), el = $('wr' + i);
+      el.style.opacity = p > 0 && p < 1 ? .9 * (1 - p) : 0; el.style.transform = `scale(${lerp(.3, 2.6, eOut(p))})`; });
+    const r2 = prog(t, 23.64, 24.3);
+    $('dm2').setAttribute('scale', (34 * Math.pow(1 - r2, 1.6)).toFixed(2));
+    $('tb2').setAttribute('baseFrequency', `${(.01 + .002 * Math.sin(t * 7)).toFixed(4)} ${(.06 + .01 * Math.cos(t * 6)).toFixed(4)}`);
+    place($('s6b'), { y: 560, o: prog(t, 23.64, 23.85) });
+    const zo = prog(t, 25.25, 25.5);
+    if (zo > 0) { s.style.zIndex = 20; s.style.transform = `scale(${lerp(1, .55, eIn(zo))})`; s.style.opacity = 1 - eIn(zo); s.style.filter = `blur(${10 * zo}px)`; }
+  }
+
+  // ---------- S7 sleep 25.25 - 29.25
+  if (t >= 25.25 && t < 29.25) {
+    const s = SC[6];
+    const zi = prog(t, 25.25, 25.55);
+    s.style.opacity = eOut(zi) * (1 - eIO(prog(t, 28.95, 29.25)));
+    cam(s).style.transform = `scale(${lerp(1.12, 1.0, eOut(zi)) * lerp(1.0, 1.03, prog(t, 25.5, 29.25))})`;
+    const a = prog(t, 25.67, 26.4), b = prog(t, 27.11, 28.0);
+    place($('s7a'), { y: 330, o: eOut(a), blur: 24 * (1 - eOut(a)), glow: '0 6px 22px rgba(0,0,0,.85), 0 0 34px rgba(138,43,226,' + (.45 + .2 * Math.sin(t * 2.5)).toFixed(2) + ')' });
+    place($('s7b'), { y: 520, o: eOut(b), blur: 18 * (1 - eOut(b)) });
+  }
+
+  // ---------- S8 CTA 29.25 - 35
+  if (t >= 29.25) {
+    const s = SC[7];
+    s.style.opacity = eOut(prog(t, 29.25, 29.5));
+    cam(s).style.transform = `scale(${lerp(1.0, 1.08, prog(t, 29.25, 35))})`;
+    // 3 pulses on the beat
+    let pu = 0; [31, 32, 33].forEach(t0 => { const p = prog(t, t0, t0 + .35); if (t >= t0 && p < 1) pu = Math.sin(Math.PI * p); });
+    const blk = $('s8blk');
+    blk.style.transform = `translate(-50%,-50%) translateY(340px) scale(${1 + .08 * pu})`;
+    const l1 = $('s8l1'), l2 = $('s8l2');
+    l1.style.opacity = t >= 29.52 ? 1 : 0; l1.style.transform = `scale(${pop(t, 29.52)})`;
+    l2.style.opacity = t >= 30.5 ? 1 : 0; l2.style.transform = `scale(${pop(t, 30.5)})`;
+    const gw = `0 6px 22px rgba(0,0,0,.85), 0 0 ${26 + 40 * pu}px rgba(138,43,226,${(.55 + .4 * pu).toFixed(2)})`;
+    l1.style.textShadow = chroma(t, 29.52, 10) + gw; l2.style.textShadow = chroma(t, 30.5, 10) + gw;
+    l2.querySelector('.neon').style.textShadow = GLOW_P;
+    const h = prog(t, 33.5, 33.9);
+    place($('s8h'), { y: lerp(1790, 1760, eOut(h)), o: h, glow: '0 0 14px rgba(138,43,226,.8)' });
+  }
+
+  // global
+  $('grain').style.backgroundImage = `url(img/grain_${Math.floor(t * 30) % 4}.png)`;
+  $('hud').style.opacity = .55 + .35 * beat(t);
+  $('black').style.opacity = eIO(prog(t, 34.4, 35));
+}
+window.render = render;
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))]);
+
+// live preview when opened directly (no ?capture)
+if (!new URLSearchParams(location.search).has('capture')) {
+  const audio = new Audio('final_audio.wav'); let t0 = null;
+  document.body.addEventListener('click', () => { audio.currentTime = 0; audio.play(); t0 = performance.now(); });
+  (function loop() { const t = t0 === null ? 0 : ((performance.now() - t0) / 1000) % DUR; render(t); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>
