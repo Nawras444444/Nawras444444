@@ -1,0 +1,43 @@
+/* tajawal-arabic-200-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200;
+  src: url(tajawal-arabic-200-normal.woff2) format('woff2');
+}/* tajawal-latin-200-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200;
+  src: url(tajawal-latin-200-normal.woff2) format('woff2');
+}/* tajawal-arabic-300-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300;
+  src: url(tajawal-arabic-300-normal.woff2) format('woff2');
+}/* tajawal-latin-300-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300;
+  src: url(tajawal-latin-300-normal.woff2) format('woff2');
+}/* tajawal-arabic-400-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(tajawal-arabic-400-normal.woff2) format('woff2');
+}/* tajawal-latin-400-normal */
+@font-face {
+  font-family: 'Tajawal';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(tajawal-latin-400-normal.woff2) format('woff2');
+}
