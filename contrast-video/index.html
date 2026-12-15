@@ -1,0 +1,187 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:600;src:url(fonts/Cairo-SemiBold.ttf)}
+@font-face{font-family:Cairo;font-weight:700;src:url(fonts/Cairo-Bold.ttf)}
+@font-face{font-family:Cairo;font-weight:900;src:url(fonts/Cairo-Black.ttf)}
+@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Topic 18 — قوة التباين. 8 scenes x 4 quadrants, each quadrant takes the full screen in turn.
+// Times below are voiceover times (s); OFF delays everything so the film opens from black.
+const W=1080,H=1920,OFF=0.4,END=95.3;
+const IND='#1B0B2E',GRA='#111115',LIME='#C6FF00',CORAL='#FF3366',IVO='#F7F4EF';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const prog=(t,a,d)=>clamp((t-a)/d);
+// cubic-bezier(0.25,0.8,0.3,1), the bible's motion curve
+const bez=(()=>{const x1=.25,y1=.8,x2=.3,y2=1,B=(a,b,t)=>3*a*t*(1-t)**2+3*b*t*t*(1-t)+t**3;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,m;for(let i=0;i<22;i++){m=(lo+hi)/2;B(x1,x2,m)<x?lo=m:hi=m}return B(y1,y2,m)}})();
+const sio=x=>.5-.5*Math.cos(Math.PI*clamp(x));
+const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+
+// ---- KEN BURNS presets [z0,z1,x0,x1,y0,y1] (x,y as fraction of frame) ----
+const KB={in:[1.0,1.035,0,0,0,0],out:[1.04,1.005,0,0,0,0],left:[1.05,1.05,.013,-.013,0,0],right:[1.05,1.05,-.013,.013,0,0],up:[1.05,1.05,0,0,.012,-.012],down:[1.05,1.05,0,0,-.012,.012]};
+
+// ---- SCENES: q = [start, kb, hero point] per quadrant; txt = overlays ----
+// txt k: H1 | H2 | H3 | N (Anton number) | CAP (capsule) | CHIP ; y as fraction of H; al = text anchor.
+const S=[
+ {acc:LIME,q:[[0,'in',[.5,.45]],[2.12,'left',[.55,.45]],[4.58,'up',[.58,.4]],[7.06,'out',[.4,.55]]],txt:[
+  {q:0,k:'H1',s:'تباين',t:0.5,y:.80,bar:LIME,scrim:1},
+  {q:1,k:'H2',s:'يقطع الضجيج',t:2.4,y:.175,al:'right',x:1000,c:IND},
+  {q:2,k:'H3',s:'كن النقطة المضيئة',t:4.9,y:.14,al:'left',x:80,bar:LIME},
+  {q:3,k:'N',s:'0.5',t:8.45,y:.36,x:800,size:260},
+  {q:3,k:'H2',s:'ثانية',t:8.65,y:.585,x:800,c:LIME,size:120}]},
+ {acc:CORAL,q:[[10.64,'out',[.5,.27]],[14.68,'right',[.6,.4]],[17.64,'in',[.45,.55]],[19.88,'down',[.5,.5]]],txt:[
+  {q:0,k:'H1',s:'اللون',t:12.3,y:.50,bar:CORAL},
+  {q:1,k:'N',s:'60%',count:60,t:15.3,y:.22,al:'right',x:560,size:240},
+  {q:1,k:'H3',s:'أساس هادئ',t:16.2,y:.315,al:'right',x:560},
+  {q:2,k:'N',s:'30%',count:30,t:17.7,y:.715,al:'right',x:1000,size:240},
+  {q:2,k:'H3',s:'مساند',t:18.75,y:.81,al:'right',x:1000},
+  {q:3,k:'N',s:'60•30•10',t:20.1,y:.22,x:360,size:150},
+  {q:3,k:'CAP',s:'لون واحد يصدم',t:21.9,y:.72,x:670,bg:LIME,c:IND}]},
+ {acc:LIME,q:[[25.54,'in',[.5,.5]],[28.08,'up',[.5,.45]],[30.40,'out',[.5,.5]],[32.32,'left',[.5,.5]]],txt:[
+  {q:0,k:'H1',s:'فراغ',t:27.35,y:.835,bar:LIME},
+  {q:1,k:'H2',s:'يصنع البطل',t:28.4,y:.27,scrim:1},
+  {q:2,k:'H3',s:'عنصر واحد',t:30.6,y:.20,al:'right',x:1000,bar:LIME},
+  {q:3,k:'N',s:'40%',t:32.5,y:.20,al:'right',x:1000,c:IND,size:240},
+  {q:3,k:'H2',s:'تنفّس',t:32.75,y:.305,al:'right',x:1000,c:IND,size:120}]},
+ {acc:CORAL,q:[[34.92,'out',[.6,.5]],[38.64,'right',[.7,.35]],[41.00,'in',[.45,.5]],[43.48,'up',[.5,.5]]],txt:[
+  {q:0,k:'H1',s:'حدّ',t:36.7,y:.18,al:'right',x:1000,bar:CORAL},
+  {q:1,k:'H3',s:'خط عريض وشكل حاد',t:38.9,y:.82,scrim:1},
+  {q:3,k:'H2',lines:['يقود','قبل القراءة'],t:43.65,y:.165,x:380,lh:.095,sizes:[170,110]}]},
+ {acc:LIME,q:[[45.48,'in',[.5,.4]],[48.44,'down',[.5,.35]],[50.54,'left',[.55,.45]],[52.60,'out',[.8,.5]]],txt:[
+  {q:0,k:'H1',s:'ضوء واحد',t:45.8,y:.80,bar:LIME,size:220},
+  {q:2,k:'H3',s:'ظل عميق',t:50.8,y:.20,al:'left',x:80,bar:CORAL},
+  {q:3,k:'H2',lines:['يعزل','البطل'],t:52.8,y:.60,al:'right',x:600,lh:.09,sizes:[160,160]}]},
+ {acc:CORAL,q:[[55.00,'out',[.62,.62]],[58.47,'up',[.5,.45]],[60.54,'in',[.5,.4]],[62.36,'right',[.7,.5]]],txt:[
+  {q:0,k:'H1',s:'هدوء',t:56.75,y:.22,al:'right',x:1000,bar:CORAL},
+  {q:1,k:'H3',s:'ثبات وسط الحركة',t:58.8,y:.15,scrim:1},
+  {q:3,k:'H2',lines:['يوقف','التمرير'],t:62.55,y:.16,al:'right',x:660,lh:.09,sizes:[160,140]}]},
+ {acc:LIME,q:[[64.74,'in',[.5,.5]],[66.42,'down',[.5,.5]],[69.13,'out',[.4,.35]],[71.35,'left',[.75,.5]]],txt:[
+  {q:0,k:'H1',s:'ملمس',t:65.85,y:.80,bar:LIME},
+  {q:1,k:'H3',s:'زجاج ضد طين',t:66.7,y:.14,scrim:1},
+  {q:3,k:'H2',lines:['محسوس','لا مرئي'],t:72.0,y:.40,al:'right',x:520,lh:.085,c:IND,sizes:[130,130]}]},
+ {acc:LIME,q:[[75.74,'in',[.5,.45]],[80.19,'in',[.5,.45]],[88.10,'right',[.4,.55]],[90.05,'out',[.5,.45]]],txt:[
+  {q:0,k:'H3',s:'لا تنافس على الزحام',t:76.0,y:.125},
+  {q:0,k:'H2',s:'بل على التمييز',t:78.9,y:.19,c:LIME,size:120},
+  {q:1,k:'CHIP',s:'لون',t:80.82,i:0,y:.155,end:86.0},{q:1,k:'CHIP',s:'شكل',t:81.16,i:1,y:.155,end:86.0},
+  {q:1,k:'CHIP',s:'مساحة',t:82.14,i:2,y:.155,end:86.0},{q:1,k:'CHIP',s:'ضوء',t:83.41,i:3,y:.155,end:86.0},
+  {q:1,k:'H1',s:'بصمتك',t:86.35,y:.165,bar:LIME,size:230},
+  {q:2,k:'H3',s:'احفظ وطبّق',t:88.35,y:.82,bar:CORAL},
+  {q:3,k:'H1',lines:['اخرج','من الضجيج'],t:90.3,y:.265,lh:.115,sizes:[230,170],split:542.5},
+  {q:3,k:'CAP',s:'بتباينك',t:90.9,y:.64,bg:LIME,c:IND,pulse:91.35,size:120}]},
+];
+// external transitions between scenes (1→2 … 7→8), internal Q1→Q2→Q3→Q4
+const EXT=['glow','diag','arch','push','iris','tilt','collapse'],INT=['slide','circle','split'];
+const TD={slide:[.30,.15],circle:[.30,.15],split:[.32,.18],glow:[.40,.20],diag:[.35,.20],arch:[.40,.20],push:[.35,.20],iris:[.45,.25],tilt:[.35,.20],collapse:[.45,.25]};
+const Q=[];S.forEach((sc,si)=>sc.q.forEach(([s,kb,h],qi)=>{const i=Q.length,tr=i?(qi?INT[qi-1]:EXT[si-1]):null;
+  Q.push({id:`S0${si+1}-Q${qi+1}`,s,kb:KB[kb],h,si,qi,tr,a:tr?s-TD[tr][0]:-1,b:tr?s+TD[tr][1]:0})}));
+Q.forEach((q,i)=>{q.end=i<Q.length-1?Q[i+1].b:END})
+const TX=[];S.forEach((sc,si)=>sc.txt.forEach(e=>{const qi=si*4+e.q;e.si=si;e.acc=sc.acc;
+  e.exit=e.end??(qi<Q.length-1?Q[qi+1].a-.12:1e9);TX.push(e)}));
+
+// ---- assets ----
+const IMG={};let GRAIN=[],VIG;
+function load(){const ps=Q.map(q=>new Promise(r=>{const im=new Image();im.onload=()=>{
+   const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+   x.filter='contrast(1.12) saturate(1.06)';x.drawImage(im,0,0);IMG[q.id]=c;r()};im.src=`assets/${q.id}.jpg`}));
+ for(let g=0;g<4;g++){const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d'),d=x.createImageData(540,960);
+   for(let i=0;i<d.data.length;i+=4){const v=rnd(i*.37+g*9973)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);GRAIN.push(c)}
+ VIG=document.createElement('canvas');VIG.width=W;VIG.height=H;{const x=VIG.getContext('2d'),g=x.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.62);
+   g.addColorStop(0,'rgba(12,4,22,0)');g.addColorStop(1,'rgba(12,4,22,0.42)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ return Promise.all([...ps,...['900 80px Cairo','700 80px Cairo','600 80px Cairo','80px Anton'].map(f=>document.fonts.load(f,'تباين 0.5%•'))]);
+}
+
+// ---- quadrant drawing ----
+function drawQ(q,t,o={}){const k=q.kb,u=sio(prog(t,q.a<0?0:q.a,q.end-(q.a<0?0:q.a))),z=lerp(k[0],k[1],u)*(o.z||1);
+ const dw=W*z,dh=H*z,mx=(dw-W)/2,my=(dh-H)/2;
+ const x=-mx+clamp(lerp(k[2],k[3],u)*W,-mx,mx)+(o.dx||0),y=-my+clamp(lerp(k[4],k[5],u)*H,-my,my)+(o.dy||0);
+ ctx.drawImage(IMG[q.id],x,y,dw,dh)}
+function seam(x0,y0,x1,y1,col,a=1,w=4){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.shadowColor=col;ctx.shadowBlur=28;
+ ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.stroke();ctx.restore()}
+function veil(col,a){if(a<=0)return;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillRect(0,0,W,H);ctx.restore()}
+const rmax=(cx,cy)=>Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy));
+
+function transition(A,B,t){const r=prog(t,B.a,B.b-B.a),p=bez(r),acc=S[B.si].acc;
+ switch(B.tr){
+ case 'slide':{drawQ(A,t,{dx:W*.25*p});veil(IND,.45*p);ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=60;ctx.fillStyle='#000';
+   ctx.fillRect(-W*(1-p),0,W,H);ctx.restore();drawQ(B,t,{dx:-W*(1-p)});seam(W*p,0,W*p,H,acc,1-r);break}
+ case 'circle':{drawQ(A,t);const cx=B.h[0]*W,cy=B.h[1]*H,R=p*rmax(cx,cy);ctx.save();ctx.beginPath();ctx.arc(cx,cy,Math.max(R,1),0,7);ctx.clip();drawQ(B,t);ctx.restore();
+   ctx.save();ctx.globalAlpha=1-r;ctx.strokeStyle=acc;ctx.lineWidth=5;ctx.shadowColor=acc;ctx.shadowBlur=30;ctx.beginPath();ctx.arc(cx,cy,Math.max(R,1),0,7);ctx.stroke();ctx.restore();break}
+ case 'split':{const w=r<.35?.25*bez(r/.35):r<.55?lerp(.25,.29,(r-.35)/.2):lerp(.29,1,bez((r-.55)/.45));const x=W*(1-w);
+   drawQ(A,t,{dx:-W*.06*w});ctx.save();ctx.beginPath();ctx.rect(x,0,W-x,H);ctx.clip();drawQ(B,t);ctx.restore();seam(x,0,x,H,acc,clamp((1-r)*1.6));break}
+ case 'glow':{const k=sio(prog(r,.3,.4)),cx=lerp(A.h[0],B.h[0],r)*W,cy=lerp(A.h[1],B.h[1],r)*H;drawQ(A,t);ctx.save();ctx.globalAlpha=k;drawQ(B,t);ctx.restore();
+   ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.55*Math.sin(Math.PI*r);const g=ctx.createRadialGradient(cx,cy,0,cx,cy,W*.9);
+   g.addColorStop(0,LIME);g.addColorStop(.35,'rgba(198,255,0,.25)');g.addColorStop(1,'rgba(198,255,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();break}
+ case 'diag':{const d=lerp(-H*.75,W+H*.15,p),s=.62;// front line x = d - y*s (moves left→right)
+   drawQ(A,t);ctx.save();ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(d,0);ctx.lineTo(d-H*s,H);ctx.lineTo(-10,H);ctx.closePath();ctx.clip();drawQ(B,t);ctx.restore();
+   ctx.save();ctx.globalAlpha=clamp((1-r)*1.4);ctx.fillStyle=CORAL;ctx.shadowColor=CORAL;ctx.shadowBlur=30;ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+46,0);ctx.lineTo(d+46-H*s,H);ctx.lineTo(d-H*s,H);ctx.fill();ctx.restore();
+   seam(d-14,0,d-14-H*s,H,LIME,clamp((1-r)*1.4),3);break}
+ case 'arch':{drawQ(A,t);veil(IND,.3*p);const aw=lerp(W*.08,W*1.9,p),ah=lerp(H*.06,H*1.5,p),cx=W/2,x0=cx-aw/2;
+   const path=()=>{ctx.beginPath();ctx.moveTo(x0,H+5);ctx.lineTo(x0,H-ah+aw/2);ctx.arc(cx,H-ah+aw/2,aw/2,Math.PI,0);ctx.lineTo(x0+aw,H+5);ctx.closePath()};
+   ctx.save();path();ctx.clip();drawQ(B,t);ctx.restore();ctx.save();ctx.globalAlpha=1-r;ctx.strokeStyle=CORAL;ctx.lineWidth=5;ctx.shadowColor=CORAL;ctx.shadowBlur=30;path();ctx.stroke();ctx.restore();break}
+ case 'push':{drawQ(A,t,{dy:-H*p,z:1-.04*p});veil(IND,.3*p);const y=H*(1-p);drawQ(B,t,{dy:y});seam(0,y,W,y,IVO,clamp((1-r)*1.5),3);seam(0,y+3,W,y+3,LIME,clamp((1-r)*1.2),2);break}
+ case 'iris':{const half=r<.5,u=half?bez(r/.5):1-bez((r-.5)/.5),q=half?A:B,cx=q.h[0]*W,cy=q.h[1]*H,R=lerp(rmax(cx,cy)*1.15,W*.13,u);
+   drawQ(q,t);ctx.save();const g=ctx.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.12);g.addColorStop(0,'rgba(27,11,46,0)');g.addColorStop(1,'rgba(27,11,46,1)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();break}
+ case 'tilt':{const y=H*(1-p);drawQ(A,t,{dy:-H*.12*p});veil(IND,.35*p);ctx.save();ctx.beginPath();ctx.rect(0,y,W,H-y);ctx.clip();drawQ(B,t,{dy:H*.08*(1-p)});ctx.restore();
+   ctx.save();const g=ctx.createLinearGradient(0,y-60,0,y);g.addColorStop(0,'rgba(27,11,46,0)');g.addColorStop(1,'rgba(27,11,46,.55)');ctx.fillStyle=g;ctx.fillRect(0,y-60,W,60);ctx.restore();seam(0,y,W,y,LIME,clamp((1-r)*1.4),3);break}
+ case 'collapse':{ctx.fillStyle=IND;ctx.fillRect(0,0,W,H);const half=r<.5,u=half?1-bez(r/.5):bez((r-.5)/.5),w=Math.max(W*u,6),x=(W-w)/2;
+   ctx.save();ctx.beginPath();ctx.rect(x,0,w,H);ctx.clip();drawQ(half?A:B,t);ctx.restore();const a=clamp(1-Math.abs(r-.5)*1.8);seam(x,0,x,H,IVO,a,3);seam(x+w,0,x+w,H,IVO,a,3);break}
+ }}
+
+// ---- text ----
+const KS={H1:[900,280],H2:[700,150],H3:[600,72],N:[400,260],CAP:[700,96],CHIP:[700,58]};
+const font=(k,sz)=>k==='N'?`${sz}px Anton`:`${KS[k][0]} ${sz}px Cairo`;
+function fit(k,s,sz,max){ctx.font=font(k,sz);const w=ctx.measureText(s).width;return w>max?sz*max/w:sz}
+function band(y,h,a){ctx.save();const g=ctx.createLinearGradient(0,y-h,0,y+h);g.addColorStop(0,'rgba(27,11,46,0)');g.addColorStop(.5,`rgba(27,11,46,${.62*a})`);g.addColorStop(1,'rgba(27,11,46,0)');ctx.fillStyle=g;ctx.fillRect(0,y-h,W,2*h);ctx.restore()}
+function bar(e,x,y,w,sz,t,a){if(!e.bar)return;const u=bez(prog(t,e.t+.15,.45)),bw=w*.55*u,h=Math.max(5,sz*.045);
+ const xs=x+w;// bar grows from the text's right edge leftwards (RTL reading start)
+ ctx.save();ctx.globalAlpha=a;ctx.fillStyle=e.bar;ctx.shadowColor=e.bar;ctx.shadowBlur=18;ctx.fillRect(xs-bw,y,bw,h);
+ if(u>0&&u<1){ctx.globalAlpha=a*(1-u);ctx.beginPath();ctx.arc(xs-bw,y+h/2,h*1.6,0,7);ctx.fillStyle=IVO;ctx.shadowColor=e.bar;ctx.shadowBlur=40;ctx.fill()}ctx.restore()}
+function line(e,s,k,sz,x,y,a,sc,dy){const ar=k!=='N';ctx.save();ctx.font=font(k,sz);ctx.direction=ar?'rtl':'ltr';ctx.textBaseline='middle';
+ const w=ctx.measureText(s).width,al=e.al||'center',lx=al==='center'?x-w/2:al==='right'?x-w:x;// lx = left edge
+ ctx.translate(lx+w/2,y+dy);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.textAlign='center';
+ const yo=ar?sz*.04:0;
+ if(e.split){// ivory over the indigo half, indigo over the ivory half (S8-Q4 split column)
+  for(const [x0,x1,c] of [[-1e4,e.split,IVO],[e.split,1e4,IND]]){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(x0,0,x1-x0,H);ctx.restore();ctx.save();ctx.clip();ctx.fillStyle=c;ctx.fillText(s,0,yo);ctx.restore()}}
+ else{ctx.fillStyle=e.c||IVO;ctx.shadowColor='rgba(10,4,20,.55)';ctx.shadowBlur=sz*.12;ctx.shadowOffsetY=sz*.02;ctx.fillText(s,0,yo)}
+ ctx.restore();return [lx,w]}
+function drawText(e,t){if(t<e.t-.01||t>e.exit+.3)return;const ex=bez(prog(t,e.exit,.25)),k=e.k;
+ if(k==='CHIP')return chip(e,t,ex);
+ const ls=e.lines||[e.s],sizes=e.sizes||[e.size||KS[k][1]];
+ const base=e.y*H;let blockH=ls.length*(e.lh||0)*H;
+ if(e.scrim){const a=clamp(prog(t,e.t,.3))*(1-ex);band(base+blockH/2-(e.lh||0)*H/2,(sizes[0]*.9+blockH/2),a)}
+ ls.forEach((s,i)=>{const t0=e.t+i*.12,u=prog(t,t0,k==='H1'||k==='N'?.22:.3),a=clamp(prog(t,t0,k==='H1'||k==='N'?.14:.3))*(1-ex);if(a<=0)return;
+  const sc=(k==='H1'||k==='N'||k==='CAP')?lerp(1.12,1,bez(u)):1,dy=(k==='H2'||k==='H3')?8*(1-bez(u)):0,dyx=-6*ex;
+  const x=e.x??W/2,y=base+i*(e.lh||0)*H;let sz=fit(k,s,sizes[i]??sizes[0],k==='CAP'?820:e.al==='center'||!e.al?920:Math.min(920,e.al==='right'?x-80:W-80-x));
+  let txt=s;if(e.count){txt=Math.round(e.count*bez(prog(t,t0,.6)))+'%'}
+  if(k==='CAP'){const pu=e.pulse?1+.05*Math.sin(Math.PI*prog(t,e.pulse,.45)):1;ctx.save();ctx.font=font(k,sz);const w=ctx.measureText(s).width+sz*1.1,h=sz*1.45;
+    ctx.translate(x,y);ctx.scale(sc*pu,sc*pu);ctx.globalAlpha=a;ctx.fillStyle=e.bg;ctx.shadowColor=e.bg;ctx.shadowBlur=36;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h/2);ctx.fill();ctx.restore();
+    line({...e,al:'center'},s,k,sz,x,y,a,sc*pu,dyx);return}
+  const [lx,w]=line(e,txt,k,sz,x,y,a,sc,dy+dyx);if(i===ls.length-1)bar(e,lx,y+sz*(k==='N'?.56:.62),w,sz,t,a)})}
+function chip(e,t,ex){const sz=KS.CHIP[1],labels=['لون','شكل','مساحة','ضوء'];ctx.font=font('CHIP',sz);
+ const ws=labels.map(l=>ctx.measureText(l).width+sz*1.2),gap=28,tot=ws.reduce((a,b)=>a+b)+gap*3;let xr=W/2+tot/2;for(let j=0;j<e.i;j++)xr-=ws[j]+gap;// RTL: first chip at right
+ const w=ws[e.i],cx=xr-w/2,y=e.y*H,u=bez(prog(t,e.t,.28)),a=clamp(prog(t,e.t,.2))*(1-ex),sc=lerp(.85,1,u)*(1-.1*ex),h=sz*1.5;if(a<=0)return;
+ ctx.save();ctx.translate(cx,y);ctx.scale(sc,sc);ctx.globalAlpha=a;const last=e.i===3;ctx.fillStyle=last?LIME:'rgba(27,11,46,.55)';ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h/2);ctx.fill();
+ if(!last){ctx.strokeStyle=IVO;ctx.lineWidth=3;ctx.stroke()}ctx.fillStyle=last?IND:IVO;ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.s,0,sz*.04);ctx.restore()}
+
+// ---- atmosphere ----
+function dust(t){ctx.save();for(let i=0;i<46;i++){const sp=10+rnd(i)*26,x=(rnd(i+3)*W+Math.sin(t*.35+i)*24),y=((rnd(i+7)*H-sp*t)%H+H)%H;
+ ctx.globalAlpha=(.06+.16*rnd(i+11))*(.6+.4*Math.sin(t*1.3+i*2));ctx.fillStyle=i%9===0?S[curScene(t)].acc:IVO;ctx.beginPath();ctx.arc(x,y,.8+rnd(i+5)*2.2,0,7);ctx.fill()}ctx.restore()}
+const curScene=t=>{let k=0;for(const q of Q)if(t>=q.s)k=q.si;return k};
+
+// ---- frame ----
+function draw(T){const t=T-OFF;ctx.save();ctx.fillStyle=IND;ctx.fillRect(0,0,W,H);
+ let i=0;for(let j=0;j<Q.length;j++)if(t>=Q[j].a)i=j;const B=Q[i];
+ if(i>0&&t<B.b)transition(Q[i-1],B,t);else drawQ(B,t);
+ for(const e of TX)drawText(e,t);
+ dust(t);ctx.drawImage(VIG,0,0);
+ ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=.07;ctx.drawImage(GRAIN[Math.floor(T*30)%4],0,0,W,H);ctx.restore();
+ veil('#000',1-sio(prog(T,0,.5)));veil(IND,sio(prog(t,94.15,.7)));ctx.restore()}
+window.draw=draw;window.END=END;
+// timeline export for src/audio.py: quads [start,trans start,trans,scene,quad], texts [t,kind,scene,quad,pulse]
+window.EVENTS={q:Q.map(q=>[q.s,q.a,q.tr,q.si,q.qi]),tx:TX.map(e=>[e.t,e.k,e.si,e.q,e.pulse||0]),off:OFF,end:END};
+load().then(()=>{draw(0);window.ready=true});
+</script></body></html>
