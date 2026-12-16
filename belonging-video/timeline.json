@@ -1,0 +1,2284 @@
+{
+ "end": 161.9,
+ "shots": [
+  {
+   "img": "shots/s01.jpg",
+   "start": 0,
+   "end": 4.4,
+   "zoom": false
+  },
+  {
+   "img": "shots/s02.jpg",
+   "start": 4.4,
+   "end": 8.7,
+   "zoom": true
+  },
+  {
+   "img": "shots/s03.jpg",
+   "start": 8.7,
+   "end": 15.1,
+   "zoom": false
+  },
+  {
+   "img": "shots/s04.jpg",
+   "start": 15.1,
+   "end": 19.15,
+   "zoom": true
+  },
+  {
+   "img": "shots/s05.jpg",
+   "start": 19.15,
+   "end": 23.2,
+   "zoom": false,
+   "fx": "pin"
+  },
+  {
+   "img": "shots/s06.jpg",
+   "start": 23.2,
+   "end": 28.8,
+   "zoom": true
+  },
+  {
+   "img": "shots/s07.jpg",
+   "start": 28.8,
+   "end": 32.85,
+   "zoom": false
+  },
+  {
+   "img": "shots/s08.jpg",
+   "start": 32.85,
+   "end": 37.3,
+   "zoom": true
+  },
+  {
+   "img": "shots/s09.jpg",
+   "start": 37.3,
+   "end": 41.3,
+   "zoom": false
+  },
+  {
+   "img": "shots/s10.jpg",
+   "start": 41.3,
+   "end": 46.9,
+   "zoom": true,
+   "fx": "scan"
+  },
+  {
+   "img": "shots/s11.jpg",
+   "start": 46.9,
+   "end": 52.6,
+   "zoom": false
+  },
+  {
+   "img": "shots/s12.jpg",
+   "start": 52.6,
+   "end": 58.0,
+   "zoom": true
+  },
+  {
+   "img": "shots/s13.jpg",
+   "start": 58.0,
+   "end": 63.1,
+   "zoom": false
+  },
+  {
+   "img": "shots/s14.jpg",
+   "start": 63.1,
+   "end": 68.0,
+   "zoom": true
+  },
+  {
+   "img": "shots/s15.jpg",
+   "start": 68.0,
+   "end": 71.0,
+   "zoom": false
+  },
+  {
+   "img": "shots/s16.jpg",
+   "start": 71.0,
+   "end": 75.0,
+   "zoom": true
+  },
+  {
+   "img": "shots/s17.jpg",
+   "start": 75.0,
+   "end": 80.7,
+   "zoom": false
+  },
+  {
+   "img": "shots/s18.jpg",
+   "start": 80.7,
+   "end": 84.6,
+   "zoom": true
+  },
+  {
+   "img": "shots/s19.jpg",
+   "start": 84.6,
+   "end": 87.6,
+   "zoom": false
+  },
+  {
+   "img": "shots/s20.jpg",
+   "start": 87.6,
+   "end": 92.9,
+   "zoom": true
+  },
+  {
+   "img": "shots/s21.jpg",
+   "start": 92.9,
+   "end": 96.95,
+   "zoom": false
+  },
+  {
+   "img": "shots/s22.jpg",
+   "start": 96.95,
+   "end": 98.6,
+   "zoom": true
+  },
+  {
+   "img": "shots/s23.jpg",
+   "start": 98.6,
+   "end": 102.4,
+   "zoom": false
+  },
+  {
+   "img": "shots/s24.jpg",
+   "start": 102.4,
+   "end": 107.1,
+   "zoom": true
+  },
+  {
+   "img": "shots/s25.jpg",
+   "start": 107.1,
+   "end": 108.9,
+   "zoom": false
+  },
+  {
+   "img": "shots/s26.jpg",
+   "start": 108.9,
+   "end": 111.1,
+   "zoom": true
+  },
+  {
+   "img": "shots/s27.jpg",
+   "start": 111.1,
+   "end": 113.25,
+   "zoom": false,
+   "fx": "sweep"
+  },
+  {
+   "img": "shots/s28.jpg",
+   "start": 113.25,
+   "end": 115.4,
+   "zoom": true
+  },
+  {
+   "img": "shots/s29.jpg",
+   "start": 115.4,
+   "end": 119.35,
+   "zoom": false
+  },
+  {
+   "img": "shots/s30.jpg",
+   "start": 119.35,
+   "end": 123.2,
+   "zoom": true
+  },
+  {
+   "img": "shots/s31.jpg",
+   "start": 123.2,
+   "end": 125.22,
+   "zoom": false
+  },
+  {
+   "img": "shots/s32.jpg",
+   "start": 125.22,
+   "end": 127.02,
+   "zoom": true
+  },
+  {
+   "img": "shots/s33.jpg",
+   "start": 127.02,
+   "end": 128.57,
+   "zoom": false,
+   "dissolve": 4
+  },
+  {
+   "img": "shots/s34.jpg",
+   "start": 128.57,
+   "end": 130.12,
+   "zoom": true,
+   "fx": "glint"
+  },
+  {
+   "img": "shots/s35.jpg",
+   "start": 130.12,
+   "end": 131.67,
+   "zoom": false
+  },
+  {
+   "img": "shots/s36.jpg",
+   "start": 131.67,
+   "end": 133.22,
+   "zoom": true
+  },
+  {
+   "img": "shots/s37.jpg",
+   "start": 133.22,
+   "end": 134.77,
+   "zoom": false
+  },
+  {
+   "img": "shots/s38.jpg",
+   "start": 134.77,
+   "end": 136.32,
+   "zoom": true
+  },
+  {
+   "img": "shots/s39.jpg",
+   "start": 136.32,
+   "end": 137.87,
+   "zoom": false,
+   "fx": "lantern"
+  },
+  {
+   "img": "shots/s40.jpg",
+   "start": 137.87,
+   "end": 139.42,
+   "zoom": true
+  },
+  {
+   "img": "shots/s41.jpg",
+   "start": 139.42,
+   "end": 145.67,
+   "zoom": false,
+   "dissolve": 4
+  },
+  {
+   "img": "shots/s42.jpg",
+   "start": 145.67,
+   "end": 147.02,
+   "zoom": true
+  },
+  {
+   "img": "shots/s43.jpg",
+   "start": 147.02,
+   "end": 149.42,
+   "zoom": false
+  },
+  {
+   "img": "shots/s44.jpg",
+   "start": 149.42,
+   "end": 151.9,
+   "zoom": true
+  },
+  {
+   "img": "shots/s45.jpg",
+   "start": 151.9,
+   "end": 154.4,
+   "zoom": false,
+   "dissolve": 6
+  },
+  {
+   "img": "shots/s46.jpg",
+   "start": 154.4,
+   "end": 156.9,
+   "zoom": true,
+   "dissolve": 12
+  },
+  {
+   "img": "shots/s47.jpg",
+   "start": 156.9,
+   "end": 159.4,
+   "zoom": false,
+   "dissolve": 12
+  },
+  {
+   "img": "shots/s48.jpg",
+   "start": 159.4,
+   "end": 161.9,
+   "zoom": true,
+   "dissolve": 12
+  }
+ ],
+ "caps": [
+  {
+   "start": 0.0,
+   "end": 4.58,
+   "base": "s",
+   "w": [
+    {
+     "t": "مدينة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 0.0
+    },
+    {
+     "t": "لم",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 0.0
+    },
+    {
+     "t": "تزرها",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 0.0
+    },
+    {
+     "t": "في",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 0.0
+    },
+    {
+     "t": "حياتك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 0.0
+    },
+    {
+     "t": "أبداً",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 3.58
+    }
+   ]
+  },
+  {
+   "start": 4.58,
+   "end": 8.92,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 4.58
+    },
+    {
+     "t": "تعرف",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 4.58
+    },
+    {
+     "t": "فيه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 4.58
+    },
+    {
+     "t": "أحداً",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 4.58
+    }
+   ]
+  },
+  {
+   "start": 8.92,
+   "end": 12.08,
+   "base": "p",
+   "w": [
+    {
+     "t": "طمأنينة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 10.54
+    },
+    {
+     "t": "غريبة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 11.24
+    }
+   ]
+  },
+  {
+   "start": 12.08,
+   "end": 15.38,
+   "base": "s",
+   "w": [
+    {
+     "t": "كأنك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 12.08
+    },
+    {
+     "t": "هنا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 12.08
+    },
+    {
+     "t": "منذ",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 12.08
+    },
+    {
+     "t": "سنوات",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 12.08
+    }
+   ]
+  },
+  {
+   "start": 15.38,
+   "end": 19.3,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    },
+    {
+     "t": "يحدث",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    },
+    {
+     "t": "في",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    },
+    {
+     "t": "الأماكن",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    },
+    {
+     "t": "الفاخرة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    },
+    {
+     "t": "فقط",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 15.38
+    }
+   ]
+  },
+  {
+   "start": 19.3,
+   "end": 23.52,
+   "base": "s",
+   "w": [
+    {
+     "t": "في",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    },
+    {
+     "t": "شارع",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    },
+    {
+     "t": "بسيط",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    },
+    {
+     "t": "أو",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    },
+    {
+     "t": "محطة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    },
+    {
+     "t": "عابرة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 19.3
+    }
+   ],
+   "y": 990
+  },
+  {
+   "start": 23.52,
+   "end": 29.24,
+   "base": "p",
+   "w": [
+    {
+     "t": "كيف",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 23.52
+    },
+    {
+     "t": "يثق",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 24.2
+    },
+    {
+     "t": "عقلك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 24.58
+    },
+    {
+     "t": "بمكان",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 25.0
+    },
+    {
+     "t": "جديد؟",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 23.52
+    }
+   ]
+  },
+  {
+   "start": 29.24,
+   "end": 33.0,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 29.24
+    },
+    {
+     "t": "يتعرف",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 29.24
+    },
+    {
+     "t": "على",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 29.24
+    },
+    {
+     "t": "المكان",
+     "c": "white",
+     "u": true,
+     "n": false,
+     "hl": false,
+     "at": 29.24
+    },
+    {
+     "t": "نفسه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 29.24
+    }
+   ]
+  },
+  {
+   "start": 33.0,
+   "end": 37.52,
+   "base": "s",
+   "w": [
+    {
+     "t": "يلتقط",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 33.0
+    },
+    {
+     "t": "3",
+     "c": "cyan",
+     "u": false,
+     "n": true,
+     "hl": true,
+     "at": 33.0
+    },
+    {
+     "t": "إشارات",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 33.0
+    },
+    {
+     "t": "خفية",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 33.0
+    }
+   ]
+  },
+  {
+   "start": 37.52,
+   "end": 41.44,
+   "base": "p",
+   "w": [
+    {
+     "t": "الإشارة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 37.52
+    },
+    {
+     "t": "الأولى:",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 37.52
+    },
+    {
+     "t": "جهاز",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 39.74
+    },
+    {
+     "t": "الإنذار",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 40.12
+    }
+   ]
+  },
+  {
+   "start": 41.44,
+   "end": 47.14,
+   "base": "s",
+   "w": [
+    {
+     "t": "يبحث",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 41.44
+    },
+    {
+     "t": "عقلك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 41.44
+    },
+    {
+     "t": "عن",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 41.44
+    },
+    {
+     "t": "أي",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 41.44
+    },
+    {
+     "t": "تهديد",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 41.44
+    }
+   ]
+  },
+  {
+   "start": 47.14,
+   "end": 52.86,
+   "base": "p",
+   "w": [
+    {
+     "t": "ينطفئ",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 50.38
+    },
+    {
+     "t": "الإنذار",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 51.34
+    },
+    {
+     "t": "فجأة",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 47.14
+    }
+   ]
+  },
+  {
+   "start": 52.86,
+   "end": 58.38,
+   "base": "s",
+   "w": [
+    {
+     "t": "يترجمه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 52.86
+    },
+    {
+     "t": "جسدك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 52.86
+    },
+    {
+     "t": "إلى",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 52.86
+    },
+    {
+     "t": "راحة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 56.64
+    },
+    {
+     "t": "عميقة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 57.06
+    }
+   ]
+  },
+  {
+   "start": 58.38,
+   "end": 63.32,
+   "base": "p",
+   "w": [
+    {
+     "t": "لماذا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 60.1
+    },
+    {
+     "t": "تشعر",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 60.58
+    },
+    {
+     "t": "أنك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 60.88
+    },
+    {
+     "t": "تعرف",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 61.22
+    },
+    {
+     "t": "المكان؟",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 61.72
+    }
+   ]
+  },
+  {
+   "start": 63.32,
+   "end": 68.22,
+   "base": "p",
+   "w": [
+    {
+     "t": "الإشارة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 63.32
+    },
+    {
+     "t": "الثانية:",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 63.32
+    },
+    {
+     "t": "خدعة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 66.38
+    },
+    {
+     "t": "الذاكرة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 67.1
+    }
+   ]
+  },
+  {
+   "start": 68.22,
+   "end": 72.2,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 68.22
+    },
+    {
+     "t": "يخزّن",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 68.22
+    },
+    {
+     "t": "الأماكن",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 68.22
+    },
+    {
+     "t": "كصور",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 68.22
+    },
+    {
+     "t": "كاملة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 68.22
+    }
+   ]
+  },
+  {
+   "start": 72.2,
+   "end": 75.18,
+   "base": "p",
+   "w": [
+    {
+     "t": "روائح",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 72.34
+    },
+    {
+     "t": "•",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 72.2
+    },
+    {
+     "t": "أصوات",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 73.1
+    },
+    {
+     "t": "•",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 72.2
+    },
+    {
+     "t": "زوايا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 73.9
+    },
+    {
+     "t": "ضوء",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 74.5
+    }
+   ],
+   "reveal": 1
+  },
+  {
+   "start": 75.18,
+   "end": 79.5,
+   "base": "s",
+   "w": [
+    {
+     "t": "رائحة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 75.18
+    },
+    {
+     "t": "قهوة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 75.18
+    },
+    {
+     "t": "مع",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 75.18
+    },
+    {
+     "t": "ضوء",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 75.18
+    },
+    {
+     "t": "غروب",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 75.18
+    }
+   ]
+  },
+  {
+   "start": 79.5,
+   "end": 80.84,
+   "base": "s",
+   "w": [
+    {
+     "t": "يشبه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 79.5
+    },
+    {
+     "t": "ذكرى",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 79.5
+    },
+    {
+     "t": "قديمة...",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 79.5
+    }
+   ]
+  },
+  {
+   "start": 80.84,
+   "end": 84.8,
+   "base": "p",
+   "w": [
+    {
+     "t": "أنت",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 83.2
+    },
+    {
+     "t": "في",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 83.94
+    },
+    {
+     "t": "بيتك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 84.06
+    }
+   ],
+   "size": 108
+  },
+  {
+   "start": 84.8,
+   "end": 87.8,
+   "base": "s",
+   "w": [
+    {
+     "t": "رغم",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 84.8
+    },
+    {
+     "t": "أنك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 84.8
+    },
+    {
+     "t": "نسيت",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 84.8
+    },
+    {
+     "t": "الذكرى",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 84.8
+    },
+    {
+     "t": "أصلاً",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 84.8
+    }
+   ]
+  },
+  {
+   "start": 87.8,
+   "end": 93.14,
+   "base": "p",
+   "w": [
+    {
+     "t": "الإشارة",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 88.28
+    },
+    {
+     "t": "الثالثة:",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 88.68
+    },
+    {
+     "t": "السر",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 87.8
+    },
+    {
+     "t": "الأعمق",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 87.8
+    }
+   ],
+   "y": 1600
+  },
+  {
+   "start": 93.14,
+   "end": 97.06,
+   "base": "s",
+   "w": [
+    {
+     "t": "في",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    },
+    {
+     "t": "مدينتك...",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    },
+    {
+     "t": "كل",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    },
+    {
+     "t": "شارع",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    },
+    {
+     "t": "يذكّرك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    },
+    {
+     "t": "بمسؤولياتك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 93.14
+    }
+   ]
+  },
+  {
+   "start": 97.06,
+   "end": 98.86,
+   "base": "p",
+   "w": [
+    {
+     "t": "ومن",
+     "c": "coral",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 97.06
+    },
+    {
+     "t": "ينتظرك",
+     "c": "coral",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 97.32
+    },
+    {
+     "t": "غداً",
+     "c": "coral",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 97.92
+    }
+   ]
+  },
+  {
+   "start": 98.86,
+   "end": 102.52,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 100.22
+    },
+    {
+     "t": "أحد",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 100.74
+    },
+    {
+     "t": "يعرف",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 100.98
+    },
+    {
+     "t": "اسمك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 98.86
+    },
+    {
+     "t": "ولا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 98.86
+    },
+    {
+     "t": "ماضيك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 98.86
+    }
+   ]
+  },
+  {
+   "start": 102.52,
+   "end": 107.3,
+   "base": "p",
+   "w": [
+    {
+     "t": "تسقط",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 102.52
+    },
+    {
+     "t": "كل",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 104.24
+    },
+    {
+     "t": "التوقعات",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 104.5
+    },
+    {
+     "t": "في",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 105.64
+    },
+    {
+     "t": "لحظة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 105.8
+    }
+   ]
+  },
+  {
+   "start": 107.3,
+   "end": 109.0,
+   "base": "s",
+   "w": [
+    {
+     "t": "وتكتشف",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 107.3
+    },
+    {
+     "t": "لأول",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 107.3
+    },
+    {
+     "t": "مرة...",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 107.3
+    }
+   ]
+  },
+  {
+   "start": 109.0,
+   "end": 111.22,
+   "base": "p",
+   "w": [
+    {
+     "t": "كيف",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 109.0
+    },
+    {
+     "t": "يبدو",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 109.58
+    },
+    {
+     "t": "صوتك",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 109.94
+    },
+    {
+     "t": "الحقيقي",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 110.52
+    }
+   ]
+  },
+  {
+   "start": 111.22,
+   "end": 113.25,
+   "base": "p",
+   "w": [
+    {
+     "t": "عندما",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 111.22
+    },
+    {
+     "t": "تكون",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 111.6
+    },
+    {
+     "t": "حراً",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 111.88
+    },
+    {
+     "t": "تماماً",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 112.5
+    }
+   ]
+  },
+  {
+   "start": 115.54,
+   "end": 119.5,
+   "base": "s",
+   "w": [
+    {
+     "t": "لا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 115.54
+    },
+    {
+     "t": "تمنحنا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 115.54
+    },
+    {
+     "t": "راحة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 115.54
+    },
+    {
+     "t": "من",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 115.54
+    },
+    {
+     "t": "الخارج",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 115.54
+    }
+   ]
+  },
+  {
+   "start": 119.5,
+   "end": 123.34,
+   "base": "s",
+   "w": [
+    {
+     "t": "النسخة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 120.92
+    },
+    {
+     "t": "الهادئة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 121.44
+    },
+    {
+     "t": "من",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 119.5
+    },
+    {
+     "t": "أنفسنا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 119.5
+    }
+   ]
+  },
+  {
+   "start": 123.34,
+   "end": 125.22,
+   "base": "s",
+   "w": [
+    {
+     "t": "التي",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 123.34
+    },
+    {
+     "t": "ضاعت",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 123.34
+    },
+    {
+     "t": "وسط",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 123.34
+    },
+    {
+     "t": "الزحام",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 123.34
+    }
+   ],
+   "y": 1640,
+   "size": 52
+  },
+  {
+   "start": 125.22,
+   "end": 127.02,
+   "base": "p",
+   "w": [
+    {
+     "t": "بلا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 125.22
+    },
+    {
+     "t": "أقنعة...",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 125.22
+    },
+    {
+     "t": "بلا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 125.22
+    },
+    {
+     "t": "ضجيج",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 125.22
+    }
+   ]
+  },
+  {
+   "start": 127.02,
+   "end": 128.57,
+   "base": "s",
+   "w": [
+    {
+     "t": "هذا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 127.02
+    },
+    {
+     "t": "الانسجام",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 127.02
+    },
+    {
+     "t": "المفاجئ",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 127.02
+    }
+   ]
+  },
+  {
+   "start": 128.57,
+   "end": 130.12,
+   "base": "p",
+   "w": [
+    {
+     "t": "بوصلة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 128.57
+    },
+    {
+     "t": "داخلية",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 128.57
+    },
+    {
+     "t": "تخبرك...",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 128.57
+    }
+   ]
+  },
+  {
+   "start": 130.12,
+   "end": 131.67,
+   "base": "s",
+   "w": [
+    {
+     "t": "هذا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    },
+    {
+     "t": "الإيقاع",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    },
+    {
+     "t": "هو",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    },
+    {
+     "t": "ما",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    },
+    {
+     "t": "تحتاجه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    },
+    {
+     "t": "فعلاً",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 130.12
+    }
+   ]
+  },
+  {
+   "start": 131.67,
+   "end": 133.22,
+   "base": "p",
+   "w": [
+    {
+     "t": "رسالة",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 131.67
+    },
+    {
+     "t": "من",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 131.67
+    },
+    {
+     "t": "داخلك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 131.67
+    }
+   ]
+  },
+  {
+   "start": 133.22,
+   "end": 134.77,
+   "base": "p",
+   "w": [
+    {
+     "t": "الانتماء",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 133.22
+    },
+    {
+     "t": "لا",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 133.22
+    },
+    {
+     "t": "يُقاس",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 133.22
+    },
+    {
+     "t": "بالسنوات",
+     "c": "cyan",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 133.22
+    }
+   ]
+  },
+  {
+   "start": 134.77,
+   "end": 136.32,
+   "base": "s",
+   "w": [
+    {
+     "t": "التي",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 134.77
+    },
+    {
+     "t": "قضيتها",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 134.77
+    },
+    {
+     "t": "في",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 134.77
+    },
+    {
+     "t": "عنوان",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 134.77
+    },
+    {
+     "t": "معين",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 134.77
+    }
+   ]
+  },
+  {
+   "start": 136.32,
+   "end": 137.87,
+   "base": "p",
+   "w": [
+    {
+     "t": "تحمل",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 136.32
+    },
+    {
+     "t": "وطنك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 136.32
+    },
+    {
+     "t": "في",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 136.32
+    },
+    {
+     "t": "داخلك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 136.32
+    }
+   ],
+   "y": 1660
+  },
+  {
+   "start": 139.56,
+   "end": 145.82,
+   "base": "s",
+   "w": [
+    {
+     "t": "إذا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    },
+    {
+     "t": "شعرت",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    },
+    {
+     "t": "أنك",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    },
+    {
+     "t": "تنتمي",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    },
+    {
+     "t": "إليه",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    },
+    {
+     "t": "فوراً...",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 139.56
+    }
+   ]
+  },
+  {
+   "start": 145.82,
+   "end": 147.2,
+   "base": "p",
+   "w": [
+    {
+     "t": "فلا",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 145.82
+    },
+    {
+     "t": "تستغرب...",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 145.82
+    }
+   ]
+  },
+  {
+   "start": 147.2,
+   "end": 149.6,
+   "base": "s",
+   "w": [
+    {
+     "t": "لم",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 147.2
+    },
+    {
+     "t": "تجد",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 147.2
+    },
+    {
+     "t": "مكاناً",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 147.2
+    },
+    {
+     "t": "جديداً...",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 147.2
+    }
+   ]
+  },
+  {
+   "start": 149.6,
+   "end": 155.4,
+   "base": "p",
+   "w": [
+    {
+     "t": "بل",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 149.6
+    },
+    {
+     "t": "وجدت",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 149.92
+    },
+    {
+     "t": "نفسك",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 150.34
+    },
+    {
+     "t": "أخيراً",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 150.8
+    }
+   ],
+   "size": 104,
+   "y": 1660,
+   "fadeout": 1.0
+  },
+  {
+   "start": 154.4,
+   "end": 161.9,
+   "base": "s",
+   "w": [
+    {
+     "t": "أي",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "مدينة",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "زرتها",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "وشعرت",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "فيها",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "بهذا",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    },
+    {
+     "t": "الشعور؟",
+     "c": "white",
+     "u": false,
+     "n": false,
+     "hl": false,
+     "at": 154.4
+    }
+   ],
+   "y": 900,
+   "size": 66,
+   "hold": 1
+  },
+  {
+   "start": 156.9,
+   "end": 161.9,
+   "base": "p",
+   "w": [
+    {
+     "t": "اكتب",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 156.9
+    },
+    {
+     "t": "اسمها",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 156.9
+    },
+    {
+     "t": "في",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 156.9
+    },
+    {
+     "t": "التعليقات",
+     "c": "gold",
+     "u": false,
+     "n": false,
+     "hl": true,
+     "at": 156.9
+    }
+   ],
+   "y": 1090,
+   "size": 60,
+   "hold": 1
+  }
+ ],
+ "pulses": [
+  19.15,
+  37.3,
+  58.0,
+  75.0,
+  92.9,
+  107.1,
+  115.39999999999999,
+  127.02,
+  133.22000000000003,
+  139.42,
+  151.89999999999998
+ ],
+ "neural": 24.099999999999998,
+ "vo": {
+  "A": 113.62,
+  "GA": 1.6,
+  "B": 123.82,
+  "GB": 13.92,
+  "interlude": [
+   125.22,
+   139.42
+  ]
+ }
+}
