@@ -198,9 +198,10 @@ document.fonts.ready.then(async()=>{
   // load every face/subset before any measuring (captions, subs), else build-time layout uses fallback metrics
   const sample='abc ABC 123 $ أبجد';await Promise.all([...['400','500','600','700'].map(w=>document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`,sample)),document.fonts.load('40px Lalezar',sample)]);
   buildShots();buildChrome();window.TOTAL=OUT0+OUTRO;
-  // place the 'o' slot of the wordmark under the rolling lens
+  // place the rolling lens on the 'o' slot of the wordmark (outro shown briefly so it can be measured)
   const imgs=[...document.images];await Promise.all(imgs.map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
-  const slot=document.querySelector('#owm span:nth-child(2)').getBoundingClientRect();const ol=document.getElementById('olens');ol.style.left=(slot.left+slot.width/2-60)+'px';ol.style.top=(slot.top+slot.height/2-52)+'px';
+  const oc=document.getElementById('outro');oc.style.display='block';const slot=document.querySelector('#owm span:nth-child(2)').getBoundingClientRect();oc.style.display='none';
+  const ol=document.getElementById('olens');ol.style.left=(slot.left+slot.width/2-60)+'px';ol.style.top=(slot.top+slot.height/2-52)+'px';
   window.ready=true;seek(+(Q.get('t')||0))});
 </script>
 </body></html>
