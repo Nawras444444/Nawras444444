@@ -3,3 +3,4 @@ out/
 shots/
 assets/anime6B.pth
 __pycache__/
+*.mp4
