@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:07,487
+En 1999, Google estuvo a la venta… por menos de un millón de dólares.
+
+2
+00:00:07,520 --> 00:00:13,877
+¡Y el comprador dijo que no! Rechazó una empresa que hoy vale más de tres billones de dólares.
+
+3
+00:00:13,910 --> 00:00:18,447
+¿Quién era? ¿Y por qué dijo «no» a un trato así?
+
+4
+00:00:18,480 --> 00:00:23,327
+Volvamos al principio… al cuarto de dos estudiantes en la Universidad de Stanford.
+
+5
+00:00:23,360 --> 00:00:29,877
+Allí, Larry Page y Sergey Brin crearon un buscador al que primero llamaron «BackRub».
+
+6
+00:00:29,910 --> 00:00:35,497
+La idea era simple: la página a la que enlazan muchas páginas… es la más importante.
+
+7
+00:00:35,530 --> 00:00:42,077
+El buscador funcionó, pero se comía toda la red de la universidad. ¿Qué hacen dos estudiantes sin dinero?
+
+8
+00:00:42,110 --> 00:00:46,977
+Pensaron en vendérselo a una gran empresa. Pero ¿quién lo compraría?
+
+9
+00:00:47,010 --> 00:00:51,827
+Llamaron a las puertas de los grandes buscadores de la época… y se las cerraron.
+
+10
+00:00:51,860 --> 00:00:58,367
+Yahoo, por ejemplo, pudo tener la tecnología por un millón de dólares en 1998… y dijo que no.
+
+11
+00:00:58,400 --> 00:01:06,267
+Entonces el inversor Andy Bechtolsheim les firmó un cheque de cien mil dólares… ¡a nombre de una empresa que aún no existía!
+
+12
+00:01:06,300 --> 00:01:14,267
+Se llamaba «Google Inc.». Así que fundaron la empresa… y aun así siguieron buscando comprador.
+
+13
+00:01:14,300 --> 00:01:21,317
+A principios de 1999 llegaron a Excite, uno de los mayores portales de internet de entonces.
+
+14
+00:01:21,350 --> 00:01:24,327
+El precio que pedían: solo un millón de dólares.
+
+15
+00:01:24,360 --> 00:01:30,077
+Luego intervino el inversor Vinod Khosla y bajó el precio a setecientos cincuenta mil.
+
+16
+00:01:30,110 --> 00:01:35,747
+Un trato casi regalado… ¿Lo firmó el director de Excite, George Bell? No.
+
+17
+00:01:35,780 --> 00:01:41,237
+Bell rechazó la oferta. Y la pregunta que lo persigue desde entonces es: ¿por qué?
+
+18
+00:01:41,270 --> 00:01:48,957
+Una versión, en el libro «In The Plex», dice que los resultados de Google eran «demasiado buenos».
+
+19
+00:01:48,990 --> 00:01:55,997
+El usuario encontraría lo que buscaba enseguida… y se iría del sitio. Y Excite quería que se quedara.
+
+20
+00:01:56,030 --> 00:02:02,437
+Pero Bell lo niega y dice que la verdadera razón fue una sola condición. ¿Cuál?
+
+21
+00:02:02,470 --> 00:02:10,277
+Larry Page insistió: si compran Google, arranquen todo el buscador de Excite y pongan Google en su lugar.
+
+22
+00:02:10,310 --> 00:02:14,557
+Es decir, tirar a la basura… el trabajo de todo un equipo.
+
+23
+00:02:14,590 --> 00:02:20,387
+Bell dice: «Elegí la cultura por encima de la oportunidad». Pero ¿cómo terminó cada empresa?
+
+24
+00:02:20,420 --> 00:02:29,167
+En esos días, Excite acababa de fusionarse en un acuerdo de seis mil setecientos millones de dólares.
+
+25
+00:02:29,200 --> 00:02:34,937
+Y menos de tres años después, en octubre de 2001… se declaró en bancarrota.
+
+26
+00:02:34,970 --> 00:02:42,047
+Google, en cambio, fue esta vez la que rechazó la oferta de Yahoo de tres mil millones de dólares, en 2002.
+
+27
+00:02:42,080 --> 00:02:46,687
+Porque sus fundadores, según se cuenta, querían cinco mil millones.
+
+28
+00:02:46,720 --> 00:02:54,537
+Hoy, la empresa matriz de Google vale más de tres billones de dólares. ¿Cuántas veces más dejó escapar Excite?
+
+29
+00:02:54,570 --> 00:03:02,537
+Setecientos cincuenta mil, frente a más de tres billones… más de cuatro millones de veces.
+
+30
+00:03:02,570 --> 00:03:08,747
+Pero ojo: nadie ve el futuro. Bell no era tonto… protegía lo que tenía.
+
+31
+00:03:08,780 --> 00:03:15,247
+¿La lección? A veces la decisión más peligrosa… es rechazar algo porque cambiará tu forma de hacer las cosas.
+
+32
+00:03:15,280 --> 00:03:20,527
+Si estuvieras en el lugar de George Bell… ¿lo habrías comprado? Escríbeme tu opinión… y sigue a zinoulogic.

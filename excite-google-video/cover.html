@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="assets/fonts/fonts.css">
+<!-- 62_cover.png: package cover spec (series strip 150-250, title 1050-1480, nothing below 1536, 130px right margin) -->
+<style>
+body{margin:0}
+#c{position:relative;width:1080px;height:1920px;overflow:hidden;background:#C2410C;font-family:'IBM Plex Sans Arabic'}
+.strip{position:absolute;left:0;right:0;top:150px;height:100px;background:#111;display:flex;align-items:center;justify-content:flex-start;direction:rtl;padding-right:130px;gap:22px}
+.strip b{font:400 60px Lalezar;color:#FAFAF7;line-height:1;padding-top:8px}
+.win{position:absolute;left:90px;top:320px;width:900px;height:680px;background:#FAFAF7;border:3px solid #111;border-radius:28px;box-shadow:6px 6px 0 #111;overflow:hidden}
+.bar{position:absolute;left:0;right:0;top:0;height:74px;background:#6B3FA0;border-bottom:3px solid #111}
+.bar i{position:absolute;top:22px;width:28px;height:28px;background:#FAFAF7;border:3px solid #111}
+.shot{position:absolute;left:14px;top:88px;right:14px;bottom:14px;border-radius:14px;overflow:hidden;background:#C2410C}
+.shot img{position:absolute;transform-origin:0 0}
+.stamp{position:absolute;left:120px;top:850px;font:400 96px Lalezar;color:#D7263D;border:6px solid #D7263D;border-radius:18px;padding:12px 30px 0;background:rgba(250,250,247,.92);transform:rotate(-12deg);line-height:1.05;box-shadow:6px 6px 0 #111}
+.t{position:absolute;right:130px;left:60px;direction:rtl;text-align:center;font-family:Lalezar;line-height:1.1;color:#FAFAF7;text-shadow:6px 6px 0 #111,-3px -3px 0 #111,3px -3px 0 #111,-3px 3px 0 #111,3px 3px 0 #111}
+.plate{display:inline-block;color:#D7263D;background:#FAFAF7;border:4px solid #111;border-radius:32px;box-shadow:8px 8px 0 #111;padding:6px 40px 0;text-shadow:none}
+.sub{position:absolute;right:130px;left:60px;top:1420px;text-align:center;direction:rtl;font:700 54px 'IBM Plex Sans Arabic';color:#F5C518;text-shadow:4px 4px 0 #111}
+#grain{position:absolute;inset:0;background:url(assets/grain.png);opacity:.05;mix-blend-mode:multiply}
+</style></head><body>
+<div id="c">
+  <div class="strip"><b>مال وأعمال · 62</b><span id="lens"></span></div>
+  <div class="win"><div class="bar"><i style="left:24px"></i><i style="left:68px"></i><i style="left:112px"></i></div>
+    <div class="shot"><img src="layers/S02.jpg"><img id="palm" src="layers/S02_palm.png"></div></div>
+  <div class="stamp">مرفوض</div>
+  <div class="t" style="top:1050px;font-size:150px">رفض شراء</div>
+  <div class="t" style="top:1215px;font-size:160px"><span class="plate">جوجل!</span></div>
+  <div class="sub">بـ 750 ألف دولار فقط</div>
+  <div id="grain"></div>
+</div>
+<script src="data.js"></script>
+<script>
+// same lens mark as the video (scene.html lensSVG)
+document.getElementById('lens').innerHTML=`<svg width="64" height="64" viewBox="0 0 100 100"><line x1="68" y1="68" x2="94" y2="94" stroke="#FAFAF7" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="42" r="33" fill="#111" stroke="#FAFAF7" stroke-width="10"/><ellipse cx="31" cy="30" rx="8" ry="5" fill="#F07D1A" transform="rotate(-35 31 30)"/></svg>`;
+// frame the boss: image px (cx,cy) at window centre, scale s
+const s=.74,cx=640,cy=640,ww=900-28,wh=680-102;
+const palm=META.S02.find(e=>e.n==='palm');
+for(const [img,x,y] of [[document.querySelector('.shot img'),0,0],[document.getElementById('palm'),palm.box[0],palm.box[1]]]){
+  img.style.left=(ww/2-cx*s+x*s)+'px';img.style.top=(wh/2-cy*s+y*s)+'px';img.style.width=(img.id?palm.box[2]:1080)*s+'px'}
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(()=>window.ready=true);
+</script></body></html>

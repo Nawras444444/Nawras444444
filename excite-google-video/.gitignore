@@ -1,0 +1,5 @@
+# regenerable or too large for git
+out/
+shots/
+assets/anime6B.pth
+__pycache__/
