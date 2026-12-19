@@ -1,0 +1,6 @@
+__pycache__/
+stills/
+seg*.mp4
+video_silent.mp4
+mix.wav
+render.log

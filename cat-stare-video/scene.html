@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts/local.css">
+<style>
+html,body{margin:0;background:#F5ECDC}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F5ECDC}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#F5ECDC;transform-origin:0 0}
+.sp{position:absolute;display:block}
+.card{position:relative;width:100%;height:100%;box-sizing:border-box;border-radius:34px;background:#FFF8EC;border:2px solid rgba(30,34,70,.08);box-shadow:0 10px 0 rgba(30,34,70,.09);overflow:hidden}
+.card.dark{background:#1E2246;border-color:rgba(255,248,236,.06)}
+.hd{height:44px;display:flex;align-items:center;gap:8px;padding:0 22px;border-bottom:2px solid rgba(30,34,70,.06)}
+.dark .hd{border-color:rgba(255,248,236,.08)}
+.hd i{width:12px;height:12px;border-radius:50%}
+.hd span{margin-left:auto;font:500 18px "DM Mono";letter-spacing:2px;color:rgba(30,34,70,.55)}
+.dark .hd span{color:rgba(255,248,236,.6)}
+.bk{position:absolute;left:12px;top:50px;border-radius:22px;overflow:hidden}
+#ui{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#prog{position:absolute;left:50px;top:206px;width:980px;height:8px;display:flex;gap:8px}
+#prog div{flex:1;height:8px;border-radius:4px;background:rgba(30,34,70,.12);overflow:hidden}
+#prog b{display:block;height:100%;width:0;background:#1E2246}
+#subbox{position:absolute;box-sizing:border-box;background:#1E2246;border-radius:30px;padding:20px 34px;color:#FFF8EC;font:700 40px/52px "DM Sans";text-align:center;white-space:nowrap}
+#subtab{position:absolute;padding:0 14px;height:34px;line-height:36px;border-radius:10px 10px 0 0;background:#2F8F89;color:#FFF8EC;font:500 18px "DM Mono";letter-spacing:3px}
+#grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.07}
+svg.ov{position:absolute;left:0;top:0}
+</style></head><body>
+<div id="stage"></div>
+<script src="noro.js"></script><script src="timeline.js"></script><script src="lib.js"></script>
+<script>
+NORO.setSeed(11);
+function init() {
+  const ui = document.createElement('div'); ui.id = 'ui'; stageEl.appendChild(ui);
+  ui.innerHTML = `<div id="prog">${TL.scenes.map(() => '<div><b></b></div>').join('')}</div>
+   <div id="subtab">ES</div><div id="subbox"><div id="subt"></div></div>
+   <svg class="ov" width="1080" height="1920"><circle id="r1" fill="none" stroke="${C.mari}" stroke-width="18"/><circle id="r2" fill="none" stroke="${C.ink}" stroke-width="5"/></svg>
+   <svg class="ov" width="1080" height="1920"><defs><mask id="m"><rect width="1080" height="1920" fill="#fff"/><circle id="hole" cx="540" cy="1333" r="1400" fill="#000"/></mask></defs><rect id="shut" width="1080" height="1920" fill="${C.ink}" mask="url(#m)" opacity="0"/></svg>
+   <div id="grain"></div>`;
+  const g = document.createElement('canvas'); g.width = g.height = 360; const gx = g.getContext('2d'), id = gx.createImageData(360, 360);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 120 + hash(i * .37) * 135; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255 }
+  gx.putImageData(id, 0, 0); document.getElementById('grain').style.backgroundImage = `url(${g.toDataURL()})`;
+  // subtitles: one chunk per English clause, laid out once
+  window.SUBS = []; const font = '700 40px "DM Sans"';
+  TL.scenes.forEach((s, si) => s.clauses.forEach((c, ci) => {
+    const words = c.es.split(' '), lines = ['']; for (const w of words) { const tl = (lines[lines.length - 1] + ' ' + w).trim(); if (tw(tl, font) > 860 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = tl }
+    const nx = s.clauses[ci + 1], ns = TL.scenes[si + 1];
+    SUBS.push({ s: c.s - .06, e: nx ? nx.s - .06 : Math.min(c.e + .7, ns ? ns.T + .15 : TL.dur), lines, w: Math.max(...lines.map(l => tw(l, font))) + 68, h: lines.length * 52 + 40 });
+  }));
+  TL.scenes.forEach(s => { if (s.i) NORO.schedule.push({ t: s.T, dur: .6, sound: 'swish', size: 900, gain: .55, name: 'iris', tech: 'iris' }) });
+  Promise.all(TL.scenes.flatMap(s => s.imgs.map(i => i.decode()))).then(() => { render(0); window.ready = true });
+}
+const $ = id => document.getElementById(id);
+function render(T) {
+  for (const s of TL.scenes) { s.on = T >= s.T && T < s.tEnd; s.el.style.display = s.on ? 'block' : 'none' }
+  for (const it of items) if (it.s.on) NORO.apply(it.sp, it.spec, (T - it.t0) / it.dur, T, stage);
+  for (const l of lives) if (l.s.on) l.fn(T);
+  let ring = null;
+  for (const s of TL.scenes) {
+    if (!s.on) continue;
+    const push = 1 + .018 * prog(T, s.T, s.tEnd); let tr = `translate(540px,960px) scale(${push.toFixed(4)}) translate(-540px,-960px)`;
+    if (s.cam) { const c = s.cam, z = 1 + (c.k - 1) * E.io(prog(T, c.t0, c.t0 + .45)) * (1 - E.io(prog(T, c.t1 - .45, c.t1))); tr += ` translate(${c.cx}px,${c.cy}px) scale(${z.toFixed(4)}) translate(${-c.cx}px,${-c.cy}px)` }
+    s.el.style.transform = tr;
+    if (s.i && T < s.T + .6) { const p = E.io(prog(T, s.T, s.T + .6)); s.el.style.clipPath = `circle(${(p * s.R).toFixed(1)}px at ${s.fx}px ${s.fy}px)`; ring = { s, p } }
+    else s.el.style.clipPath = 'none';
+  }
+  const r1 = $('r1'), r2 = $('r2');
+  if (ring) { const r = ring.p * ring.s.R, o = 1 - prog(ring.p, .7, 1); for (const [el, d] of [[r1, 0], [r2, 16]]) { set(el, 'cx', ring.s.fx); set(el, 'cy', ring.s.fy); set(el, 'r', Math.max(0, r - d)); set(el, 'opacity', o) } }
+  else { set(r1, 'opacity', 0); set(r2, 'opacity', 0) }
+  // progress
+  document.querySelectorAll('#prog b').forEach((b, i) => { const s = TL.scenes[i], n = TL.scenes[i + 1]; b.style.width = (100 * prog(T, s.T, n ? n.T : TL.dur)).toFixed(2) + '%' });
+  // subtitles
+  const k = SUBS.findIndex(u => T >= u.s && T < u.e), box = $('subbox'), tab = $('subtab'), txt = $('subt');
+  if (k < 0) { box.style.opacity = tab.style.opacity = 0 } else {
+    const u = SUBS[k], pv = SUBS[k - 1], joined = pv && Math.abs(pv.e - u.s) < .01, a = E.out(prog(T, u.s, u.s + .22));
+    const w = joined ? lerp(pv.w, u.w, a) : u.w, h = joined ? lerp(pv.h, u.h, a) : u.h, out = 1 - prog(T, u.e - .14, u.e) * (SUBS[k + 1] && Math.abs(SUBS[k + 1].s - u.e) < .01 ? 0 : 1);
+    const pop = joined ? 1 : E.back(prog(T, u.s, u.s + .3));
+    Object.assign(box.style, { width: w + 'px', height: h + 'px', left: (W - w) / 2 + 'px', top: (1640 - h) + 'px', opacity: (joined ? 1 : clamp(pop * 1.5)) * out, transform: `scale(${(.92 + .08 * pop).toFixed(3)})` });
+    Object.assign(tab.style, { left: (W - w) / 2 + 30 + 'px', top: (1640 - h - 34) + 'px', opacity: (joined ? 1 : clamp(pop * 1.5)) * out });
+    if (txt.dataset.k != k) { txt.innerHTML = u.lines.join('<br>'); txt.dataset.k = k }
+    Object.assign(txt.style, { opacity: a, transform: `translateY(${((1 - a) * 14).toFixed(1)}px)`, filter: `blur(${((1 - a) * 5).toFixed(1)}px)` });
+  }
+  // final iris close on the follow button
+  const c = E.io(prog(T, TL.dur - .62, TL.dur - .04)); set($('shut'), 'opacity', c > 0 ? 1 : 0); set($('hole'), 'r', (1400 * (1 - c)).toFixed(1));
+}
+window.DUR = TL.dur; window.ready = false;
+(async () => {
+  await Promise.all(['800 80px "Bricolage Grotesque"', '800 40px "DM Sans"', '700 40px "DM Sans"', '500 24px "DM Mono"'].map(f => document.fonts.load(f)));
+  const sc = document.createElement('script'); sc.src = 'scenes.js'; sc.onload = init; sc.onerror = e => console.error('scenes.js failed'); document.body.appendChild(sc);
+})();
+</script></body></html>

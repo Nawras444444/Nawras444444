@@ -1,0 +1,1489 @@
+{
+ "dur": 90.0,
+ "scenes": [
+  {
+   "id": "intro",
+   "A": 0.025,
+   "F": 0.35,
+   "E": 2.2,
+   "T": 0.0,
+   "clauses": [
+    {
+     "en": "Why do cats stare into space?",
+     "es": "\u00bfPor qu\u00e9 los gatos se quedan mirando al vac\u00edo?",
+     "s": 0.35,
+     "e": 2.2
+    }
+   ],
+   "words": [
+    {
+     "w": "Why",
+     "s": 0.35,
+     "e": 0.537
+    },
+    {
+     "w": "do",
+     "s": 0.537,
+     "e": 0.675
+    },
+    {
+     "w": "cats",
+     "s": 0.675,
+     "e": 1.0
+    },
+    {
+     "w": "stare",
+     "s": 1.0,
+     "e": 1.263
+    },
+    {
+     "w": "into",
+     "s": 1.263,
+     "e": 1.475
+    },
+    {
+     "w": "space",
+     "s": 1.475,
+     "e": 2.2
+    }
+   ]
+  },
+  {
+   "id": "hook",
+   "A": 2.914,
+   "F": 3.214,
+   "E": 9.089,
+   "T": 2.664,
+   "clauses": [
+    {
+     "en": "Your cat freezes, eyes wide,",
+     "es": "Tu gato se congela, con los ojos muy abiertos,",
+     "s": 3.214,
+     "e": 5.064
+    },
+    {
+     "en": "locked on an empty wall.",
+     "es": "fijos en una pared vac\u00eda.",
+     "s": 5.139,
+     "e": 6.489
+    },
+    {
+     "en": "You see nothing.",
+     "es": "T\u00fa no ves nada.",
+     "s": 6.589,
+     "e": 7.539
+    },
+    {
+     "en": "So what is it looking at?",
+     "es": "Entonces, \u00bfqu\u00e9 est\u00e1 mirando?",
+     "s": 7.689,
+     "e": 9.089
+    }
+   ],
+   "words": [
+    {
+     "w": "Your",
+     "s": 3.214,
+     "e": 3.364
+    },
+    {
+     "w": "cat",
+     "s": 3.364,
+     "e": 3.639
+    },
+    {
+     "w": "freezes",
+     "s": 3.639,
+     "e": 4.214
+    },
+    {
+     "w": "eyes",
+     "s": 4.289,
+     "e": 4.602
+    },
+    {
+     "w": "wide",
+     "s": 4.602,
+     "e": 5.064
+    },
+    {
+     "w": "locked",
+     "s": 5.139,
+     "e": 5.427
+    },
+    {
+     "w": "on",
+     "s": 5.427,
+     "e": 5.526
+    },
+    {
+     "w": "an",
+     "s": 5.526,
+     "e": 5.614
+    },
+    {
+     "w": "empty",
+     "s": 5.614,
+     "e": 5.939
+    },
+    {
+     "w": "wall",
+     "s": 5.939,
+     "e": 6.489
+    },
+    {
+     "w": "You",
+     "s": 6.589,
+     "e": 6.714
+    },
+    {
+     "w": "see",
+     "s": 6.714,
+     "e": 6.864
+    },
+    {
+     "w": "nothing",
+     "s": 6.864,
+     "e": 7.539
+    },
+    {
+     "w": "So",
+     "s": 7.689,
+     "e": 7.914
+    },
+    {
+     "w": "what",
+     "s": 7.914,
+     "e": 8.052
+    },
+    {
+     "w": "is",
+     "s": 8.052,
+     "e": 8.164
+    },
+    {
+     "w": "it",
+     "s": 8.164,
+     "e": 8.252
+    },
+    {
+     "w": "looking",
+     "s": 8.252,
+     "e": 8.589
+    },
+    {
+     "w": "at",
+     "s": 8.589,
+     "e": 9.089
+    }
+   ]
+  },
+  {
+   "id": "hidden",
+   "A": 10.03,
+   "F": 10.355,
+   "E": 16.955,
+   "T": 9.805,
+   "clauses": [
+    {
+     "en": "Not a ghost.",
+     "es": "No es un fantasma.",
+     "s": 10.355,
+     "e": 11.43
+    },
+    {
+     "en": "Cats sense a hidden world,",
+     "es": "Los gatos perciben un mundo oculto:",
+     "s": 11.592,
+     "e": 13.03
+    },
+    {
+     "en": "with super hearing, motion radar,",
+     "es": "un s\u00faper o\u00eddo, un radar de movimiento",
+     "s": 13.13,
+     "e": 15.23
+    },
+    {
+     "en": "and the instincts of a hunter.",
+     "es": "y el instinto de un cazador.",
+     "s": 15.305,
+     "e": 16.955
+    }
+   ],
+   "words": [
+    {
+     "w": "Not",
+     "s": 10.355,
+     "e": 10.542
+    },
+    {
+     "w": "a",
+     "s": 10.542,
+     "e": 10.605
+    },
+    {
+     "w": "ghost",
+     "s": 10.605,
+     "e": 11.43
+    },
+    {
+     "w": "Cats",
+     "s": 11.592,
+     "e": 11.905
+    },
+    {
+     "w": "sense",
+     "s": 11.905,
+     "e": 12.142
+    },
+    {
+     "w": "a",
+     "s": 12.142,
+     "e": 12.205
+    },
+    {
+     "w": "hidden",
+     "s": 12.205,
+     "e": 12.53
+    },
+    {
+     "w": "world",
+     "s": 12.53,
+     "e": 13.03
+    },
+    {
+     "w": "with",
+     "s": 13.13,
+     "e": 13.318
+    },
+    {
+     "w": "super",
+     "s": 13.318,
+     "e": 13.705
+    },
+    {
+     "w": "hearing",
+     "s": 13.705,
+     "e": 14.155
+    },
+    {
+     "w": "motion",
+     "s": 14.243,
+     "e": 14.68
+    },
+    {
+     "w": "radar",
+     "s": 14.68,
+     "e": 15.23
+    },
+    {
+     "w": "and",
+     "s": 15.305,
+     "e": 15.418
+    },
+    {
+     "w": "the",
+     "s": 15.418,
+     "e": 15.53
+    },
+    {
+     "w": "instincts",
+     "s": 15.53,
+     "e": 16.043
+    },
+    {
+     "w": "of",
+     "s": 16.043,
+     "e": 16.118
+    },
+    {
+     "w": "a",
+     "s": 16.118,
+     "e": 16.18
+    },
+    {
+     "w": "hunter",
+     "s": 16.18,
+     "e": 16.955
+    }
+   ]
+  },
+  {
+   "id": "hearing",
+   "A": 17.745,
+   "F": 18.07,
+   "E": 25.97,
+   "T": 17.52,
+   "clauses": [
+    {
+     "en": "First, super hearing.",
+     "es": "Primero, el s\u00faper o\u00eddo.",
+     "s": 18.07,
+     "e": 19.82
+    },
+    {
+     "en": "Cats pick up sounds more than three times higher than we can,",
+     "es": "Los gatos captan sonidos m\u00e1s de tres veces m\u00e1s agudos que nosotros,",
+     "s": 19.982,
+     "e": 23.17
+    },
+    {
+     "en": "and each ear swivels like a satellite dish.",
+     "es": "y cada oreja gira como una antena parab\u00f3lica.",
+     "s": 23.27,
+     "e": 25.97
+    }
+   ],
+   "words": [
+    {
+     "w": "First",
+     "s": 18.07,
+     "e": 18.545
+    },
+    {
+     "w": "super",
+     "s": 18.657,
+     "e": 19.045
+    },
+    {
+     "w": "hearing",
+     "s": 19.045,
+     "e": 19.82
+    },
+    {
+     "w": "Cats",
+     "s": 19.982,
+     "e": 20.345
+    },
+    {
+     "w": "pick",
+     "s": 20.345,
+     "e": 20.508
+    },
+    {
+     "w": "up",
+     "s": 20.508,
+     "e": 20.67
+    },
+    {
+     "w": "sounds",
+     "s": 20.67,
+     "e": 21.02
+    },
+    {
+     "w": "more",
+     "s": 21.02,
+     "e": 21.207
+    },
+    {
+     "w": "than",
+     "s": 21.207,
+     "e": 21.383
+    },
+    {
+     "w": "three",
+     "s": 21.383,
+     "e": 21.62
+    },
+    {
+     "w": "times",
+     "s": 21.62,
+     "e": 22.02
+    },
+    {
+     "w": "higher",
+     "s": 22.02,
+     "e": 22.32
+    },
+    {
+     "w": "than",
+     "s": 22.32,
+     "e": 22.433
+    },
+    {
+     "w": "we",
+     "s": 22.433,
+     "e": 22.57
+    },
+    {
+     "w": "can",
+     "s": 22.57,
+     "e": 23.17
+    },
+    {
+     "w": "and",
+     "s": 23.27,
+     "e": 23.433
+    },
+    {
+     "w": "each",
+     "s": 23.433,
+     "e": 23.732
+    },
+    {
+     "w": "ear",
+     "s": 23.732,
+     "e": 24.032
+    },
+    {
+     "w": "swivels",
+     "s": 24.032,
+     "e": 24.545
+    },
+    {
+     "w": "like",
+     "s": 24.545,
+     "e": 24.708
+    },
+    {
+     "w": "a",
+     "s": 24.708,
+     "e": 24.807
+    },
+    {
+     "w": "satellite",
+     "s": 24.807,
+     "e": 25.32
+    },
+    {
+     "w": "dish",
+     "s": 25.32,
+     "e": 25.97
+    }
+   ]
+  },
+  {
+   "id": "wall",
+   "A": 26.684,
+   "F": 26.984,
+   "E": 34.484,
+   "T": 26.434,
+   "clauses": [
+    {
+     "en": "That empty wall?",
+     "es": "\u00bfEsa pared vac\u00eda?",
+     "s": 26.984,
+     "e": 28.059
+    },
+    {
+     "en": "Behind it, there might be a mouse scratching,",
+     "es": "Detr\u00e1s puede haber un rat\u00f3n rascando,",
+     "s": 28.159,
+     "e": 30.284
+    },
+    {
+     "en": "insects crawling,",
+     "es": "insectos arrastr\u00e1ndose",
+     "s": 30.384,
+     "e": 31.384
+    },
+    {
+     "en": "or wires humming.",
+     "es": "o cables zumbando.",
+     "s": 31.434,
+     "e": 32.784
+    },
+    {
+     "en": "Your cat hears all of it.",
+     "es": "Tu gato lo oye todo.",
+     "s": 32.947,
+     "e": 34.484
+    }
+   ],
+   "words": [
+    {
+     "w": "That",
+     "s": 26.984,
+     "e": 27.209
+    },
+    {
+     "w": "empty",
+     "s": 27.209,
+     "e": 27.509
+    },
+    {
+     "w": "wall",
+     "s": 27.509,
+     "e": 28.059
+    },
+    {
+     "w": "Behind",
+     "s": 28.159,
+     "e": 28.584
+    },
+    {
+     "w": "it",
+     "s": 28.584,
+     "e": 28.709
+    },
+    {
+     "w": "there",
+     "s": 28.759,
+     "e": 28.934
+    },
+    {
+     "w": "might",
+     "s": 28.934,
+     "e": 29.122
+    },
+    {
+     "w": "be",
+     "s": 29.122,
+     "e": 29.259
+    },
+    {
+     "w": "a",
+     "s": 29.259,
+     "e": 29.359
+    },
+    {
+     "w": "mouse",
+     "s": 29.359,
+     "e": 29.584
+    },
+    {
+     "w": "scratching",
+     "s": 29.584,
+     "e": 30.284
+    },
+    {
+     "w": "insects",
+     "s": 30.384,
+     "e": 30.872
+    },
+    {
+     "w": "crawling",
+     "s": 30.872,
+     "e": 31.384
+    },
+    {
+     "w": "or",
+     "s": 31.434,
+     "e": 31.596
+    },
+    {
+     "w": "wires",
+     "s": 31.596,
+     "e": 32.034
+    },
+    {
+     "w": "humming",
+     "s": 32.034,
+     "e": 32.784
+    },
+    {
+     "w": "Your",
+     "s": 32.947,
+     "e": 33.147
+    },
+    {
+     "w": "cat",
+     "s": 33.147,
+     "e": 33.459
+    },
+    {
+     "w": "hears",
+     "s": 33.459,
+     "e": 33.759
+    },
+    {
+     "w": "all",
+     "s": 33.759,
+     "e": 33.921
+    },
+    {
+     "w": "of",
+     "s": 33.921,
+     "e": 34.022
+    },
+    {
+     "w": "it",
+     "s": 34.022,
+     "e": 34.484
+    }
+   ]
+  },
+  {
+   "id": "motion",
+   "A": 35.274,
+   "F": 35.599,
+   "E": 43.224,
+   "T": 35.049,
+   "clauses": [
+    {
+     "en": "Second, motion radar.",
+     "es": "Segundo, el radar de movimiento.",
+     "s": 35.599,
+     "e": 37.274
+    },
+    {
+     "en": "Cat eyes catch the tiniest movement:",
+     "es": "Sus ojos detectan el m\u00e1s m\u00ednimo movimiento:",
+     "s": 37.462,
+     "e": 39.724
+    },
+    {
+     "en": "floating dust,",
+     "es": "polvo flotando,",
+     "s": 39.874,
+     "e": 40.749
+    },
+    {
+     "en": "a flicker of light,",
+     "es": "un destello de luz,",
+     "s": 40.824,
+     "e": 41.824
+    },
+    {
+     "en": "a bug on the ceiling.",
+     "es": "un bicho en el techo.",
+     "s": 41.899,
+     "e": 43.224
+    }
+   ],
+   "words": [
+    {
+     "w": "Second",
+     "s": 35.599,
+     "e": 35.999
+    },
+    {
+     "w": "motion",
+     "s": 36.049,
+     "e": 36.449
+    },
+    {
+     "w": "radar",
+     "s": 36.449,
+     "e": 37.274
+    },
+    {
+     "w": "Cat",
+     "s": 37.462,
+     "e": 37.724
+    },
+    {
+     "w": "eyes",
+     "s": 37.724,
+     "e": 38.049
+    },
+    {
+     "w": "catch",
+     "s": 38.049,
+     "e": 38.324
+    },
+    {
+     "w": "the",
+     "s": 38.324,
+     "e": 38.437
+    },
+    {
+     "w": "tiniest",
+     "s": 38.437,
+     "e": 39.024
+    },
+    {
+     "w": "movement",
+     "s": 39.024,
+     "e": 39.724
+    },
+    {
+     "w": "floating",
+     "s": 39.874,
+     "e": 40.274
+    },
+    {
+     "w": "dust",
+     "s": 40.274,
+     "e": 40.749
+    },
+    {
+     "w": "a",
+     "s": 40.824,
+     "e": 40.936
+    },
+    {
+     "w": "flicker",
+     "s": 40.936,
+     "e": 41.299
+    },
+    {
+     "w": "of",
+     "s": 41.299,
+     "e": 41.449
+    },
+    {
+     "w": "light",
+     "s": 41.449,
+     "e": 41.824
+    },
+    {
+     "w": "a",
+     "s": 41.899,
+     "e": 42.011
+    },
+    {
+     "w": "bug",
+     "s": 42.011,
+     "e": 42.261
+    },
+    {
+     "w": "on",
+     "s": 42.261,
+     "e": 42.362
+    },
+    {
+     "w": "the",
+     "s": 42.362,
+     "e": 42.462
+    },
+    {
+     "w": "ceiling",
+     "s": 42.462,
+     "e": 43.224
+    }
+   ]
+  },
+  {
+   "id": "night",
+   "A": 43.912,
+   "F": 44.237,
+   "E": 51.412,
+   "T": 43.687,
+   "clauses": [
+    {
+     "en": "In dim light, they win.",
+     "es": "Con poca luz, ellos ganan.",
+     "s": 44.237,
+     "e": 45.837
+    },
+    {
+     "en": "Cats need only a sixth of the light we do,",
+     "es": "Necesitan solo una sexta parte de la luz que nosotros,",
+     "s": 45.999,
+     "e": 48.437
+    },
+    {
+     "en": "thanks to a mirror-like layer behind their eyes.",
+     "es": "gracias a una capa, como un espejo, detr\u00e1s de sus ojos.",
+     "s": 48.6,
+     "e": 51.412
+    }
+   ],
+   "words": [
+    {
+     "w": "In",
+     "s": 44.237,
+     "e": 44.362
+    },
+    {
+     "w": "dim",
+     "s": 44.362,
+     "e": 44.587
+    },
+    {
+     "w": "light",
+     "s": 44.587,
+     "e": 44.937
+    },
+    {
+     "w": "they",
+     "s": 44.987,
+     "e": 45.187
+    },
+    {
+     "w": "win",
+     "s": 45.187,
+     "e": 45.837
+    },
+    {
+     "w": "Cats",
+     "s": 45.999,
+     "e": 46.337
+    },
+    {
+     "w": "need",
+     "s": 46.337,
+     "e": 46.575
+    },
+    {
+     "w": "only",
+     "s": 46.575,
+     "e": 46.887
+    },
+    {
+     "w": "a",
+     "s": 46.887,
+     "e": 47.012
+    },
+    {
+     "w": "sixth",
+     "s": 47.012,
+     "e": 47.35
+    },
+    {
+     "w": "of",
+     "s": 47.35,
+     "e": 47.425
+    },
+    {
+     "w": "the",
+     "s": 47.425,
+     "e": 47.512
+    },
+    {
+     "w": "light",
+     "s": 47.512,
+     "e": 47.812
+    },
+    {
+     "w": "we",
+     "s": 47.812,
+     "e": 47.962
+    },
+    {
+     "w": "do",
+     "s": 47.962,
+     "e": 48.437
+    },
+    {
+     "w": "thanks",
+     "s": 48.6,
+     "e": 48.912
+    },
+    {
+     "w": "to",
+     "s": 48.912,
+     "e": 49.012
+    },
+    {
+     "w": "a",
+     "s": 49.012,
+     "e": 49.137
+    },
+    {
+     "w": "mirror-like",
+     "s": 49.137,
+     "e": 49.737
+    },
+    {
+     "w": "layer",
+     "s": 49.737,
+     "e": 50.112
+    },
+    {
+     "w": "behind",
+     "s": 50.112,
+     "e": 50.5
+    },
+    {
+     "w": "their",
+     "s": 50.5,
+     "e": 50.675
+    },
+    {
+     "w": "eyes",
+     "s": 50.675,
+     "e": 51.412
+    }
+   ]
+  },
+  {
+   "id": "hunter",
+   "A": 52.202,
+   "F": 52.527,
+   "E": 60.452,
+   "T": 51.977,
+   "clauses": [
+    {
+     "en": "Third, hunter mode.",
+     "es": "Tercero, el modo cazador.",
+     "s": 52.527,
+     "e": 53.877
+    },
+    {
+     "en": "Cats are ambush predators:",
+     "es": "Son depredadores de emboscada:",
+     "s": 54.014,
+     "e": 55.602
+    },
+    {
+     "en": "freeze,",
+     "es": "se congelan,",
+     "s": 55.727,
+     "e": 56.277
+    },
+    {
+     "en": "focus,",
+     "es": "enfocan,",
+     "s": 56.364,
+     "e": 56.827
+    },
+    {
+     "en": "lock on.",
+     "es": "y fijan el objetivo.",
+     "s": 56.877,
+     "e": 57.777
+    },
+    {
+     "en": "That stare is a hunt, in slow motion.",
+     "es": "Esa mirada es una cacer\u00eda en c\u00e1mara lenta.",
+     "s": 57.915,
+     "e": 60.452
+    }
+   ],
+   "words": [
+    {
+     "w": "Third",
+     "s": 52.527,
+     "e": 52.827
+    },
+    {
+     "w": "hunter",
+     "s": 52.877,
+     "e": 53.227
+    },
+    {
+     "w": "mode",
+     "s": 53.227,
+     "e": 53.877
+    },
+    {
+     "w": "Cats",
+     "s": 54.014,
+     "e": 54.327
+    },
+    {
+     "w": "are",
+     "s": 54.327,
+     "e": 54.49
+    },
+    {
+     "w": "ambush",
+     "s": 54.49,
+     "e": 54.902
+    },
+    {
+     "w": "predators",
+     "s": 54.902,
+     "e": 55.602
+    },
+    {
+     "w": "freeze",
+     "s": 55.727,
+     "e": 56.277
+    },
+    {
+     "w": "focus",
+     "s": 56.364,
+     "e": 56.827
+    },
+    {
+     "w": "lock",
+     "s": 56.877,
+     "e": 57.177
+    },
+    {
+     "w": "on",
+     "s": 57.177,
+     "e": 57.777
+    },
+    {
+     "w": "That",
+     "s": 57.915,
+     "e": 58.202
+    },
+    {
+     "w": "stare",
+     "s": 58.202,
+     "e": 58.552
+    },
+    {
+     "w": "is",
+     "s": 58.552,
+     "e": 58.677
+    },
+    {
+     "w": "a",
+     "s": 58.677,
+     "e": 58.79
+    },
+    {
+     "w": "hunt",
+     "s": 58.79,
+     "e": 59.177
+    },
+    {
+     "w": "in",
+     "s": 59.227,
+     "e": 59.39
+    },
+    {
+     "w": "slow",
+     "s": 59.39,
+     "e": 59.702
+    },
+    {
+     "w": "motion",
+     "s": 59.702,
+     "e": 60.452
+    }
+   ]
+  },
+  {
+   "id": "zen",
+   "A": 61.292,
+   "F": 61.567,
+   "E": 69.392,
+   "T": 61.017,
+   "clauses": [
+    {
+     "en": "But sometimes, it's nothing at all.",
+     "es": "Pero a veces, no es nada.",
+     "s": 61.567,
+     "e": 63.942
+    },
+    {
+     "en": "Cats sleep twelve to sixteen hours a day,",
+     "es": "Los gatos duermen de 12 a 16 horas al d\u00eda,",
+     "s": 64.129,
+     "e": 66.667
+    },
+    {
+     "en": "and a blank stare can be pure relaxation.",
+     "es": "y una mirada perdida puede ser pura relajaci\u00f3n.",
+     "s": 66.767,
+     "e": 69.392
+    }
+   ],
+   "words": [
+    {
+     "w": "But",
+     "s": 61.567,
+     "e": 61.692
+    },
+    {
+     "w": "sometimes",
+     "s": 61.692,
+     "e": 62.467
+    },
+    {
+     "w": "it's",
+     "s": 62.542,
+     "e": 62.754
+    },
+    {
+     "w": "nothing",
+     "s": 62.754,
+     "e": 63.117
+    },
+    {
+     "w": "at",
+     "s": 63.117,
+     "e": 63.217
+    },
+    {
+     "w": "all",
+     "s": 63.217,
+     "e": 63.942
+    },
+    {
+     "w": "Cats",
+     "s": 64.129,
+     "e": 64.467
+    },
+    {
+     "w": "sleep",
+     "s": 64.467,
+     "e": 64.779
+    },
+    {
+     "w": "twelve",
+     "s": 64.779,
+     "e": 65.142
+    },
+    {
+     "w": "to",
+     "s": 65.142,
+     "e": 65.279
+    },
+    {
+     "w": "sixteen",
+     "s": 65.279,
+     "e": 65.742
+    },
+    {
+     "w": "hours",
+     "s": 65.742,
+     "e": 66.079
+    },
+    {
+     "w": "a",
+     "s": 66.079,
+     "e": 66.142
+    },
+    {
+     "w": "day",
+     "s": 66.142,
+     "e": 66.667
+    },
+    {
+     "w": "and",
+     "s": 66.767,
+     "e": 66.88
+    },
+    {
+     "w": "a",
+     "s": 66.88,
+     "e": 66.942
+    },
+    {
+     "w": "blank",
+     "s": 66.942,
+     "e": 67.267
+    },
+    {
+     "w": "stare",
+     "s": 67.267,
+     "e": 67.617
+    },
+    {
+     "w": "can",
+     "s": 67.617,
+     "e": 67.755
+    },
+    {
+     "w": "be",
+     "s": 67.755,
+     "e": 67.917
+    },
+    {
+     "w": "pure",
+     "s": 67.917,
+     "e": 68.242
+    },
+    {
+     "w": "relaxation",
+     "s": 68.242,
+     "e": 69.392
+    }
+   ]
+  },
+  {
+   "id": "vet",
+   "A": 70.257,
+   "F": 70.557,
+   "E": 79.707,
+   "T": 70.007,
+   "clauses": [
+    {
+     "en": "When should you worry?",
+     "es": "\u00bfCu\u00e1ndo preocuparte?",
+     "s": 70.557,
+     "e": 71.807
+    },
+    {
+     "en": "If staring comes with confusion,",
+     "es": "Si la mirada llega con confusi\u00f3n,",
+     "s": 72.007,
+     "e": 73.932
+    },
+    {
+     "en": "crying at night,",
+     "es": "maullidos de noche",
+     "s": 74.045,
+     "e": 74.907
+    },
+    {
+     "en": "or pressing their head against walls,",
+     "es": "o si presiona la cabeza contra la pared,",
+     "s": 74.982,
+     "e": 76.782
+    },
+    {
+     "en": "call your vet, especially for older cats.",
+     "es": "llama a tu veterinario, sobre todo si es un gato mayor.",
+     "s": 76.895,
+     "e": 79.707
+    }
+   ],
+   "words": [
+    {
+     "w": "When",
+     "s": 70.557,
+     "e": 70.794
+    },
+    {
+     "w": "should",
+     "s": 70.794,
+     "e": 70.957
+    },
+    {
+     "w": "you",
+     "s": 70.957,
+     "e": 71.082
+    },
+    {
+     "w": "worry",
+     "s": 71.082,
+     "e": 71.807
+    },
+    {
+     "w": "If",
+     "s": 72.007,
+     "e": 72.207
+    },
+    {
+     "w": "staring",
+     "s": 72.207,
+     "e": 72.632
+    },
+    {
+     "w": "comes",
+     "s": 72.632,
+     "e": 72.945
+    },
+    {
+     "w": "with",
+     "s": 72.945,
+     "e": 73.107
+    },
+    {
+     "w": "confusion",
+     "s": 73.107,
+     "e": 73.932
+    },
+    {
+     "w": "crying",
+     "s": 74.045,
+     "e": 74.457
+    },
+    {
+     "w": "at",
+     "s": 74.457,
+     "e": 74.557
+    },
+    {
+     "w": "night",
+     "s": 74.557,
+     "e": 74.907
+    },
+    {
+     "w": "or",
+     "s": 74.982,
+     "e": 75.132
+    },
+    {
+     "w": "pressing",
+     "s": 75.132,
+     "e": 75.494
+    },
+    {
+     "w": "their",
+     "s": 75.494,
+     "e": 75.657
+    },
+    {
+     "w": "head",
+     "s": 75.657,
+     "e": 75.845
+    },
+    {
+     "w": "against",
+     "s": 75.845,
+     "e": 76.207
+    },
+    {
+     "w": "walls",
+     "s": 76.207,
+     "e": 76.782
+    },
+    {
+     "w": "call",
+     "s": 76.895,
+     "e": 77.132
+    },
+    {
+     "w": "your",
+     "s": 77.132,
+     "e": 77.282
+    },
+    {
+     "w": "vet",
+     "s": 77.282,
+     "e": 77.757
+    },
+    {
+     "w": "especially",
+     "s": 77.857,
+     "e": 78.507
+    },
+    {
+     "w": "for",
+     "s": 78.507,
+     "e": 78.657
+    },
+    {
+     "w": "older",
+     "s": 78.657,
+     "e": 78.982
+    },
+    {
+     "w": "cats",
+     "s": 78.982,
+     "e": 79.707
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "A": 80.7,
+   "F": 81.025,
+   "E": 89.0,
+   "T": 80.475,
+   "clauses": [
+    {
+     "en": "So next time your cat stares into space,",
+     "es": "As\u00ed que la pr\u00f3xima vez que tu gato mire al vac\u00edo,",
+     "s": 81.025,
+     "e": 83.25
+    },
+    {
+     "en": "remember: it's not nothing.",
+     "es": "recuerda: no est\u00e1 mirando la nada.",
+     "s": 83.325,
+     "e": 85.35
+    },
+    {
+     "en": "It's a world you can't see.",
+     "es": "Est\u00e1 viendo un mundo que t\u00fa no puedes ver.",
+     "s": 85.45,
+     "e": 86.975
+    },
+    {
+     "en": "Follow for more cat secrets.",
+     "es": "S\u00edguenos para m\u00e1s secretos felinos.",
+     "s": 87.175,
+     "e": 89.0
+    }
+   ],
+   "words": [
+    {
+     "w": "So",
+     "s": 81.025,
+     "e": 81.2
+    },
+    {
+     "w": "next",
+     "s": 81.2,
+     "e": 81.462
+    },
+    {
+     "w": "time",
+     "s": 81.462,
+     "e": 81.663
+    },
+    {
+     "w": "your",
+     "s": 81.663,
+     "e": 81.8
+    },
+    {
+     "w": "cat",
+     "s": 81.8,
+     "e": 82.125
+    },
+    {
+     "w": "stares",
+     "s": 82.125,
+     "e": 82.512
+    },
+    {
+     "w": "into",
+     "s": 82.512,
+     "e": 82.738
+    },
+    {
+     "w": "space",
+     "s": 82.738,
+     "e": 83.25
+    },
+    {
+     "w": "remember",
+     "s": 83.325,
+     "e": 84.075
+    },
+    {
+     "w": "it's",
+     "s": 84.213,
+     "e": 84.4
+    },
+    {
+     "w": "not",
+     "s": 84.4,
+     "e": 84.6
+    },
+    {
+     "w": "nothing",
+     "s": 84.6,
+     "e": 85.35
+    },
+    {
+     "w": "It's",
+     "s": 85.45,
+     "e": 85.588
+    },
+    {
+     "w": "a",
+     "s": 85.588,
+     "e": 85.675
+    },
+    {
+     "w": "world",
+     "s": 85.675,
+     "e": 86.0
+    },
+    {
+     "w": "you",
+     "s": 86.0,
+     "e": 86.125
+    },
+    {
+     "w": "can't",
+     "s": 86.125,
+     "e": 86.437
+    },
+    {
+     "w": "see",
+     "s": 86.437,
+     "e": 86.975
+    },
+    {
+     "w": "Follow",
+     "s": 87.175,
+     "e": 87.575
+    },
+    {
+     "w": "for",
+     "s": 87.575,
+     "e": 87.7
+    },
+    {
+     "w": "more",
+     "s": 87.7,
+     "e": 87.925
+    },
+    {
+     "w": "cat",
+     "s": 87.925,
+     "e": 88.2
+    },
+    {
+     "w": "secrets",
+     "s": 88.2,
+     "e": 89.0
+    }
+   ]
+  }
+ ]
+}
